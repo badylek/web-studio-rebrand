@@ -1,0 +1,30 @@
+# web-studio.pl – nowa strona i wizytówka Google (notatki z rozmów)
+
+- Moved out of the office on Kolska (Turek), runs web-studio.pl from home; home address must not be public; no signage. Clients sometimes visit by appointment.
+- CEIDG name: "WEB-STUDIO.PL Marcin Badyński". Contact on new site: mb@web-studio.pl, phone 603 579 545. Own (older) portrait photo provided.
+- Started with Google Business Profile: fix address, new description, posts with realizations. Uses a NotebookLM notebook with agency knowledge on GBP.
+- Works on web-studio mainly evenings, sometimes weekends (~8–12 h/week); daytime only admin. Side business; would leave the corporate job (performance marketing at Flokk) only if it took off.
+- ~40 clients on yearly domain/hosting renewals; no subscription/care plan yet; unsure he could convince clients now.
+- New clients mostly from referrals; prefers larger clients over tiny firms; wants to stay local (Turek, Konin, Koło).
+- Likes building sites most, then AI automation, analytics, ads last; most proof is in websites.
+- Former partner (Web-Studio.pl, server "Luna") is a separate entity now; only shared domains remain.
+- Presents himself personally as "MB" on the new site; can mention Flokk experience publicly.
+- Does not want the site to lead with subscriptions/pricing; unsure about showing a price list at all.
+- Lead generation and automation excite him; wants them on the site, backed by Flokk lead-gen experience.
+- Niche pages worked in the past (sites for komornicy and spółdzielnie mieszkaniowe found via search).
+- Updates for regular clients at agreed intervals (quarterly/yearly), no fixed frequency on the site; "monthly care" would feel like a scam to him. OK to offer "opieka"; has 24h monitoring; off-server backups on request.
+- Takes over sites from other firms and develops them long-term; show this story, but not with literal "nie znikam".
+- Secondary services: AI training, site-management training, malware removal.
+- Analytics as its own service (GA4, custom events for leads) – but copy should say Google, Facebook, Meta, not jargon like "GA4".
+- Nov 2026: sees offer as whole online marketing – a site must have a purpose (show offer, win clients, measure). Strategic angle, not "trifles".
+- New site stays on web-studio.pl. Main CTA: direct "Zadzwoń" (no booking calendar, no leave-your-number form).
+- Design: first mockup too generic; wants bolder, animated (moving hero, rotating word); palette = navy + red + max one accent ("jarmark" otherwise); no strong gradients; concrete facts should stand out.
+- Rejected selling points: "pracuję wieczorami", "wycena przed pracą", "odpowiedź w 1 dzień". Prefers: site can be expanded later; strategic framing; parallel texts of similar length.
+- Footer more built out, incl. industries (branże).
+- Dec 2026: homepage structure OK; better looks modeled on inspirations in /inspiracje (KS SEO/SEM agency layout, Automara AI) with navy + red instead of their yellow; anonymous AI photos (Magnific) fine for now.
+- Copy must not literally say "oddzwaniam" etc.; softer tone.
+- Automation proof: auto-posting a politician's Facebook posts to their website (live); auto-generated branded social posts (in progress); lead capture from forms into one place.
+- Dec 2026: works only on mockup variant 3 (light, navy+red, Plus Jakarta Sans). No big transparent/outline texts; likes strong red full-width phone CTA, rotating hero word, opposite-scrolling review rows with large readable text.
+- Plus Jakarta Sans chosen (not Bricolage). Add "rozwiązania e-commerce" next to "sklepy" where it fits. "Projektuję z zapasem" rejected.
+- Reviews: Google 5,0 (10), Facebook 5,0 (3) – real ones used on mockup.
+- Local SEO matters, but visible city lists look like spam to him; no repeated slogans on one page.
