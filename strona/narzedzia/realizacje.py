@@ -110,6 +110,7 @@ MINI = {
  'protex-poland': ('/realizacje/protex-poland', 'protex.net.pl', '/img/strona-protex-poland.webp', 'Zrzut ekranu: strona Protex Poland', ['Przemysł', 'Strona B2B'], 'Protex Poland', 'Trójjęzyczna strona producenta filtrów i tkanin filtracyjnych z formularzami doboru technicznego.', 'Parametry techniczne w pierwszym zapytaniu, także od firm z zagranicy'),
  'daw-med': ('/realizacje/daw-med', 'daw-med.pl', '/img/strona-daw-med-2.webp', 'Zrzut ekranu: strona Daw-Med', ['Protetyka słuchu', 'Strona WordPress'], 'Daw-Med', 'Strona gabinetu aparatów słuchowych z cennikiem, informacjami o refundacji i zapisem online.', 'Pacjenci z Google szukający informacji o refundacji'),
  'klinika-estetika': ('/realizacje/klinika-estetika', 'estetika.net.pl', '/img/strona-klinika-estetika.webp', 'Zrzut ekranu: strona Klinika Estetika', ['Stomatologia', 'Strona kliniki'], 'Klinika Estetika', 'Strona dwóch gabinetów dentystycznych z pełnym cennikiem, metamorfozami i zespołem lekarzy.', 'Pacjent poznaje ceny, lekarzy i efekty leczenia, zanim zadzwoni'),
+ 'medicus-turek': ('/realizacje/medicus-turek', 'medicus-turek.pl', '/img/case-medicus-turek-hero.webp', 'Zrzut ekranu: strona Przychodni Medicus', ['Przychodnia lekarska', 'Strona przychodni'], 'Przychodnia Medicus', 'Strona przychodni rodzinnej z kartami lekarzy, spisem bezpośrednich telefonów i opisem poradni.', 'Pacjent od razu trafia na właściwy numer do lekarza, rejestracji lub pracowni'),
 }
 
 def build_zob(c):
