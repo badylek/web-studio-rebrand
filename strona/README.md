@@ -28,8 +28,8 @@ npm run build    # gotowa strona w dist/
 - Zmienne (Settings → Variables and Secrets): `RESEND_API_KEY` (sekret), `KONTAKT_TO`, `KONTAKT_FROM`, `NODE_VERSION=22`
 
 ## Cookies i Google Analytics
-- Baner zgód: `src/components/Cookies.astro` (Consent Mode v2). Google Analytics ładuje się dopiero po zgodzie.
-- Identyfikator GA: `src/data/firma.ts` → `ga4`. Pusty = statystyki wyłączone.
+- Baner zgód: `src/components/Cookies.astro`, zgody domyślne + kontener GTM w `<head>` w Layout.astro (Consent Mode v2). Zdarzenie dataLayer `zgody_zmienione`.
+- Menedżer tagów Google: `src/data/firma.ts` → `gtm` (GTM-K6TPS2GB). GA4 i Clarity ustawiane w kontenerze; Clarity wymaga dodatkowej zgody analytics_storage.
 - Polityka prywatności: `src/pages/polityka-prywatnosci.astro` (data aktualizacji na górze pliku). W GA ustaw przechowywanie danych na 14 miesięcy, tak jak w polityce.
 
 ## Strony realizacji

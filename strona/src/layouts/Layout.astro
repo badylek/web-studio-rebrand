@@ -58,6 +58,20 @@ const faqSchema = faq?.length
 <html lang="pl">
 <head>
   <meta charset="utf-8" />
+  <!-- Zgody (Consent Mode v2) + Menedżer tagów Google; baner: components/Cookies.astro -->
+  <script is:inline define:vars={{ GTM: firma.gtm }}>
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    var z = null;
+    try { z = JSON.parse(localStorage.getItem('ws-zgody') || 'null'); if (z && Date.now() - z.t > 31536000000) z = null; } catch (e) {}
+    var g = function (v) { return v ? 'granted' : 'denied'; };
+    gtag('consent', 'default', { ad_storage: g(z && z.m), ad_user_data: g(z && z.m), ad_personalization: g(z && z.m), analytics_storage: g(z && z.a), functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+    if (GTM) {
+      dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM;
+      document.head.appendChild(s);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
