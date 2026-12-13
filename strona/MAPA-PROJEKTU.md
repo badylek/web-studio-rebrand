@@ -20,6 +20,7 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | Czerwony pas z telefonem (CTA) | `src/components/Cta.astro`, tytuł i tekst ustawia każda strona (`ctaTitle`, `ctaText`) |
 | Pytania FAQ | na górze każdej strony tablica `faq`; wygląd w `src/components/Faq.astro` (ze zdjęciem `marcin-badynski-faq.webp`) |
 | Baner cookies | `src/components/Cookies.astro` |
+| Pływający przycisk kontaktu (prawy dolny róg: telefon, Messenger, WhatsApp, formularz) | `src/components/KontaktSzybki.astro`; numery i linki w `firma.ts` (`whatsapp`, `messenger`); zdarzenia `kontakt_otwarty` i `kontakt_klik` (parametr `kanal`) |
 | `<head>`, tytuły, opisy, OG, schema, GTM i zgody | `src/layouts/Layout.astro` (tytuł i opis ustawia strona: `const title`, `const description`) |
 | Wspólne style, animacje, formularz | `src/styles/global.css` |
 | Działanie formularza w przeglądarce (komunikaty, panel „Dziękuję”) | `src/scripts/formularz.ts` |

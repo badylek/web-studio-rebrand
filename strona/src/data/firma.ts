@@ -16,6 +16,9 @@ export const firma = {
   // Linki w stopce (przyciski Facebook i Wizytówka Google). Puste = przycisk ukryty.
   facebook: 'https://www.facebook.com/webstudio.turek/',
   wizytowkaGoogle: 'https://share.google/j5ckMn0tj1WqO3Ck2',
+  // Pływający przycisk kontaktu (components/KontaktSzybki.astro)
+  whatsapp: '48603579545',
+  messenger: 'https://m.me/webstudio.turek',
   // Kontener Menedżera tagów Google (GA4 G-J6EM4CB32G, Clarity itd. ustawiane w GTM). Pusty = brak tagów.
   // Kontener ładuje się od razu ze zgodami domyślnie odrzuconymi; baner aktualizuje zgody (Consent Mode v2).
   gtm: 'GTM-K6TPS2GB',

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { firma } from '../data/firma';
 import Cookies from '../components/Cookies.astro';
+import KontaktSzybki from '../components/KontaktSzybki.astro';
 import type { FaqItem } from '../components/Faq.astro';
 
 interface Props {
@@ -95,6 +96,7 @@ const faqSchema = faq?.length
   <div style="font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; color: #151a52; background: #ffffff; font-size: 16px; line-height: 1.6; overflow-x: hidden">
     <slot />
   </div>
+  <KontaktSzybki />
   <Cookies />
   <script src="../scripts/formularz.ts"></script>
 </body>

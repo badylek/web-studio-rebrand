@@ -147,3 +147,4 @@ footer .w-nl:hover,footer .w-nl:focus-visible{color:#ffffff !important;opacity:1
 .w-dd-i>span:first-child{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.w-dd-i:hover>span:first-child{transform:rotate(-8deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.w-roll>span,.w-roll::after,.w-dd-p .w-dd-i{transition:none}}
 @media (max-width:600px){.w-btn[style*="font-size: 46px"]{font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important;white-space:nowrap}}
+#formularz{scroll-margin-top:24px}
