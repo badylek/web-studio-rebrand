@@ -120,6 +120,7 @@ MINI = {
  'getriebe-expert-kfz': ('/realizacje/getriebe-expert-kfz', 'getriebeexpertkfz.de', '/img/strona-getriebe-expert-kfz.webp', 'Zrzut ekranu: strona Getriebe Expert KFZ', ['Motoryzacja', 'Wizytówka Google i opinie'], 'Getriebe Expert KFZ', 'Strona warsztatu skrzyń biegów w Niemczech, połączona z wizytówką Google i opiniami.', 'Większość nowych klientów przychodzi z Google'),
  'habe-logistics': ('/realizacje/habe-logistics', 'habe.com.pl', '/img/strona-habe-logistics.webp', 'Zrzut ekranu: strona HaBe Logistics', ['Logistyka', 'Wycena ładunków'], 'HaBe Logistics', 'Strona firmy spedycyjnej z szybką wyceną ładunków i strefą dla przewoźników.', 'Wyceny i zgłoszenia przewoźników prosto ze strony'),
  'muzeum-miasta-turku': ('/realizacje/muzeum-miasta-turku', 'muzeum.turek.pl', '/img/strona-muzeum-miasta-turku.webp', 'Zrzut ekranu: strona Muzeum Miasta Turku', ['Instytucja kultury', 'Dostępność WCAG'], 'Muzeum Miasta Turku', 'Serwis muzeum zgodny z WCAG, z przewodnikiem po wystawach i stałą opieką techniczną.', 'Strona dostępna dla każdego, a treści publikuje zespół muzeum'),
+ 'przedszkole-5-turek': ('/realizacje/przedszkole-5-turek', 'przedszkole5.turek.pl', '/img/strona-przedszkole5.webp', 'Zrzut ekranu: strona Przedszkola nr 5 w Turku', ['Edukacja', 'WCAG'], 'Przedszkole nr 5 w Turku', 'Strona przedszkola samorządowego z aktualnościami, rekrutacją i ułatwieniami dostępu.', 'Rodzice na bieżąco z życiem przedszkola'),
 }
 
 def build_zob(c):
