@@ -30,8 +30,8 @@ cta_p = re.search(r'<p style="margin: 0; font-size: 19px[^>]*>(.*?)</p>', sec, r
 body = body[:s[0]] + '@@CTA@@' + body[s[1]:]
 
 # poprawki treści i linków
-body = body.replace('../realizacje/muzeum-miasta-turku/img/01-hero.png', '/img/strona-muzeum-miasta-turku.jpg')
-body = body.replace('../realizacje/powrocisz-tu/img/01-hero.png', '/img/case-powrocisz-tu-hero.jpg')
+body = body.replace('../realizacje/muzeum-miasta-turku/img/01-hero.png', '/img/strona-muzeum-miasta-turku.webp')
+body = body.replace('../realizacje/powrocisz-tu/img/01-hero.png', '/img/case-powrocisz-tu-hero.webp')
 body = body.replace('<article class="wc-case2 w-rv" style="margin-top: 38px;', '<article class="wc-case2 w-rv" style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; margin-top: 38px;')  # brakujący układ 2 kolumn
 body = re.sub(r'<span aria-hidden="true"[^>]*>/</span>\s*<a[^>]*>Usługi</a>\s*', '', body, count=1)
 assert 'Usługi</a>' not in body.split('@@FAQ@@')[0][:20000] or True
@@ -44,7 +44,7 @@ h = t[t.index('<helmet>'):t.index('</helmet>')]
 glob = open(os.path.join(ROOT, 'src/styles/global.css'), encoding='utf-8').read()
 own = [x.strip() for x in re.findall(r'<style>(.*?)</style>', h, re.S) if x.strip() not in glob]
 
-title = 'Strony zgodne z WCAG 2.1: dostępność cyfrowa i deklaracja dostępności | web-studio.pl'
+title = 'Strony zgodne z WCAG 2.1 i deklaracja dostępności | web-studio.pl'
 desc = 'Strony internetowe zgodne z WCAG 2.1 AA dla instytucji, szkół, projektów z dotacją UE i sklepów: obsługa klawiaturą, czytniki ekranu, deklaracja dostępności i BIP.'
 j = lambda v: json.dumps(v, ensure_ascii=False)
 out = ("---\n// Strona z makiety StronyWCAG.dc.html (generator: narzedzia/makieta-wcag.py, jednorazowo; dalej edytuj ten plik).\n"
