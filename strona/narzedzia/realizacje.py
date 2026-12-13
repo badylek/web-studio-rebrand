@@ -116,6 +116,7 @@ MINI = {
  'medicus-turek': ('/realizacje/medicus-turek', 'medicus-turek.pl', '/img/case-medicus-turek-hero.webp', 'Zrzut ekranu: strona Przychodni Medicus', ['Przychodnia lekarska', 'Strona przychodni'], 'Przychodnia Medicus', 'Strona przychodni rodzinnej z kartami lekarzy, spisem bezpośrednich telefonów i opisem poradni.', 'Pacjent od razu trafia na właściwy numer do lekarza, rejestracji lub pracowni'),
  'trychologia-turek': ('/realizacje/trychologia-turek', 'trychologia-turek.pl', '/img/strona-trychologia-turek.webp', 'Zrzut ekranu: strona Trychologia Turek', ['Zdrowie i uroda', 'Strona gabinetu'], 'Trychologia Turek', 'Gabinet trychologii z opisami problemów skóry głowy, cennikiem i rezerwacją online.', '1. miejsce w Google i zapisy online przez całą dobę'),
  'm-way-transport': ('/realizacje/m-way-transport', 'm-way.pl', '/img/strona-m-way-transport.webp', 'Zrzut ekranu: strona M-way Transport', ['Transport', 'Asystent AI'], 'M-way Transport', 'Strona firmy transportowej z asystentem AI, dokumentami do pobrania i kontaktem prosto do spedytorów.', 'Asystent AI odpowiada o każdej porze, a licencje i polisy są do pobrania od ręki'),
+ 'dawicki-stomatologia': ('/realizacje/dawicki-stomatologia', 'dawicki-dentysta.pl', '/img/strona-dawicki-stomatologia.webp', 'Zrzut ekranu: strona Dawicki Stomatologia', ['Stomatologia', 'Strona i wizytówki Google'], 'Dawicki Stomatologia', 'Strona dwóch gabinetów dentystycznych spójna z ich wizytówkami Google.', 'Telefony z Google prosto do właściwego gabinetu'),
 }
 
 def build_zob(c):
