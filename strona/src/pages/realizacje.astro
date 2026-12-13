@@ -227,6 +227,18 @@ const description = "Strony, sklepy i systemy rezerwacji dla firm i instytucji. 
 .re-fan{animation:re-fl 7s ease-in-out infinite}.re-fan.f2{animation-delay:-2.3s}.re-fan.f3{animation-delay:-4.6s}
 @keyframes re-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .re-bob{animation:re-bob 5s ease-in-out infinite}.re-bob.b2{animation-delay:-2.5s}
+/* Duże projekty (re-w): granatowa karta, żeby odróżniały się od małych */
+.re-w{background:#151a52 !important;border-color:#151a52 !important;color:#ffffff !important}
+.re-w:hover{border-color:#151a52 !important;box-shadow:0 30px 60px rgba(21,26,82,.3) !important}
+.re-w .re-stage{background:#1f2566 !important}
+.re-w .re-stage > span[aria-hidden]:first-child{background:#2a3180 !important}
+.re-w .re-stage > span[aria-hidden]:nth-child(2){background:#d02424 !important;opacity:.55}
+.re-w .re-stage > span[style*="bottom: 16px"]{background:#d02424 !important}
+.re-wi > span:last-child [style*="color: #4a4f6e"]{color:#c9cce0 !important}
+.re-wi > span:last-child [style*="background: #f1f2f7"]{background:rgba(255,255,255,.1) !important;color:#ffffff !important}
+.re-wi > span:last-child [style*="background: #fbe9e9"]{background:#d02424 !important;color:#ffffff !important}
+.re-wi > span:last-child svg{color:#ffffff}
+.re-w .re-go{background:#d02424 !important;color:#ffffff !important}
 .re-c{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s}
 .re-c:hover{transform:translateY(-6px);box-shadow:0 30px 56px rgba(21,26,82,.13);border-color:#cfd3e2}
 .re-c .w-img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.re-c:hover .w-img{transform:scale(1.045)}
