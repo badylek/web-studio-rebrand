@@ -10,3 +10,25 @@ const parts = items.map((it, i) =>
 const html = before + parts.join('\n') + after;
 ---
 <Fragment set:html={html} />
+
+<script>
+  // Płynne rozwijanie i zwijanie pytań (animacja wysokości), z zachowaniem natywnego <details>.
+  const ruch = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLDetailsElement>('.w-fq details').forEach((d) => {
+    const s = d.querySelector('summary');
+    if (!s || !ruch) return;
+    let anim: Animation | null = null;
+    s.addEventListener('click', (e) => {
+      e.preventDefault();
+      anim?.cancel();
+      const start = d.offsetHeight;
+      const zamykam = d.open;
+      if (!zamykam) d.open = true;
+      const koniec = zamykam ? s.offsetHeight + (d.offsetHeight - d.clientHeight) : d.offsetHeight;
+      d.style.overflow = 'hidden';
+      anim = d.animate({ height: [`${start}px`, `${koniec}px`] }, { duration: zamykam ? 320 : 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      anim.onfinish = () => { if (zamykam) d.open = false; d.style.overflow = ''; anim = null; };
+      anim.oncancel = () => { d.style.overflow = ''; };
+    });
+  });
+</script>
