@@ -32,7 +32,7 @@ Zrób **po jednej realizacji naraz**: dane, generator, build, sprawdzenie. Dopie
    - `h1` = (część granatowa, część czerwona)
    - `lead`, `meta` (3 pary: Branża, Zakres, trzecia dowolna)
    - `shots` (1 zrzut hero), `chips` (4 krótkie etykiety), `badge` (tytuł, podpis)
-   - `facts` (4 liczby z podpisem; tylko prawdziwe liczby z opis.md, `facts_label` opcjonalne)
+   - `facts` **opcjonalne**: 4 liczby z podpisem, tylko gdy są naprawdę mocne (wynik, skala, ocena w Google, lata współpracy). Liczenie elementów strony („9 kart lekarzy”, „19 numerów”, „4 priorytety”) to słaby fakt: wtedy **usuń `facts` i `facts_label`**, a sekcja liczb zniknie. Lepiej mniej, a lepiej.
    - `wyz_h2` (2 części), `wyz_p`, `wyz_steps` (3 pary)
    - `roz_h2`, `roz_p`, `zz` (3 bloki: h3, p, li ×3, img, alt, opcjonalnie url), `cards` (2 karty: n '04'/'05', h3, p, rows ×2)
    - `kor_h2`, `kor_p`, `ben` (4 pary), `kor_bar`
@@ -49,6 +49,10 @@ Zrób **po jednej realizacji naraz**: dane, generator, build, sprawdzenie. Dopie
 6. **Sprawdź** w `npm run dev`: http://localhost:4321/realizacje/<slug>, na komputerze i na wąskim oknie (telefon). Wszystkie obrazki się ładują, jest dokładnie jeden H1, nic nie wychodzi poza ekran.
 
 ## Zasady treści (obowiązkowe)
+
+- **H1** mówi, co klient zyskał, a nie wylicza moduły strony. Wzór: „Nazwa: efekt dla klientów firmy”, np. „Przychodnia Medicus: pacjent od razu trafia do właściwego gabinetu”, „Klinika Estetika: pacjent zna ceny i lekarzy, zanim zadzwoni do gabinetu”. Źle: „karty lekarzy z bezpośrednim kontaktem i opisem poradni”.
+- Nie wciskaj liczb do nagłówków i list („Karty 9 lekarzy”, „Spis 19 numerów”, „10 działów”). Liczba tylko wtedy, gdy coś znaczy dla klienta.
+- Krócej: lead do 2 zdań, opisy kroków i korzyści po 1 zdaniu.
 
 - Po polsku, spokojny, strategiczny ton. Sprzedajemy **efekty dla klienta** (zapytania, zapisy, zamówienia, klienci z Google, mniej telefonów), nie „ładną i szybką stronę”.
 - Bez żargonu: zamiast „GA4”, „SEO”, „CMS” pisz Google, wyszukiwarka, „klient sam dodaje wpisy”. Wyjątek: WordPress wolno nazywać wprost.

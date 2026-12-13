@@ -50,6 +50,9 @@ def build_hero(c):
     h = re.sub(r'<span class="w-cs-frame".*?</span></span>\n', lambda m: frame(c['domain'], c['shots'][0][0], c['shots'][0][1]) + '\n', h, count=1, flags=re.S)
     h = re.sub(r'(<span class="re-bob re-chips"[^>]*>).*?(</span>\n<span class="re-bob b2)', lambda m: m.group(1) + chips + m.group(2), h, flags=re.S)
     h = re.sub(r'(<span style="font-size: 15px; font-weight: 800">)[^<]*(</span><span style="font-size: 12px; color: #c9cce0">)[^<]*', lambda m: m.group(1) + c['badge'][0] + m.group(2) + c['badge'][1], h)
+    # ikona w plakietce: neutralny znacznik zamiast ciężarówki ze wzoru (pasuje do każdej branży)
+    ok = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+    h = re.sub(r'(<span class="re-bob b2.*?)<svg.*?</svg>', lambda m: m.group(1) + ok, h, count=1, flags=re.S)
     return h
 
 def build_facts(c):
@@ -123,7 +126,7 @@ def page(slug, c):
     front = front.replace('Strona wygenerowana z makiety RealizacjaWzor.dc.html. Treść i wygląd zgodne z makietą.', 'Strona realizacji zbudowana na module RealizacjaWzor (generator: narzedzia/realizacje.py).')
     front = re.sub(r'const title = ".*?";', 'const title = ' + json.dumps(c['title'], ensure_ascii=False) + ';', front)
     front = re.sub(r'const description = ".*?";', 'const description = ' + json.dumps(c['description'], ensure_ascii=False) + ';', front)
-    out = (front + '<!-- HERO PODSTRONY -->' + esc(build_hero(c)) + '<!-- FIRMA W LICZBACH -->' + esc(build_facts(c)) + '<!-- WYZWANIE -->' + esc(build_wyz(c))
+    out = (front + '<!-- HERO PODSTRONY -->' + esc(build_hero(c)) + (('<!-- FIRMA W LICZBACH -->' + esc(build_facts(c))) if c.get('facts') else '') + '<!-- WYZWANIE -->' + esc(build_wyz(c))
            + '<!-- ROZWIAZANIE -->' + esc(build_roz(c)) + '<!-- KORZYSCI -->' + esc(build_kor(c)) + '<!-- ZOBACZ TEZ -->' + esc(build_zob(c)) + esc(CTA) + STYLE)
     open(ROOT + f'realizacje/{slug}.astro', 'w').write(out)
     print('ok', slug, len(out))
