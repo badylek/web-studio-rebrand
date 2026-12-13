@@ -40,7 +40,7 @@ const ctaText = "Porozmawiajmy. Zerknę na Twoją stronę i powiem wprost, co po
 
 <!-- HERO (v2, wg Automara) -->
 <section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
-<div style="position: relative; height: 730px; border-radius: 32px; overflow: hidden; background: linear-gradient(90deg, #f1f2f7 0%, #eceef2 38%, #a7a8ab 100%)">
+<div class="h2-hero" style="position: relative; height: 730px; border-radius: 32px; overflow: hidden; background: linear-gradient(90deg, #f1f2f7 0%, #eceef2 38%, #a7a8ab 100%)">
 
 <div class="w-a1" style="position: absolute; left: 64px; top: 52px; width: 620px; z-index: 3; display: flex; flex-direction: column; gap: 22px">
 <span style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #9aa0bd; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #4a4f6e"><span>Strony · automatyzacje · AI</span><span>Od 2008</span></span>
@@ -617,4 +617,21 @@ const ctaText = "Porozmawiajmy. Zerknę na Twoją stronę i powiem wprost, co po
 .w-fqcard{position:sticky;top:24px}
 @media (max-width:1000px){.w-fqcard{position:static}}
 @media (max-width:600px){.w-fq summary{padding:18px 18px !important}.w-fq .w-fqa{padding:0 18px 20px 18px !important}.w-fqh{font-size:32px !important}}
+
+/* Hero strony głównej na telefonie: tekst, liczby, zdjęcie pod spodem z notką i wykresem */
+@media (max-width:900px){
+.h2-hero{height:auto !important;display:flex;flex-direction:column;gap:26px;padding:28px 22px 0;background:#f1f2f7 !important}
+.h2-hero>.w-a1{position:relative !important;left:auto !important;top:auto !important;width:auto !important;order:1;gap:18px !important}
+.h2-hero h1{font-size:min(46px,9.4vw) !important}
+.h2-hero h1 .w-rot-in>span{white-space:nowrap}
+.h2-hero>.w-a2{position:relative !important;left:auto !important;bottom:auto !important;width:auto !important;order:2}
+.h2-hero>.w-a2>span:first-child{font-size:54px !important}
+.h2-hero>.h2-person{position:relative !important;top:auto !important;bottom:auto !important;right:auto !important;width:auto !important;height:400px;margin:-40px -22px 0;order:3;z-index:1 !important;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%) !important;mask-image:linear-gradient(180deg,transparent 0%,#000 30%) !important}
+.h2-hero>.h2-person img{object-position:70% 20% !important}
+.h2-hero>.w-f1{display:none !important}
+.h2-hero>.w-a4{left:18px !important;top:auto !important;bottom:230px !important}
+.h2-hero>.w-a4>span{font-size:26px !important}
+.h2-hero>.w-f2{left:auto !important;right:14px !important;bottom:16px !important;width:190px !important;padding:14px 16px !important;gap:8px !important}
+.h2-hero>.w-f2>span[aria-hidden]{height:56px !important}
+}
 </style>
