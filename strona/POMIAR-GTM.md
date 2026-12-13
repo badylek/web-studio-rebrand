@@ -27,12 +27,12 @@ GTM → **Zmienne**:
 
 ## Krok 2. Jedna reguła na wszystkie zdarzenia
 
-GTM → **Reguły** → **Nowa** → **Zdarzenie niestandardowe**:
+GTM → **Aktywatory** (dawniej „Reguły”) → **Nowy** → **Zdarzenie niestandardowe**:
 
-- Nazwa reguły: `Kontakt - zdarzenia ze strony`
+- Nazwa aktywatora: `Kontakt - zdarzenia ze strony`
 - Nazwa zdarzenia: `formularz_wyslany|telefon_klik|email_klik|kontakt_klik|profil_klik`
 - zaznacz **Użyj dopasowania do wyrażenia regularnego**
-- Ta reguła uruchamia się przy: **Wszystkie zdarzenia niestandardowe**
+- Ten aktywator uruchamia się przy: **Wszystkie zdarzenia niestandardowe**
 
 ## Krok 3. Tag zdarzenia GA4
 
@@ -45,7 +45,7 @@ GTM → **Tagi** → **Nowy** → **Google Analytics** → **Zdarzenie Google An
   - `kanal` = `{{DL - kanal}}`
   - `profil` = `{{DL - profil}}`
 - **Ustawienia zaawansowane → Ustawienia zgody**: zostaw „Nie wymaga dodatkowej zgody”. Tag GA4 sam respektuje zgodę na statystyki z banera.
-- **Reguły**: `Kontakt - zdarzenia ze strony`
+- **Aktywowanie** (aktywator): `Kontakt - zdarzenia ze strony`
 - Nazwa tagu: `GA4 - zdarzenia kontaktu`, zapisz.
 
 Jeśli masz już tag z kontaktem (np. stare „GA4 event”), sprawdź, czy nie dubluje tych zdarzeń. Jeśli dubluje, wstrzymaj go.
