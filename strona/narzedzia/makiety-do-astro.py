@@ -197,7 +197,7 @@ const parts = items.map((it, i) =>
 const html = before + parts.join('\\n') + after;
 ---
 <Fragment set:html={html} />
-''' % (js(before_a), js(before_b), js(faq_after), js(sum_pre), js(q_open), js(mid), js(a_open)))
+''' % tuple(js(fix_imgs(x)) for x in (before_a, before_b, faq_after, sum_pre, q_open, mid, a_open)))
 
 # CTA czerwony
 ct = load('StronyInternetowe'); s = block(ct, r'<section style="position: relative; background: #d02424', 'section'); cta_src = ct[s[0]:s[1]]
