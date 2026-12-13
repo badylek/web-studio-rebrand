@@ -1,5 +1,7 @@
 # Wdrożenie web-studio.pl na Cloudflare Pages: instrukcja krok po kroku
 
+> Wariant bez przenoszenia DNS (wybrany 13.12): strona na www.web-studio.pl (CNAME do Pages), web-studio.pl zostaje na Lunie z przekierowaniem 301 na www. Poczta bez zmian.
+
 Kod: GitHub `badylek/web-studio-rebrand`, gałąź `strona-astro`, folder `strona/`.
 
 ## 1. Projekt w Cloudflare Pages (podgląd, nic nie zmienia na obecnej stronie)

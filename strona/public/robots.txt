@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://web-studio.pl/sitemap-index.xml
+Sitemap: https://www.web-studio.pl/sitemap-index.xml

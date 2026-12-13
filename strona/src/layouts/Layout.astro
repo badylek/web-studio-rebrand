@@ -11,7 +11,7 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, faq, image = '/img/marcin-badynski-web-studio-pl.jpg', noindex = false } = Astro.props;
-const site = Astro.site ?? new URL('https://web-studio.pl');
+const site = Astro.site ?? new URL('https://www.web-studio.pl');
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site).href;
 const ogImage = new URL(image, site).href;
 const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
