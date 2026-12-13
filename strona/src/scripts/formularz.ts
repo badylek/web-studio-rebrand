@@ -1,4 +1,25 @@
 // Formularze kontaktowe: wybór tematu (przyciski-chipy) i wysyłka bez przeładowania strony.
+// Po wysłaniu pola znikają, a na ich miejscu pojawia się wyraźne potwierdzenie.
+function done(form: HTMLFormElement) {
+  const box = document.createElement('div');
+  box.className = 'w-form-ok';
+  box.setAttribute('role', 'status');
+  box.tabIndex = -1;
+  box.innerHTML =
+    '<span class="w-form-ok-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>' +
+    '<strong>Dziękuję, wiadomość dotarła</strong>' +
+    '<span>Jeśli sprawa jest pilna, zadzwoń: <a href="tel:+48603579545">603 579 545</a></span>' +
+    '<button type="button">Wyślij kolejną wiadomość</button>';
+  form.classList.add('w-form-sent');
+  form.appendChild(box);
+  box.querySelector('button')!.addEventListener('click', () => {
+    box.remove();
+    form.classList.remove('w-form-sent');
+  });
+  box.focus({ preventScroll: true });
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt]')) {
   const temat = form.querySelector<HTMLInputElement>('input[name="temat"]');
   const chips = [...form.querySelectorAll<HTMLButtonElement>('.w-chip')];
@@ -34,9 +55,11 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       setTemat();
-      show('Dziękuję, wiadomość dotarła.', true);
+      if (msg) msg.hidden = true;
+      done(form);
     } catch {
       show('Nie udało się wysłać. Zadzwoń: 603 579 545 albo napisz: mb@web-studio.pl.', false);
+      msg?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } finally {
       if (btn) btn.disabled = false;
     }
