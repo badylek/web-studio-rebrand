@@ -114,6 +114,7 @@ MINI = {
  'daw-med': ('/realizacje/daw-med', 'daw-med.pl', '/img/strona-daw-med-2.webp', 'Zrzut ekranu: strona Daw-Med', ['Protetyka słuchu', 'Strona WordPress'], 'Daw-Med', 'Strona gabinetu aparatów słuchowych z cennikiem, informacjami o refundacji i zapisem online.', 'Pacjenci z Google szukający informacji o refundacji'),
  'klinika-estetika': ('/realizacje/klinika-estetika', 'estetika.net.pl', '/img/strona-klinika-estetika.webp', 'Zrzut ekranu: strona Klinika Estetika', ['Stomatologia', 'Strona kliniki'], 'Klinika Estetika', 'Strona dwóch gabinetów dentystycznych z pełnym cennikiem, metamorfozami i zespołem lekarzy.', 'Pacjent poznaje ceny, lekarzy i efekty leczenia, zanim zadzwoni'),
  'medicus-turek': ('/realizacje/medicus-turek', 'medicus-turek.pl', '/img/case-medicus-turek-hero.webp', 'Zrzut ekranu: strona Przychodni Medicus', ['Przychodnia lekarska', 'Strona przychodni'], 'Przychodnia Medicus', 'Strona przychodni rodzinnej z kartami lekarzy, spisem bezpośrednich telefonów i opisem poradni.', 'Pacjent od razu trafia na właściwy numer do lekarza, rejestracji lub pracowni'),
+ 'trychologia-turek': ('/realizacje/trychologia-turek', 'trychologia-turek.pl', '/img/strona-trychologia-turek.webp', 'Zrzut ekranu: strona Trychologia Turek', ['Zdrowie i uroda', 'Strona gabinetu'], 'Trychologia Turek', 'Gabinet trychologii z opisami problemów skóry głowy, cennikiem i rezerwacją online.', '1. miejsce w Google i zapisy online przez całą dobę'),
 }
 
 def build_zob(c):
