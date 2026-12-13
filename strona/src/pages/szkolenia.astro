@@ -1,0 +1,206 @@
+---
+// Szkolenia (menu „Więcej”). Tematy i formy w tablicach poniżej: tam zmieniasz program.
+// Zdjęcie hero: podmień FOTO na zdjęcie z Magnific (public/img/szkolenie-marcin-badynski.webp).
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import type { FaqItem } from '../components/Faq.astro';
+
+const title = 'Szkolenia z AI i bezpieczeństwa w sieci dla firm i instytucji | web-studio.pl';
+const description = 'Praktyczne szkolenia dla zespołów: sztuczna inteligencja w pracy (ChatGPT, Claude), bezpieczeństwo w sieci, obsługa strony WordPress oraz Google i Meta dla firmy.';
+const FOTO = '/img/marcin-badynski-przy-pracy.webp';
+const FOTO_ALT = 'Marcin Badyński podczas pracy przy komputerze';
+
+const tematy = [
+  { n: '01', tytul: 'Sztuczna inteligencja w pracy', lead: 'ChatGPT i Claude jako asystent w codziennych zadaniach: od maila do klienta po analizę dokumentu.',
+    pkt: ['pisanie maili, ofert i opisów produktów', 'streszczenia dokumentów i notatki ze spotkań', 'jak zadawać pytania, żeby dostać dobrą odpowiedź', 'czego nie wklejać do AI: dane klientów i tajemnice firmy'],
+    ikona: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>' },
+  { n: '02', tytul: 'Bezpieczeństwo w sieci', lead: 'Jak nie dać się oszukać przez e-mail, SMS i telefon, i jak chronić konta firmy.',
+    pkt: ['fałszywe maile, faktury i „pilne przelewy”', 'hasła, menedżer haseł i logowanie dwuetapowe', 'kopie zapasowe i co robić, gdy coś pójdzie źle', 'bezpieczna praca na telefonie i w domu'],
+    ikona: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>' },
+  { n: '03', tytul: 'Obsługa strony WordPress', lead: 'Dla osób, które same dodają wpisy, zdjęcia i ogłoszenia na stronie firmy lub instytucji.',
+    pkt: ['wpisy, aktualności i podstrony krok po kroku', 'zdjęcia, które nie spowalniają strony', 'cennik, godziny i komunikaty bez pomocy informatyka', 'instrukcja wideo do powtórki po szkoleniu'],
+    ikona: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12h10"/>' },
+  { n: '04', tytul: 'Google i Meta dla firmy', lead: 'Wizytówka Google, Facebook i podstawy reklam, żeby wiedzieć, co działa i ile kosztuje klient.',
+    pkt: ['wizytówka Google: zdjęcia, opinie, wpisy', 'profil firmy na Facebooku i Instagramie', 'od czego zacząć reklamę i jak ustawić budżet', 'jak czytać statystyki strony i reklam'],
+    ikona: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>' },
+];
+
+const formy = [
+  { tytul: 'Warsztat w Twojej firmie', opis: 'Przyjeżdżam do biura, urzędu czy szkoły. Pracujemy na Waszych komputerach i Waszych przykładach.', info: '2–4 godziny · do 15 osób' },
+  { tytul: 'Szkolenie online', opis: 'Na żywo przez internet, z możliwością pytań. Dobre dla zespołów pracujących w kilku miejscach.', info: '1–2 godziny · nagranie po szkoleniu' },
+  { tytul: 'Konsultacje 1 na 1', opis: 'Dla właściciela albo jednej osoby, która ma ogarnąć temat w firmie. Tempo i zakres pod Ciebie.', info: 'od 1 godziny · na miejscu lub online' },
+];
+
+const dlaKogo = ['małe i średnie firmy', 'gabinety i kancelarie', 'urzędy i biblioteki', 'szkoły i nauczyciele', 'stowarzyszenia i LGD', 'seniorzy w ramach projektów'];
+
+const kroki = [
+  { t: 'Rozmowa', p: 'Mówisz, kto będzie na sali i z czym zespół ma kłopot na co dzień.' },
+  { t: 'Program', p: 'Układam program pod Waszą pracę, bez ogólników z podręcznika.' },
+  { t: 'Szkolenie', p: 'Dużo pokazu i ćwiczeń, mało slajdów. Pytania w trakcie są mile widziane.' },
+  { t: 'Materiały', p: 'Ściąga, instrukcje i odpowiedzi na pytania, które padły po szkoleniu.' },
+];
+
+const faqTitle = 'Pytania o szkolenia';
+const faq: FaqItem[] = [
+  { q: 'Czy uczestnicy muszą znać się na komputerach?', a: 'Nie. Program dopasowuję do grupy. Szkolenie z AI czy bezpieczeństwa prowadzę tak, żeby skorzystały z niego także osoby, które na co dzień tylko piszą maile.' },
+  { q: 'Czy można połączyć kilka tematów?', a: 'Tak. Często dobrze łączy się AI w pracy z bezpieczeństwem, bo oba dotyczą tego, co wolno wkleić i wysłać. Ustalamy to przy rozmowie.' },
+  { q: 'Czy szkolenie może być w ramach projektu lub dofinansowania?', a: 'Tak, jeśli zasady projektu to dopuszczają. Przygotuję program, listę obecności i potwierdzenie udziału.' },
+  { q: 'Ile kosztuje szkolenie?', a: 'Zależy od formy, długości i liczby osób. Po krótkiej rozmowie podaję konkretną kwotę za całość, bez dopłat za materiały.' },
+];
+
+const ctaTitle = 'Zorganizujmy szkolenie dla Twojego zespołu';
+const ctaText = 'Zadzwoń. Powiedz, kto będzie na sali i czego potrzebuje, a zaproponuję program.';
+
+const strzalka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ok = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+---
+<Layout title={title} description={description} faq={faq}>
+<Header active="wiecej" />
+
+<!-- HERO -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px 96px">
+<div class="sz-hero" style="position: relative; overflow: hidden; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px 56px; align-items: center; padding: 28px 64px 64px; border-radius: 32px; background: #f1f2f7">
+<nav aria-label="Okruszki" style="grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: #4a4f6e"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Szkolenia</span></nav>
+<div class="w-a1" style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Szkolenia</span>
+<h1 class="w-h1" style="margin: 0; font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.035em">Szkolenia z AI i bezpieczeństwa <span style="color: #d02424">dla firm i instytucji</span></h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e; max-width: 520px">Praktyczne warsztaty dla zespołów, które chcą pracować szybciej z pomocą sztucznej inteligencji i nie dać się oszukać w sieci. Uczę tego, czego sam używam na co dzień przy stronach, automatyzacjach i reklamach.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><a class="w-btn w-cta" href="tel:+48603579545" style="display: inline-flex; align-items: center; gap: 14px; min-height: 58px; box-sizing: border-box; padding: 7px 7px 7px 26px; border-radius: 40px; background: #151a52; color: #ffffff; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; text-decoration: none">603 579 545<span class="w-ic" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #d02424; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span></a><a class="w-nl" href="#tematy" style="font-size: 15px; font-weight: 800; color: #151a52; text-underline-offset: 5px">Zobacz tematy</a></div>
+</div>
+<div class="sz-photo w-rv">
+<img src={FOTO} alt={FOTO_ALT} fetchpriority="high" decoding="async" />
+<span class="sz-float sz-f1"><span class="sz-fi" set:html={`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>`} /><span><strong>Na Waszych przykładach</strong><span>maile, oferty, dokumenty zespołu</span></span></span>
+<span class="sz-float sz-f2"><span class="sz-q">„Czy to mogę wkleić do ChatGPT?”</span><span class="sz-a">Pokażę, co wolno, a czego nie.</span></span>
+</div>
+</div>
+</section>
+
+<!-- TEMATY -->
+<section id="tematy" style="max-width: 1240px; margin: 0 auto; padding: 0 24px 104px; scroll-margin-top: 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-bottom: 44px">
+<div style="display: flex; flex-direction: column; gap: 16px"><span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Tematy</span><h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; max-width: 680px">Szkolenia z AI, bezpieczeństwa i obsługi strony dla zespołów</h2></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #4a4f6e; max-width: 400px">Cztery tematy, które można łączyć. Każdy program dopasowuję do tego, czym zajmuje się Twój zespół.</p>
+</div>
+<div class="sz-tem">
+{tematy.map((t) => (
+<article class="sz-t w-rv">
+<span class="sz-th"><span class="sz-ti"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={t.ikona} /></span><span class="sz-tn">{t.n}</span></span>
+<h3 class="sz-tt">{t.tytul}</h3>
+<p class="sz-tl">{t.lead}</p>
+<ul class="sz-ul">{t.pkt.map((p) => (<li><span class="sz-ok" set:html={ok} />{p}</li>))}</ul>
+</article>
+))}
+</div>
+</section>
+
+<!-- FORMY -->
+<section style="background: #151a52; color: #ffffff">
+<div style="max-width: 1240px; margin: 0 auto; padding: 100px 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-bottom: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px"><span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #c9cce0"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Forma szkolenia</span><h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; max-width: 680px">Warsztat na miejscu, online albo indywidualnie</h2></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #c9cce0; max-width: 400px">Małe grupy i praca na prawdziwych przykładach. Po szkoleniu zespół od razu wie, co zmienić w swojej pracy.</p>
+</div>
+<div class="sz-form">
+{formy.map((f, i) => (
+<div class={`sz-fc w-rv${i === 0 ? ' sz-fc1' : ''}`}>
+<span class="sz-fn">{String(i + 1).padStart(2, '0')}</span>
+<span class="sz-ft">{f.tytul}</span>
+<span class="sz-fo">{f.opis}</span>
+<span class="sz-fx">{f.info}</span>
+</div>
+))}
+</div>
+<div class="w-rv sz-kto">
+<span class="sz-kl">Dla kogo</span>
+<span class="sz-kc">{dlaKogo.map((k) => (<span>{k}</span>))}</span>
+</div>
+</div>
+</section>
+
+<!-- JAK PRZEBIEGA -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 104px 24px">
+<div class="sz-split">
+<div class="w-rv" style="display: flex; flex-direction: column; gap: 18px">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Przebieg</span>
+<h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Od rozmowy do materiałów po szkoleniu</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #4a4f6e">Nie sprzedaję gotowego kursu z pudełka. Najpierw sprawdzam, z czym Wasz zespół ma kłopot, a potem pokazuję rozwiązania, które da się wdrożyć od następnego dnia.</p>
+<a class="w-nl" href="/automatyzacje-ai" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #d02424; text-underline-offset: 5px">Wolisz, żeby AI pracowało za zespół? Automatyzacje<span set:html={strzalka} /></a>
+</div>
+<ol class="sz-steps">
+{kroki.map((k, i) => (
+<li class="w-rv" style={`--i:${i}`}><span class="sz-sn">{i + 1}</span><span class="sz-sb"><strong>{k.t}</strong><span>{k.p}</span></span></li>
+))}
+</ol>
+</div>
+</section>
+
+<Cta title={ctaTitle} text={ctaText} />
+<Faq title={faqTitle} items={faq} />
+<Footer />
+</Layout>
+
+<style is:global>
+.sz-photo{position:relative;height:480px;border-radius:26px;overflow:visible}
+.sz-photo img{width:100%;height:100%;object-fit:cover;border-radius:26px;display:block;box-shadow:0 30px 60px rgba(21,26,82,.14)}
+.sz-float{position:absolute;display:flex;background:#ffffff;border-radius:18px;box-shadow:0 22px 46px rgba(21,26,82,.18);animation:sz-bob 5s ease-in-out infinite}
+.sz-f1{left:-26px;bottom:34px;align-items:center;gap:12px;padding:14px 18px 14px 14px}
+.sz-f1 strong{display:block;font-size:15px;font-weight:800}
+.sz-f1 span span{display:block;font-size:12px;color:#4a4f6e}
+.sz-fi{flex:0 0 auto;display:inline-flex !important;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:#d02424}
+.sz-f2{right:-18px;top:28px;flex-direction:column;gap:6px;max-width:250px;padding:16px 18px;animation-delay:-2.5s}
+.sz-q{font-size:14px;font-weight:800;line-height:1.35}
+.sz-a{font-size:13px;color:#4a4f6e;padding-left:10px;border-left:2px solid #d02424}
+@keyframes sz-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sz-tem{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.sz-t{position:relative;display:flex;flex-direction:column;gap:14px;padding:32px;border-radius:26px;background:#ffffff;border:1px solid #e3e5ee;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s}
+.sz-t::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:#d02424;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.sz-t:hover{transform:translateY(-6px);box-shadow:0 26px 50px rgba(21,26,82,.1);border-color:#cfd3e2}
+.sz-t:hover::after{width:100%}
+.sz-th{display:flex;align-items:center;justify-content:space-between}
+.sz-ti{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:16px;background:#151a52;transition:background .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.sz-t:hover .sz-ti{background:#d02424;transform:rotate(-8deg)}
+.sz-tn{font-size:34px;font-weight:800;color:#e3e5ee}
+.sz-tt{margin:4px 0 0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;color:#151a52}
+.sz-tl{margin:0;font-size:15px;line-height:1.6;color:#4a4f6e}
+.sz-ul{margin:4px 0 0;padding:16px 0 0;border-top:1px dashed #cfd3e2;list-style:none;display:flex;flex-direction:column;gap:10px}
+.sz-ul li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;font-weight:600;color:#151a52}
+.sz-ok{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#fbe4e4;color:#9e1c1c}
+.sz-form{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sz-fc{display:flex;flex-direction:column;gap:12px;padding:30px;border-radius:24px;background:#1f2566;transition:transform .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.sz-fc:hover{transform:translateY(-6px);background:#262d78}
+.sz-fc1{background:#d02424}.sz-fc1:hover{background:#c01f1f}
+.sz-fn{font-size:34px;font-weight:800;color:rgba(255,255,255,.28)}
+.sz-ft{font-size:21px;font-weight:800;line-height:1.25}
+.sz-fo{font-size:15px;line-height:1.6;color:#c9cce0}
+.sz-fc1 .sz-fo{color:#ffe1e1}
+.sz-fx{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
+.sz-kto{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:20px;padding:22px 26px;border-radius:22px;border:1px solid rgba(255,255,255,.16)}
+.sz-kl{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#c9cce0}
+.sz-kc{display:flex;flex-wrap:wrap;gap:8px}
+.sz-kc span{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.1);font-size:14px;font-weight:700}
+.sz-split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.sz-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:none}
+.sz-steps li{position:relative;display:flex;gap:18px;align-items:flex-start;padding:22px 24px;border-radius:22px;background:#f1f2f7}
+.sz-steps li:not(:last-child)::after{content:"";position:absolute;left:41px;top:64px;bottom:-14px;width:2px;background:#d02424;opacity:.35}
+.sz-sn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#151a52;color:#ffffff;font-size:15px;font-weight:800;position:relative;z-index:1}
+.sz-sb{display:flex;flex-direction:column;gap:4px}
+.sz-sb strong{font-size:18px;font-weight:800}
+.sz-sb span{font-size:15px;line-height:1.55;color:#4a4f6e}
+@media (max-width:1000px){
+.sz-hero{grid-template-columns:1fr !important;padding:36px 24px 44px !important}
+.sz-photo{height:360px}
+.sz-f1{left:12px;bottom:-18px}.sz-f2{right:12px;top:-18px}
+.sz-tem,.sz-form,.sz-split{grid-template-columns:1fr}
+.sz-split{gap:36px}
+}
+@media (max-width:600px){
+.w-h1{font-size:36px !important}
+h2[style*="font-size: 42px"]{font-size:30px !important}
+.sz-t{padding:24px}
+.sz-f2{display:none}
+}
+@media (prefers-reduced-motion: reduce){.sz-float{animation:none}}
+</style>

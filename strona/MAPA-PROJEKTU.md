@@ -41,7 +41,8 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | `opieka-nad-strona.astro` | `/opieka-nad-strona` (menu Więcej) |
 | `reklamy.astro` | `/reklamy` (menu Więcej) |
 | `wizytowka-google.astro` | `/wizytowka-google` (menu Więcej) |
-| `strony-wcag.astro` | `/strony-wcag` (menu Więcej, ostatnia pozycja) |
+| `strony-wcag.astro` | `/strony-wcag` (menu Więcej) |
+| `szkolenia.astro` | `/szkolenia` (menu Więcej, ostatnia pozycja); tematy i formy w tablicach na górze pliku, zdjęcie w stałej `FOTO` |
 | `realizacje.astro` | `/realizacje` lista realizacji |
 | `realizacje/*.astro` | `/realizacje/<firma>`, generowane, patrz niżej |
 | `branze.astro` | `/branze` (link w dolnym pasku stopki i z sekcji Branże na głównej); treść w tablicy `branze` na górze pliku |
