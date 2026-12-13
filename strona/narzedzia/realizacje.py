@@ -108,6 +108,7 @@ MINI = {
  'rzepecka-andrzejak': ('/realizacje/rzepecka-andrzejak', 'rzepecka-andrzejak.pl', '/img/strona-glowna-katarzyny-rzepeckiej-andrzejak.webp', 'Zrzut ekranu: strona Katarzyny Rzepeckiej-Andrzejak', ['Samorząd', 'Automatyzacja AI'], 'Katarzyna Rzepecka-Andrzejak', 'Strona radnej, na którą wpisy i zdjęcia z Facebooka trafiają automatycznie.', 'Aktualności na stronie bez ręcznego przepisywania wpisów'),
  'tur-trans-gapsa': ('/realizacje/tur-trans-gapsa', 'turtrans.eu', '/img/strona-tur-trans-gapsa-hero.webp', 'Zrzut ekranu: strona Tur-Trans-Gapsa', ['Transport', 'Strona w 3 językach'], 'Tur-Trans-Gapsa', 'Strona firmy transportowej w trzech językach z szybką wyceną ładunku i rekrutacją kierowców.', 'Kompletne zapytania o transport, także od firm z zagranicy'),
  'protex-poland': ('/realizacje/protex-poland', 'protex.net.pl', '/img/strona-protex-poland.webp', 'Zrzut ekranu: strona Protex Poland', ['Przemysł', 'Strona B2B'], 'Protex Poland', 'Trójjęzyczna strona producenta filtrów i tkanin filtracyjnych z formularzami doboru technicznego.', 'Parametry techniczne w pierwszym zapytaniu, także od firm z zagranicy'),
+ 'daw-med': ('/realizacje/daw-med', 'daw-med.pl', '/img/strona-daw-med-2.webp', 'Zrzut ekranu: strona Daw-Med', ['Protetyka słuchu', 'Strona WordPress'], 'Daw-Med', 'Strona gabinetu aparatów słuchowych z cennikiem, informacjami o refundacji i zapisem online.', 'Pacjenci z Google szukający informacji o refundacji'),
 }
 
 def build_zob(c):
