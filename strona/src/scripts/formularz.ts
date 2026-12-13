@@ -57,6 +57,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt
       setTemat();
       if (msg) msg.hidden = true;
       done(form);
+      (window as any).dataLayer?.push({ event: 'formularz_wyslany', miejsce: location.pathname });
     } catch {
       show('Nie udało się wysłać. Zadzwoń: 603 579 545 albo napisz: mb@web-studio.pl.', false);
       msg?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -65,3 +66,16 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt
     }
   });
 }
+
+// Pomiar kliknięć w telefon, e-mail i profile (Facebook, wizytówka Google) na całej stronie.
+// Przycisk w rogu (KontaktSzybki) wysyła własne zdarzenie kontakt_klik, więc tu go pomijamy.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest?.('a');
+  if (!a || a.closest('[data-ks]')) return;
+  const href = a.getAttribute('href') || '';
+  const dl = (window as any).dataLayer;
+  if (!dl) return;
+  if (href.startsWith('tel:')) dl.push({ event: 'telefon_klik', miejsce: location.pathname });
+  else if (href.startsWith('mailto:')) dl.push({ event: 'email_klik', miejsce: location.pathname });
+  else if (/facebook\.com|share\.google|maps\.app\.goo\.gl/.test(href)) dl.push({ event: 'profil_klik', profil: href.includes('facebook') ? 'facebook' : 'google', miejsce: location.pathname });
+});

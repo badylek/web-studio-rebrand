@@ -60,6 +60,8 @@ Większość stron to HTML z makiet z inline style: zmieniasz tekst bezpośredni
 
 ## Analityka i cookies
 
+- Zdarzenia (formularz, telefon, e-mail, przycisk w rogu, profile) i ich podpięcie w GTM/GA4: **`POMIAR-GTM.md`**. Kod zdarzeń: `src/scripts/formularz.ts` i `src/components/KontaktSzybki.astro`.
+
 - Google Tag Manager `GTM-K6TPS2GB` (w nim GA4 `G-J6EM4CB32G` i Microsoft Clarity). Ładuje się w `Layout.astro` z domyślnie odrzuconymi zgodami (Consent Mode v2).
 - Baner zapisuje wybór w `localStorage` „ws-zgody” na 12 miesięcy i wysyła do dataLayer zdarzenie `zgody_zmienione`. Link „Ustawienia cookies” w stopce otwiera go ponownie.
 - Nowe narzędzie (np. piksel Meta) dodajesz w GTM, nie w kodzie, i dopisujesz do polityki prywatności.
