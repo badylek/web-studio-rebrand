@@ -26,3 +26,12 @@ npm run build    # gotowa strona w dist/
 - Root directory: `strona`
 - Build command: `npm run build`, output: `dist`
 - Zmienne (Settings → Variables and Secrets): `RESEND_API_KEY` (sekret), `KONTAKT_TO`, `KONTAKT_FROM`, `NODE_VERSION=22`
+
+## Cookies i Google Analytics
+- Baner zgód: `src/components/Cookies.astro` (Consent Mode v2). Google Analytics ładuje się dopiero po zgodzie.
+- Identyfikator GA: `src/data/firma.ts` → `ga4`. Pusty = statystyki wyłączone.
+- Polityka prywatności: `src/pages/polityka-prywatnosci.astro` (data aktualizacji na górze pliku). W GA ustaw przechowywanie danych na 14 miesięcy, tak jak w polityce.
+
+## Strony realizacji
+- Generator: `narzedzia/realizacje.py`, treści w `narzedzia/realizacje_dane.py` (moduły jak w realizacje/tur-trans-gapsa).
+- Po zmianie treści: `python3 narzedzia/realizacje.py`, potem build.

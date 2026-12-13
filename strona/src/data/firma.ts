@@ -13,4 +13,6 @@ export const firma = {
   obszar: ['Turek', 'Konin', 'Koło', 'Uniejów'],
   // Uzupełnij, gdy będą adresy profili (pojawią się w danych dla Google):
   profile: [] as string[],
+  // Identyfikator Google Analytics (G-XXXXXXX). Pusty = statystyki wyłączone; ładują się tylko po zgodzie w banerze cookies.
+  ga4: 'G-J6EM4CB32G',
 };

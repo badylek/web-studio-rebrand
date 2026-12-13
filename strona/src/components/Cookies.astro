@@ -1,0 +1,126 @@
+---
+// Baner zgód na cookies + Google Consent Mode v2.
+// Google Analytics ładuje się dopiero po zgodzie na statystyki (ID w src/data/firma.ts: ga4).
+// Wybór zapisany w localStorage ("ws-zgody") na 12 miesięcy; przycisk [data-cookies-open] otwiera ustawienia ponownie.
+import { firma } from '../data/firma';
+const GA = firma.ga4;
+---
+<script is:inline define:vars={{ GA }}>
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+  window.__wsGA = GA;
+</script>
+
+<div id="ws-cookies" class="ws-ck" role="dialog" aria-modal="false" aria-labelledby="ws-ck-h" hidden>
+  <div class="ws-ck-in">
+    <p id="ws-ck-h" class="ws-ck-h">Pliki cookies</p>
+    <p class="ws-ck-p">Niezbędne pliki pozwalają stronie działać. Za Twoją zgodą użyję też statystyk Google, żeby wiedzieć, co na stronie jest przydatne, oraz plików marketingowych Google i Meta do mierzenia reklam. Zgodę możesz zmienić w każdej chwili w stopce. <a href="/polityka-prywatnosci#cookies">Więcej w polityce prywatności</a>.</p>
+    <div class="ws-ck-set" hidden>
+      <label class="ws-ck-opt"><input type="checkbox" checked disabled /> <span><b>Niezbędne</b> zawsze włączone, zapamiętują m.in. ten wybór</span></label>
+      <label class="ws-ck-opt"><input type="checkbox" data-zgoda="a" /> <span><b>Statystyki</b> Google Analytics: zbiorcze dane o odwiedzinach i kliknięciach</span></label>
+      <label class="ws-ck-opt"><input type="checkbox" data-zgoda="m" /> <span><b>Marketing</b> Google i Meta: mierzenie skuteczności reklam</span></label>
+    </div>
+    <div class="ws-ck-btns">
+      <button type="button" class="ws-ck-b ws-ck-dark" data-ck="all">Akceptuję wszystkie</button>
+      <button type="button" class="ws-ck-b ws-ck-dark" data-ck="none">Tylko niezbędne</button>
+      <button type="button" class="ws-ck-b ws-ck-link" data-ck="settings">Ustawienia</button>
+      <button type="button" class="ws-ck-b ws-ck-dark" data-ck="save" hidden>Zapisz wybór</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = 'ws-zgody';
+  const YEAR = 365 * 24 * 3600 * 1000;
+  type Zgody = { a: boolean; m: boolean; t: number };
+  const box = document.getElementById('ws-cookies') as HTMLElement;
+  const set = box.querySelector<HTMLElement>('.ws-ck-set')!;
+  const chk = (k: string) => box.querySelector<HTMLInputElement>(`[data-zgoda="${k}"]`)!;
+  const btn = (k: string) => box.querySelector<HTMLButtonElement>(`[data-ck="${k}"]`)!;
+  const w = window as any;
+  let loaded = false;
+
+  const read = (): Zgody | null => {
+    try {
+      const z = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return z && Date.now() - z.t < YEAR ? z : null;
+    } catch { return null; }
+  };
+
+  const clearGa = () => {
+    const host = location.hostname.replace(/^www\./, '');
+    for (const c of document.cookie.split(';')) {
+      const name = c.split('=')[0].trim();
+      if (/^(_ga|_gid|_gat|_gcl|_fbp)/.test(name))
+        for (const d of ['', `; domain=.${host}`, `; domain=${location.hostname}`])
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+    }
+  };
+
+  const apply = (z: Zgody) => {
+    const g = (v: boolean) => (v ? 'granted' : 'denied');
+    w.gtag('consent', 'update', { analytics_storage: g(z.a), ad_storage: g(z.m), ad_user_data: g(z.m), ad_personalization: g(z.m) });
+    if (!z.a && !z.m) clearGa();
+    if ((z.a || z.m) && w.__wsGA && !loaded) {
+      loaded = true;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${w.__wsGA}`;
+      document.head.appendChild(s);
+      w.gtag('js', new Date());
+      w.gtag('config', w.__wsGA);
+    }
+  };
+
+  const save = (a: boolean, m: boolean) => {
+    const z = { a, m, t: Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(z)); } catch {}
+    apply(z);
+    box.hidden = true;
+  };
+
+  const open = (settings: boolean) => {
+    const z = read();
+    chk('a').checked = !!z?.a;
+    chk('m').checked = !!z?.m;
+    set.hidden = !settings;
+    btn('settings').hidden = settings;
+    btn('save').hidden = !settings;
+    box.hidden = false;
+  };
+
+  btn('all').addEventListener('click', () => save(true, true));
+  btn('none').addEventListener('click', () => save(false, false));
+  btn('settings').addEventListener('click', () => open(true));
+  btn('save').addEventListener('click', () => save(chk('a').checked, chk('m').checked));
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest?.('[data-cookies-open]')) { e.preventDefault(); open(true); }
+  });
+
+  const z = read();
+  if (z) apply(z);
+  else open(false);
+</script>
+
+<style is:global>
+  .ws-ck{position:fixed;z-index:9999;left:20px;bottom:20px;max-width:460px;width:calc(100% - 40px)}
+  .ws-ck[hidden]{display:none}
+  .ws-ck-in{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:22px;background:#ffffff;color:#151a52;border:1px solid #e3e5ee;box-shadow:0 30px 60px rgba(21,26,82,.22);font-size:14px;line-height:1.55}
+  .ws-ck-h{margin:0;font-size:18px;font-weight:800}
+  .ws-ck-p{margin:0;color:#4a4f6e}
+  .ws-ck-p a{color:#d02424;font-weight:700;text-underline-offset:3px}
+  .ws-ck-set{display:flex;flex-direction:column;gap:8px}
+  .ws-ck-set[hidden]{display:none}
+  .ws-ck-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f1f2f7;font-size:13px;color:#4a4f6e;cursor:pointer}
+  .ws-ck-opt b{color:#151a52;margin-right:4px}
+  .ws-ck-opt input{margin-top:3px;accent-color:#d02424;width:16px;height:16px;flex:0 0 auto}
+  .ws-ck-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .ws-ck-b{flex:1 1 auto;min-height:44px;padding:0 18px;border-radius:40px;border:2px solid #151a52;background:#ffffff;color:#151a52;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background .2s,color .2s}
+  .ws-ck-b[hidden]{display:none}
+  .ws-ck-b:hover{background:#f1f2f7}
+  .ws-ck-dark{background:#151a52;color:#ffffff}
+  .ws-ck-dark:hover{background:#d02424;border-color:#d02424}
+  .ws-ck-link{flex:0 0 auto;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+  .ws-ck-b:focus-visible,.ws-ck-opt:focus-within{outline:3px solid #d02424;outline-offset:2px}
+</style>
