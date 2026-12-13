@@ -32,3 +32,21 @@ const html = before + parts.join('\n') + after;
     });
   });
 </script>
+
+<style is:global>
+/* Style FAQ w komponencie, żeby działały na każdej stronie (także nowych). */
+.w-fq{counter-reset:fq}
+.w-fq details{counter-increment:fq;border:1px solid #e3e5ee;border-radius:22px;background:#ffffff;transition:border-color .25s,box-shadow .3s,transform .3s}
+.w-fq details:hover{border-color:#c9cde0;transform:translateY(-2px);box-shadow:0 18px 40px rgba(21,26,82,.08)}
+.w-fq details[open]{border-color:#151a52;box-shadow:0 24px 50px rgba(21,26,82,.12)}
+.w-fq summary{list-style:none;cursor:pointer}.w-fq summary::-webkit-details-marker{display:none}
+.w-fq .w-fqn::before{content:counter(fq,decimal-leading-zero)}
+.w-fq details[open] .w-fqn{background:#d02424 !important;color:#ffffff !important}
+.w-fq .w-fqp{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .25s,color .25s,border-color .25s}
+.w-fq details[open] .w-fqp{transform:rotate(45deg);background:#151a52;color:#ffffff;border-color:#151a52}
+.w-fq details[open] .w-fqa{animation:w-fqin .4s ease both}
+@keyframes w-fqin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.w-fqcard{position:sticky;top:24px}
+@media (max-width:1000px){.w-fqcard{position:static}}
+@media (max-width:600px){.w-fq summary{padding:18px 18px !important}.w-fq .w-fqa{padding:0 18px 20px 18px !important}.w-fqh{font-size:32px !important}}
+</style>
