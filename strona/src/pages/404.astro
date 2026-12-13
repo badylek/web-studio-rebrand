@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Nie ma takiej strony | web-studio.pl" description="Ta strona nie istnieje albo zmieniła adres." noindex>
+<Header />
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
+<div style="position: relative; overflow: hidden; border-radius: 32px; background: #f1f2f7; padding: 96px 64px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Błąd 404</span>
+<h1 class="w-h1" style="margin: 0; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em">Nie ma takiej <span style="color: #d02424">strony</span></h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #4a4f6e; max-width: 520px">Adres mógł się zmienić. Wróć na stronę główną albo zadzwoń: 603 579 545.</p>
+<a class="w-btn w-cta" href="/" style="display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 22px; border-radius: 40px; background: #151a52; color: #ffffff; font-weight: 700; text-decoration: none">Strona główna</a>
+</div>
+</section>
+<div style="height: 96px"></div>
+<Footer />
+</Layout>

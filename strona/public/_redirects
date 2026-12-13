@@ -1,0 +1,5 @@
+# Stare adresy web-studio.pl -> nowe (301). /kontakt.html i /realizacje.html Cloudflare przekierowuje sam.
+/index.html   /                    301
+/uslugi.html  /strony-internetowe  301
+/o-nas.html   /                    301
+/o-mnie       /                    301
