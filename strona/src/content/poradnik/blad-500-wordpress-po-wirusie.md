@@ -10,7 +10,7 @@ usluga:
 skrot:
   - "Strona studia fotograficznego Jeżyk Studio od rana pokazywała <strong>błąd 500</strong>, a kiedyś już miała wirusa."
   - "Log błędów wskazał plik, którego <strong>w WordPressie w ogóle nie ma</strong>. To był ślad po wirusie, który hosting usunął tylko w połowie."
-  - "Podmiana plików WordPressa na czyste, skan Wordfence. Strona działa, a przyczyna, czyli stara wersja PHP, jest na liście do zamknięcia."
+  - "Podmiana plików WordPressa na czyste, skan Wordfence i monitoring 24h. Strona działa, a przyczyna, czyli stara wersja PHP, jest na liście do zamknięcia."
 faq:
   - q: "Co oznacza błąd 500 na stronie WordPress?"
     a: "To ogólny komunikat serwera, że coś poszło nie tak przy ładowaniu strony. Najczęstsze przyczyny to uszkodzony plik .htaccess, błąd we wtyczce lub motywie, za mało pamięci dla PHP albo zmienione przez wirusa pliki WordPressa. Konkretną przyczynę pokazuje dopiero log błędów."
@@ -54,6 +54,7 @@ Hosting usunął więc wirusa tylko w połowie. Strona była „czystsza”, ale
 3. **Strona wstała.** Po chwili pokazała jeszcze komunikat „Witryna jest tymczasowo niedostępna z powodu zaplanowanych prac konserwacyjnych”. To ślad po przerwanej aktualizacji: wystarczyło usunąć ukryty plik `.maintenance`.
 4. **Skan bezpieczeństwa.** Zainstalowałem Wordfence i uruchomiłem pełny skan plików WordPressa, wtyczek i motywu. Zgłosił jeszcze jedną rzecz: publicznie dostępny plik `.user.ini`. Tego pliku nie usuwa się, bo z niego Wordfence uruchamia swoją zaporę. Wystarczy go ukryć jednym przyciskiem w Wordfence.
 5. **Porządki.** Wyłączyłem zapis błędów, usunąłem log i sprawdziłem listę administratorów pod kątem obcych kont.
+6. **Monitoring 24h.** Dodałem stronę do swojego monitoringu, który sprawdza ją przez całą dobę. Jeśli znowu przestanie działać, powiadomienie przyjdzie najpierw do mnie, więc klientka nie musi sama sprawdzać, czy strona działa.
 
 ## Prawdziwa przyczyna
 
@@ -63,7 +64,7 @@ Rozwiązanie jest proste: starszą stronę przenosi się na osobną subdomenę z
 
 ## Efekt
 
-Strona działa tego samego dnia. Pliki WordPressa są czyste, skan nie pokazuje infekcji, a zapora Wordfence pilnuje strony, zanim WordPress w ogóle się uruchomi.
+Strona działa tego samego dnia. Pliki WordPressa są czyste, skan nie pokazuje infekcji, zapora Wordfence pilnuje strony, zanim WordPress w ogóle się uruchomi, a monitoring 24h od razu da mi znać, gdyby strona znowu padła.
 
 ## Co możesz sprawdzić sam
 
