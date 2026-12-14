@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="web-studio.pl">
+  <rect width="64" height="64" rx="14" fill="#151a52"/>
+  <path d="M18.678 48.528 L9.932 23.128 L17.143 23.128 L23.283 41.457 L20.771 41.410 L27.610 23.128 L33.657 23.128 L39.469 37.877 L39.851 48.528 L36.495 48.528 L29.424 28.897 L31.843 28.897 L24.725 48.528 Z" fill="#ffffff"/>
+  <path d="M39.136 37.877 L47.366 13.313 L54.732 13.313 L42.542 48.528 L39.519 48.528 Z" fill="#d02424"/>
+</svg>

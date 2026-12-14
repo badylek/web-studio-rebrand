@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { firma } from '../data/firma';
+const title = 'Polityka prywatności i cookies | web-studio.pl';
+const description = 'Kto przetwarza Twoje dane na stronie web-studio.pl, w jakim celu, jak długo i jakie masz prawa. Informacje o plikach cookies i zgodach.';
+const aktualizacja = '13 grudnia 2026';
+---
+<Layout title={title} description={description}>
+<Header />
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
+<div style="position: relative; overflow: hidden; border-radius: 32px; background: #f1f2f7; padding: 28px 64px 64px" class="pp-hero">
+<span aria-hidden="true" style="position: absolute; right: -160px; top: -140px; width: 520px; height: 520px; border-radius: 50%; background: #dcdfec"></span>
+<nav aria-label="Okruszki" style="position: relative; z-index: 1; font-size: 13px; font-weight: 600; color: #4a4f6e; margin-bottom: 36px"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Polityka prywatności</span></nav>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; max-width: 760px">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Dane osobowe i cookies</span>
+<h1 class="w-h1" style="margin: 0; font-size: 50px; line-height: 1.07; font-weight: 800; letter-spacing: -0.035em">Polityka prywatności <span style="color: #d02424">i plików cookies</span></h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e">Tu znajdziesz, kto odpowiada za Twoje dane, po co je wykorzystuję, komu je powierzam, jak długo je przechowuję i jakie masz prawa. Ostatnia aktualizacja: {aktualizacja}.</p>
+</div>
+</div>
+</section>
+
+<section class="pp" style="max-width: 860px; margin: 0 auto; padding: 72px 24px 24px">
+
+<h2>1. Administrator danych</h2>
+<p>Administratorem Twoich danych osobowych jest <strong>{firma.nazwaPrawna}</strong>, NIP {firma.nip}, z siedzibą w Turku (dalej: „ja”). We wszystkich sprawach dotyczących danych osobowych napisz na <a href={`mailto:${firma.email}`}>{firma.email}</a> albo zadzwoń: <a href="tel:+48603579545">603 579 545</a>.</p>
+
+<h2>2. Jakie dane przetwarzam i po co</h2>
+<div class="pp-tab" role="table" aria-label="Cele i podstawy przetwarzania">
+<div role="row" class="pp-th"><span role="columnheader">Sytuacja</span><span role="columnheader">Dane</span><span role="columnheader">Cel i podstawa prawna</span></div>
+<div role="row"><span role="cell"><b>Formularz kontaktowy</b></span><span role="cell">imię, telefon lub e-mail, temat i treść wiadomości</span><span role="cell">odpowiedź na wiadomość i przygotowanie oferty: działania przed zawarciem umowy na Twoje żądanie (art. 6 ust. 1 lit. b RODO) oraz mój prawnie uzasadniony interes w prowadzeniu korespondencji (art. 6 ust. 1 lit. f RODO)</span></div>
+<div role="row"><span role="cell"><b>Telefon i e-mail</b></span><span role="cell">numer telefonu, adres e-mail, treść rozmowy lub wiadomości</span><span role="cell">obsługa kontaktu i zapytań (art. 6 ust. 1 lit. b i f RODO)</span></div>
+<div role="row"><span role="cell"><b>Współpraca</b></span><span role="cell">dane firmy i osób kontaktowych, dane do faktur</span><span role="cell">wykonanie umowy (art. 6 ust. 1 lit. b RODO), obowiązki podatkowe i księgowe (art. 6 ust. 1 lit. c RODO), dochodzenie lub obrona roszczeń (art. 6 ust. 1 lit. f RODO)</span></div>
+<div role="row"><span role="cell"><b>Statystyki strony</b></span><span role="cell">dane o odwiedzinach, kliknięciach, ruchach kursora i przewijaniu, identyfikatory plików cookies</span><span role="cell">poznanie, które treści są przydatne: tylko za Twoją zgodą (art. 6 ust. 1 lit. a RODO)</span></div>
+<div role="row"><span role="cell"><b>Pomiar reklam</b></span><span role="cell">identyfikatory plików cookies, informacje o wejściu z reklamy i wysłaniu formularza</span><span role="cell">mierzenie skuteczności reklam w Google i Meta: tylko za Twoją zgodą (art. 6 ust. 1 lit. a RODO)</span></div>
+</div>
+<p>Podanie danych jest dobrowolne, ale bez danych kontaktowych nie odpowiem na wiadomość. Nie podejmuję wobec Ciebie decyzji opartych wyłącznie na automatycznym przetwarzaniu.</p>
+
+<h2>3. Komu powierzam dane</h2>
+<p>Dane przekazuję tylko firmom, które pomagają mi prowadzić stronę i działalność, na podstawie umów powierzenia lub warunków przetwarzania danych:</p>
+<ul>
+<li><b>Cloudflare, Inc.</b>: utrzymanie strony i obsługa wysyłki formularza,</li>
+<li><b>Resend, Inc.</b>: dostarczenie wiadomości z formularza na moją skrzynkę e-mail,</li>
+<li><b>Cyber_Folks S.A.</b>: serwer i poczta e-mail,</li>
+<li><b>Google Ireland Ltd.</b>: Menedżer tagów Google, statystyki i pomiar reklam (statystyki i reklamy tylko po zgodzie),</li>
+<li><b>Microsoft Ireland Operations Ltd.</b>: Microsoft Clarity, statystyki zachowania na stronie (tylko po zgodzie),</li>
+<li><b>Meta Platforms Ireland Ltd.</b>: pomiar reklam (tylko po zgodzie, jeśli jest włączony),</li>
+<li>biuro rachunkowe i podmioty uprawnione z mocy prawa, gdy dotyczy to współpracy lub faktur.</li>
+</ul>
+
+<h2>4. Przekazywanie danych poza Europejski Obszar Gospodarczy</h2>
+<p>Część dostawców (Cloudflare, Resend, Google, Microsoft, Meta) może przetwarzać dane w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej w sprawie ram ochrony danych UE-USA (EU-US Data Privacy Framework) albo standardowych klauzul umownych zatwierdzonych przez Komisję Europejską.</p>
+
+<h2>5. Jak długo przechowuję dane</h2>
+<ul>
+<li>wiadomości z formularza, e-maile i zapytania: do 12 miesięcy od ostatniego kontaktu, chyba że rozpoczniemy współpracę,</li>
+<li>dane związane z umową: przez czas współpracy, a potem do upływu terminu przedawnienia roszczeń,</li>
+<li>faktury i dokumenty księgowe: 5 lat od końca roku, w którym minął termin płatności podatku,</li>
+<li>dane statystyczne w Google Analytics: do 14 miesięcy, w Microsoft Clarity: do 13 miesięcy (nagrania sesji: do 30 dni),</li>
+<li>dane przetwarzane na podstawie zgody: do jej wycofania.</li>
+</ul>
+
+<h2>6. Twoje prawa</h2>
+<p>Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia danych oraz do sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie. Zgodę na cookies możesz wycofać w każdej chwili, bez wpływu na zgodność z prawem wcześniejszego przetwarzania. Aby skorzystać z tych praw, napisz na <a href={`mailto:${firma.email}`}>{firma.email}</a>.</p>
+<p>Jeśli uważasz, że przetwarzam Twoje dane niezgodnie z prawem, możesz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, <a href="https://uodo.gov.pl/">uodo.gov.pl</a>).</p>
+
+<h2 id="cookies">7. Pliki cookies i podobne technologie</h2>
+<p>Strona zapisuje w Twojej przeglądarce niewielkie pliki i informacje. Niezbędne działają zawsze, pozostałe dopiero po Twojej zgodzie w banerze. Menedżer tagów Google ładuje się zawsze, ale bez Twojej zgody nie uruchamia statystyk ani pomiaru reklam i nie zapisuje ich plików cookies.</p>
+<div class="pp-tab pp-tab3" role="table" aria-label="Pliki cookies na stronie">
+<div role="row" class="pp-th"><span role="columnheader">Rodzaj</span><span role="columnheader">Co to jest</span><span role="columnheader">Jak długo</span></div>
+<div role="row"><span role="cell"><b>Niezbędne</b></span><span role="cell"><code>ws-zgody</code> (pamięć przeglądarki): zapamiętuje Twój wybór w banerze cookies</span><span role="cell">12 miesięcy</span></div>
+<div role="row"><span role="cell"><b>Statystyki</b></span><span role="cell"><code>_ga</code>, <code>_ga_*</code>: Google Analytics, rozróżnia odwiedziny i pokazuje, z których treści ludzie korzystają</span><span role="cell">do 2 lat</span></div>
+<div role="row"><span role="cell"><b>Statystyki</b></span><span role="cell"><code>_clck</code>, <code>_clsk</code>: Microsoft Clarity, pokazuje, jak odwiedzający korzystają ze strony (mapy kliknięć, nagrania sesji bez wpisywanych danych)</span><span role="cell">do 1 roku</span></div>
+<div role="row"><span role="cell"><b>Marketing</b></span><span role="cell"><code>_gcl_*</code> (Google), <code>_fbp</code> (Meta): sprawdzają, czy wejście z reklamy zakończyło się kontaktem</span><span role="cell">do 90 dni</span></div>
+</div>
+<p>Swój wybór zmienisz w każdej chwili: <button type="button" class="pp-btn" data-cookies-open>Zmień ustawienia cookies</button></p>
+<p>Pliki cookies możesz też usunąć lub zablokować w ustawieniach przeglądarki. Zablokowanie niezbędnych może sprawić, że baner będzie pojawiał się przy każdej wizycie.</p>
+
+<h2>8. Zmiany polityki</h2>
+<p>Gdy zmienią się narzędzia na stronie albo przepisy, zaktualizuję ten dokument. Data ostatniej zmiany jest podana na górze strony.</p>
+</section>
+<div style="height: 48px"></div>
+<Footer />
+</Layout>
+
+<style is:global>
+.pp{display:flex;flex-direction:column;gap:18px;color:#151a52}
+.pp h2{margin:28px 0 0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;scroll-margin-top:120px}
+.pp h2:first-child{margin-top:0}
+.pp p,.pp li{margin:0;font-size:16px;line-height:1.7;color:#4a4f6e}
+.pp ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pp b,.pp strong{color:#151a52}
+.pp a{color:#d02424;font-weight:700;text-underline-offset:3px}
+.pp code{font-size:13px;padding:2px 6px;border-radius:6px;background:#f1f2f7;color:#151a52}
+.pp-tab{display:flex;flex-direction:column;border:1px solid #e3e5ee;border-radius:20px;overflow:hidden}
+.pp-tab>div{display:grid;grid-template-columns:1fr 1.3fr 2fr;gap:16px;padding:16px 20px;border-top:1px solid #e3e5ee;font-size:14px;line-height:1.6;color:#4a4f6e}
+.pp-tab3>div{grid-template-columns:1fr 2.4fr 1fr}
+.pp-tab>div:first-child{border-top:0}
+.pp-th{background:#f1f2f7;font-size:11px !important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#151a52 !important}
+.pp-btn{display:inline-flex;font-family:inherit;align-items:center;min-height:40px;margin-left:6px;padding:0 18px;border-radius:40px;border:2px solid #151a52;background:#151a52;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.pp-btn:hover{background:#d02424;border-color:#d02424}
+@media (max-width:760px){.pp-hero{padding:24px !important}.pp-tab>div,.pp-tab3>div{grid-template-columns:1fr;gap:4px}.pp-th{display:none !important}}
+</style>

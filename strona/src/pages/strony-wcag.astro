@@ -1,0 +1,438 @@
+---
+// Strona z makiety StronyWCAG.dc.html (generator: narzedzia/makieta-wcag.py, jednorazowo; dalej edytuj ten plik).
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import type { FaqItem } from '../components/Faq.astro';
+const title = "Strony zgodne z WCAG 2.1 i deklaracja dostępności | web-studio.pl";
+const description = "Strony internetowe zgodne z WCAG 2.1 AA dla instytucji, szkół, projektów z dotacją UE i sklepów: obsługa klawiaturą, czytniki ekranu, deklaracja dostępności i BIP.";
+const faqTitle = "Pytania o WCAG i dostępność cyfrową stron";
+const faq: FaqItem[] = [
+  {
+    "q": "Czy wystarczy zainstalować na stronie darmową wtyczkę z kontrastem?",
+    "a": "Nie. Pasek kontrastu pomaga osobom słabowidzącym, ale nie naprawia nawigacji z klawiatury, kolejności nagłówków, opisów zdjęć ani formularzy dla czytników ekranu. Podczas kontroli strona bez uporządkowanej struktury i tak nie przechodzi wymagań WCAG 2.1 AA."
+  },
+  {
+    "q": "Czy przygotowujesz Deklarację dostępności i połączenie z BIP?",
+    "a": "Tak. Przygotowuję Deklarację dostępności według aktualnego wzoru Ministerstwa Cyfryzacji (na podstawie danych o siedzibie i koordynatorze przekazanych przez instytucję) oraz umieszczam czytelne przejście do Biuletynu Informacji Publicznej."
+  },
+  {
+    "q": "Czy można dostosować obecną stronę, czy trzeba budować nową?",
+    "a": "Zależy od tego, jak stara jest obecna strona. Jeśli działa na współczesnym WordPressie i ma zdrową bazę, część rzeczy da się poprawić przebudową. Przy bardzo starych serwisach szybsze i bezpieczniejsze bywa postawienie nowej strony z przeniesieniem ważnych treści i archiwów."
+  },
+  {
+    "q": "Realizujemy projekt z dotacji unijnej. Czy wystawisz dokumenty potrzebne do rozliczenia?",
+    "a": "Tak. Przygotowuję wycenę rozbitą na przejrzyste pozycje pod wniosek lub zapytanie ofertowe, umowę, protokół odbioru oraz fakturę. W serwisach projektowych uwzględniam także wymagane logotypy i sekcje informacyjne projektu."
+  },
+  {
+    "q": "Skąd pracownicy będą wiedzieć, jak dodawać aktualności zgodnie z WCAG?",
+    "a": "Do gotowej strony nagrywam prostą instrukcję wideo, do której każdy pracownik może wrócić w dowolnym momencie. Pokazuję w niej, jak pisać nagłówki, wpisywać opisy zdjęć i dodawać czytelne dokumenty zamiast zwykłych skanów."
+  },
+  {
+    "q": "Czy wymogi WCAG dotyczą też prywatnych firm i sklepów internetowych?",
+    "a": "Tak, od 28 czerwca 2025 r. Polski Akt o Dostępności objął m.in. sklepy internetowe i usługi cyfrowe większych firm (mikroprzedsiębiorstwa są z niego zwolnione). Wymagane jest spełnienie standardów przy realizacji dotacji unijnych również w firmach prywatnych."
+  }
+];
+const ctaTitle = "Potrzebujesz strony zgodnej z wymogami WCAG?";
+const ctaText = "Zadzwoń. Sprawdzę obecną stronę albo przygotuję wycenę pod zapytanie ofertowe lub projekt z dotacją.";
+---
+<Layout title={title} description={description} faq={faq}>
+<!-- NAGŁÓWEK -->
+<Header active={"wiecej"} />
+
+<!-- HERO PODSTRONY -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px 96px">
+<div class="w-kh" style="position: relative; overflow: hidden; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px 56px; align-items: center; padding: 28px 64px 72px; border-radius: 32px; background: #f1f2f7">
+<span aria-hidden="true" class="w-kh-deco" style="position: absolute; right: -140px; top: -120px; width: 620px; height: 620px; border-radius: 50%; background: #dcdfec"></span>
+<span aria-hidden="true" class="w-kh-deco" style="position: absolute; right: 90px; bottom: -230px; width: 380px; height: 380px; border-radius: 50%; background: #f3d3d3"></span>
+<nav aria-label="Okruszki" style="position: relative; z-index: 1; grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: #4a4f6e"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Dostępne strony WCAG</span></nav>
+<div class="w-a1" style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 22px; min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Dostępność cyfrowa · WCAG 2.1 AA</span>
+<h1 class="w-h1" style="margin: 0; font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.035em">Strony internetowe zgodne z <span style="color: #d02424">WCAG 2.1</span></h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e; max-width: 500px">Projektuję czytelne, łatwe w obsłudze strony dla instytucji publicznych, szkół, organizacji i projektów z dotacją. Zgodne z ustawą o dostępności cyfrowej, z gotową deklaracją i prostym panelem dla pracowników.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a class="w-btn w-cta" href="tel:+48603579545" style="display: inline-flex; align-items: center; gap: 14px; min-height: 58px; box-sizing: border-box; padding: 7px 7px 7px 26px; border-radius: 40px; background: #151a52; color: #ffffff; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; text-decoration: none">603 579 545<span class="w-ic" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #d02424; color: #ffffff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg></span></a>
+<a class="w-nl" href="#realizacje" style="display: inline-flex; align-items: center; gap: 10px; min-height: 58px; box-sizing: border-box; padding: 0 22px; border: 1px solid #cfd3e2; border-radius: 40px; background: #ffffff; font-weight: 700; font-size: 15px; text-decoration: none; color: #151a52">Zobacz realizacje <span aria-hidden="true">↓</span></a>
+</div>
+<span style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 7px 13px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700">Standard WCAG 2.1 AA</span><span style="padding: 7px 13px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700">Deklaracja dostępności i BIP</span><span style="padding: 7px 13px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700">Prosty panel WordPress</span><span style="padding: 7px 13px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700">Hosting i opieka</span></span>
+</div>
+
+<div class="wc-hero-vis w-a2" style="position: relative; z-index: 1">
+<div class="wc-hero-card" style="position: relative; display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 26px; background: #ffffff; border: 1px solid #e3e5ee; box-shadow: 0 30px 60px rgba(21,26,82,.14)">
+<input class="wc-r" type="radio" name="wcr" id="wcr1" checked>
+<input class="wc-r" type="radio" name="wcr" id="wcr2">
+<input class="wc-r" type="radio" name="wcr" id="wcr3">
+
+<div class="wc-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #e3e5ee">
+<span style="font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #4a4f6e">Podgląd ułatwień</span>
+<div style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<label class="wc-pill" for="wcr1">Standard</label>
+<label class="wc-pill" for="wcr2">Kontrast</label>
+<label class="wc-pill" for="wcr3">A+ Tekst</label>
+<span style="padding: 5px 10px; border-radius: 8px; background: #d02424; color: #ffffff; font-size: 11px; font-weight: 800; letter-spacing: .04em">BIP</span>
+</div>
+</div>
+
+<div class="wc-stage" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: #f1f2f7; border: 1px solid #e3e5ee">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+<span class="wc-kbd" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 10px; background: #ffffff; border: 2px solid #d02424; font-size: 11px; font-weight: 800; color: #151a52">⇥ Przejdź do treści (Tab)</span>
+<span class="wc-st-tag" style="padding: 4px 10px; border-radius: 14px; background: #e3f3e8; color: #2f7d4f; font-size: 11px; font-weight: 800">WCAG 2.1 AA</span>
+</div>
+<span class="wc-st-title" style="font-size: 17px; font-weight: 800; line-height: 1.3; transition: font-size .2s">Informacje dla mieszkańców i zwiedzających</span>
+<span class="wc-st-muted" style="font-size: 13px; line-height: 1.5; color: #4a4f6e; transition: font-size .2s">Godziny otwarcia, aktualności i wydarzenia ułożone tak, żeby odnalazł się każdy odbiorca.</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; opacity: .9"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Opis zdjęcia dla czytnika ekranu</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: #f1f2f7">
+<span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #ffffff"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#151a52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 800">Nawigacja samą klawiaturą</span><span style="font-size: 12px; color: #4a4f6e">klawisze Tab i Enter, wyraźny fokus</span></span>
+<span class="wc-ok k1" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #e3f3e8"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2f7d4f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: #f1f2f7">
+<span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #ffffff"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#151a52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 800">Czytniki ekranu NVDA i JAWS</span><span style="font-size: 12px; color: #4a4f6e">uporządkowane nagłówki i opisy zdjęć</span></span>
+<span class="wc-ok k2" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #e3f3e8"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2f7d4f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: #f1f2f7">
+<span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: #ffffff"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#151a52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 15l2 2 4-4"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 800">Deklaracja dostępności</span><span style="font-size: 12px; color: #4a4f6e">aktualny wzór rządowy + skrót do BIP</span></span>
+<span class="wc-ok k3" style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #e3f3e8"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2f7d4f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+</div>
+</div>
+</div>
+
+<span class="w-cs-fl" aria-hidden="true" style="position: absolute; z-index: 2; left: -34px; bottom: -24px; display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 18px; background: #151a52; color: #ffffff; box-shadow: 0 22px 44px rgba(21,26,82,.3)"><span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; background: #d02424"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 800">Przegląd do 31 marca</span><span style="font-size: 12px; color: #c3c6de">pomagam utrzymać zgodność co roku</span></span></span>
+</div>
+</div>
+</section>
+
+<!-- KOGO DOTYCZY OBOWIĄZEK -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px 110px">
+<div class="wc-stats" style="position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 34px; padding: 64px; border-radius: 36px; background: #151a52; color: #ffffff">
+<span aria-hidden="true" style="position: absolute; right: -160px; top: -200px; width: 480px; height: 480px; border-radius: 50%; background: #1b2160"></span>
+<div class="w-rv" style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 620px"><span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #b9bdd8"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Przepisy i wymogi</span><h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Kto potrzebuje strony <span style="color: #ff6b66">dostępnej cyfrowo</span></h2></div>
+<p style="margin: 0; max-width: 420px; font-size: 16px; line-height: 1.6; color: #d4d7ea">Dostępność cyfrowa ułatwia korzystanie ze strony seniorom oraz osobom z niepełnosprawnościami, a w wielu przypadkach wynika wprost z przepisów lub umowy o dofinansowanie.</p>
+</div>
+
+<div class="wc-g3" style="position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px">
+<div class="w-rv" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #1f2566; border: 1px solid #2f3680">
+<span style="align-self: flex-start; padding: 5px 12px; border-radius: 20px; background: #d02424; color: #ffffff; font-size: 12px; font-weight: 800">Ustawa z 2019 r.</span>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 800">Jednostki publiczne, szkoły i kultura</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #c3c6de">Urzędy, szkoły, przedszkola, biblioteki, muzea, domy kultury i ośrodki pomocy. Obowiązkowy standard WCAG 2.1 AA, połączenie z BIP oraz publikacja i coroczny przegląd Deklaracji dostępności.</p>
+</div>
+<div class="w-rv" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #1f2566; border: 1px solid #2f3680">
+<span style="align-self: flex-start; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.14); color: #ffffff; font-size: 12px; font-weight: 800">Fundusze UE 2021–2027</span>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 800">Projekty z dotacją unijną i grantem</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #c3c6de">Stowarzyszenia, fundacje, spółdzielnie socjalne, LGD oraz firmy realizujące projekty dofinansowane. Spełnienie standardów dostępności jest warunkiem poprawnego rozliczenia wniosku.</p>
+</div>
+<div class="w-rv" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #1f2566; border: 1px solid #2f3680">
+<span style="align-self: flex-start; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.14); color: #ffffff; font-size: 12px; font-weight: 800">Przepisy od czerwca 2025</span>
+<h3 style="margin: 0; font-size: 21px; line-height: 1.25; font-weight: 800">Sklepy internetowe i e-usługi</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #c3c6de">Polski Akt o Dostępności objął handel internetowy, systemy rezerwacji i usługi cyfrowe (poza mikrofirmami). Czytelny sklep to także mniej porzuconych koszyków na telefonie.</p>
+</div>
+</div>
+
+<div class="wc-facts w-rv" style="position: relative; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); display: grid; grid-template-columns: repeat(3, 1fr)">
+<div class="wc-fact-item" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 26px 6px 6px"><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">WCAG 2.1 AA</span><span style="font-size: 14px; color: #c9cce0">obowiązujący w Polsce standard dostępności stron i dokumentów</span></div>
+<div class="wc-fact-item" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 26px 6px; border-left: 1px solid rgba(255,255,255,.14)"><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #ff6b66">31 marca</span><span style="font-size: 14px; color: #c9cce0">coroczny ustawowy termin przeglądu Deklaracji dostępności</span></div>
+<div class="wc-fact-item" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 6px 6px 26px; border-left: 1px solid rgba(255,255,255,.14)"><span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">4.5 : 1</span><span style="font-size: 14px; color: #c9cce0">minimalny kontrast tekstu do tła zapewniający wygodne czytanie</span></div>
+</div>
+</div>
+</section>
+
+<!-- WIĘCEJ NIŻ PASEK KONTRASTU + CO OBEJMUJE WDROŻENIE -->
+<section style="background: #f1f2f7">
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-bottom: 44px">
+<div style="display: flex; flex-direction: column; gap: 16px"><span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Co obejmuje wdrożenie</span><h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #151a52; max-width: 660px">Więcej niż doklejony <span style="color: #d02424">pasek kontrastu</span></h2></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #4a4f6e; max-width: 420px">Darmowa wtyczka zmieniająca kolory nie naprawia strony dla osoby niewidomej i nie wystarcza podczas kontroli. Dostępność buduję od układu i struktury po treści.</p>
+</div>
+
+<div class="wc-vs w-rv" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 26px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="align-self: flex-start; padding: 5px 12px; border-radius: 20px; background: #f1f2f7; color: #4a4f6e; font-size: 12px; font-weight: 800">Częsty błąd</span>
+<h3 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800">Sama nakładka z ikonką na starej stronie</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a4f6e">Zmienia kolory na wierzchu, ale menu nie reaguje na klawiaturę, zdjęcia nie mają opisów dla czytnika ekranu, a formularze nie podpowiadają, gdzie jest błąd.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 26px; background: #151a52; color: #ffffff">
+<span style="align-self: flex-start; padding: 5px 12px; border-radius: 20px; background: #d02424; color: #ffffff; font-size: 12px; font-weight: 800">Moje podejście</span>
+<h3 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800">Dostępność zaszyta w budowie strony</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #c3c6de">Uporządkowane nagłówki, pełna obsługa klawiszami Tab i Enter, opisy zdjęć, czytelne formularze, gotowa Deklaracja dostępności i pasek ułatwień jako dodatek.</p>
+</div>
+</div>
+
+<div class="wc-grid6 w-rv" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px">
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Obsługa samą klawiaturą</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Przejście przez menu, zakładki i formularze bez myszki, wyraźne podświetlenie aktywnego miejsca i skrót „Przejdź do treści”.</p>
+</div>
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Czytniki ekranu dla niewidomych</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Poprawna kolejność nagłówków, opisy zdjęć i nazwane przyciski współpracujące z programami NVDA oraz JAWS.</p>
+</div>
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 7a5 5 0 0 1 0 10" fill="#ffffff"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Kontrast i powiększenie do 200%</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Czytelny krój pisma, wyważone kolory oraz górny pasek zmiany kontrastu, wielkości liter i odstępów bez psucia układu.</p>
+</div>
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Deklaracja dostępności i BIP</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Przygotowana deklaracja zgodna ze wzorem Ministerstwa Cyfryzacji (z opisem dostępności budynku) oraz widoczne przejście do BIP.</p>
+</div>
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Czytelne dokumenty i aktualności</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Prosty sposób dodawania ogłoszeń, tabel i załączników PDF zamiast nieczytelnych skanów, których nie widzą programy czytające.</p>
+</div>
+<div class="w-card" style="display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: #d02424"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25">Spokojna nawigacja i formularze</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Wyszukiwarka na górze strony, zrozumiałe komunikaty przy błędnie wpisanym polu i brak migających elementów.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- REALIZACJE WCAG -->
+<section id="realizacje" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-bottom: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Realizacje z wdrożonym WCAG</span>
+<h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; max-width: 780px">Sprawdzone w jednostce publicznej <span style="color: #d02424">i podmiocie społecznym</span></h2>
+</div>
+<a class="w-nl" href="/realizacje" style="display: inline-flex; align-items: center; gap: 10px; min-height: 54px; box-sizing: border-box; padding: 0 22px; border: 1px solid #cfd3e2; border-radius: 40px; font-weight: 700; font-size: 15px; text-decoration: none; color: #151a52">Wszystkie realizacje <span aria-hidden="true">→</span></a>
+</div>
+
+<article class="w-case w-split w-rv" style="display: grid; grid-template-columns: 1.12fr 1fr; gap: 60px; align-items: center">
+<div class="w-cs-vis" style="position: relative; padding: 44px 44px 56px; border-radius: 28px; background: #f1f2f7; order: 0">
+<span class="w-cs-frame" style="position: relative; z-index: 1; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; border: 1px solid #e3e5ee; background: #ffffff; box-shadow: 0 30px 60px rgba(21,26,82,.14)">
+<span aria-hidden="true" style="display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #f1f2f7; border-bottom: 1px solid #e3e5ee"><span style="width: 9px; height: 9px; border-radius: 50%; background: #d02424"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #cfd3e2"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #cfd3e2"></span><span style="margin-left: 10px; padding: 3px 12px; border-radius: 12px; background: #ffffff; font-size: 11px; font-weight: 600; color: #4a4f6e">muzeum.turek.pl</span></span>
+<span style="display: block; aspect-ratio: 16 / 10; overflow: hidden"><img class="w-img" src="/img/strona-muzeum-miasta-turku.webp" alt="Zrzut ekranu: dostępna strona Muzeum Miasta Turku z paskiem WCAG i przyciskiem BIP" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; object-position: top; display: block"></span>
+</span>
+<div class="w-cs-fl" aria-hidden="true" style="position: absolute; z-index: 2; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; background: #ffffff; box-shadow: 0 24px 48px rgba(21,26,82,.18); display: flex; flex-direction: column; gap: 8px; left: -18px; bottom: 22px; width: 256px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #4a4f6e">Ułatwienia w serwisie</span>
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700"><span>Kontrast · Tekst A+ · BIP</span><span style="padding: 3px 9px; border-radius: 10px; background: #fbe4e4; color: #d02424; font-size: 11px; white-space: nowrap">WCAG 2.1 AA</span></span>
+</div>
+<div class="w-cs-fl2" aria-hidden="true" style="position: absolute; z-index: 2; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; box-shadow: 0 24px 48px rgba(21,26,82,.18); right: -14px; top: 82px; width: 205px; display: flex; flex-direction: row; align-items: center; gap: 10px; background: #151a52; color: #ffffff">
+<span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424; flex: 0 0 auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+<span style="font-size: 12px; line-height: 1.35; font-weight: 600">Czytniki NVDA i JAWS<br><span style="color: #b9bdd8; font-weight: 500">obsługa z klawiatury</span></span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #4a4f6e"><span style="color: #d02424">01</span><span aria-hidden="true" style="width: 40px; height: 2px; background: #d02424"></span>Instytucja kultury · jednostka publiczna</div>
+<h3 style="margin: 0; font-size: 32px; line-height: 1.12; font-weight: 800; letter-spacing: -0.03em">Muzeum Miasta Turku im. Józefa Mehoffera</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500; color: #151a52">Samorządowa instytucja kultury z rozbudowanym przewodnikiem po wystawach, wydarzeniami i historią regionu – w pełni dostępna cyfrowo i prosta w codziennej aktualizacji.</p>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-left: 18px; border-left: 2px solid #e3e5ee"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #d02424">Wyzwanie</span><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a4f6e">Jako jednostka publiczna muzeum potrzebowało serwisu spełniającego wymogi ustawy o dostępności cyfrowej, połączonego z BIP, a jednocześnie łatwego w obsłudze dla pracowników bez zaplecza informatycznego.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-left: 18px; border-left: 2px solid #e3e5ee"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #d02424">Rozwiązanie</span><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a4f6e">Wdrożony pasek kontrastu i wielkości tekstu, pełna nawigacja z klawiatury ze skrótami do treści, zgodność z czytnikami ekranu, opublikowana Deklaracja dostępności oraz hosting, aktualizacje i bieżące wsparcie.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>Pełna dostępność WCAG</span><span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>Deklaracja i skrót do BIP</span><span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 20px; background: #ffffff; border: 1px solid #e3e5ee; font-size: 13px; font-weight: 700"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>Prosty panel + opieka</span></div>
+<a class="w-cs-link" href="/realizacje/muzeum-miasta-turku" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: #151a52; text-decoration: none; border-bottom: 2px solid #d02424; padding-bottom: 4px">Zobacz całą realizację.turek.pl<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</div>
+</article>
+
+<article class="wc-case2 w-rv" style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; margin-top: 38px; padding: 32px; border-radius: 28px; background: #f1f2f7; border: 1px solid #e3e5ee">
+<span class="w-cs-frame" style="position: relative; z-index: 1; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; border: 1px solid #e3e5ee; background: #ffffff; box-shadow: 0 24px 50px rgba(21,26,82,.14)">
+<span aria-hidden="true" style="display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #ffffff; border-bottom: 1px solid #e3e5ee"><span style="width: 9px; height: 9px; border-radius: 50%; background: #d02424"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #cfd3e2"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #cfd3e2"></span><span style="margin-left: 10px; padding: 3px 12px; border-radius: 12px; background: #f1f2f7; font-size: 11px; font-weight: 600; color: #4a4f6e">powrocisztu.pl</span></span>
+<span style="display: block; aspect-ratio: 16 / 10; overflow: hidden"><img class="w-img" src="/img/case-powrocisz-tu-hero.webp" alt="Zrzut ekranu: strona Spółdzielni Socjalnej Powrócisz Tu z paskiem ułatwień dostępności" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; object-position: top; display: block"></span>
+</span>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 5px 12px; border-radius: 20px; background: #ffffff; font-size: 12px; font-weight: 800; color: #151a52">02 · Spółdzielnia socjalna</span>
+<span style="padding: 5px 12px; border-radius: 20px; background: #fbe4e4; font-size: 12px; font-weight: 800; color: #9e1c1c">Dostępność + zamówienia online</span>
+</div>
+<h3 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">Spółdzielnia Socjalna Powrócisz Tu</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4a4f6e">Serwis lokalnej spółdzielni łączący część informacyjną o projektach społecznych, szkoleniach i cateringu z codziennym zamawianiem dań dnia. Cała strona posiada górny pasek kontrastu, powiększania czcionki i wyróżniania linków oraz opublikowaną deklarację dostępności.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Pasek kontrastu, czcionki i wyróżniania linków</span>
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Deklaracja dostępności i czytelny układ na telefonie</span>
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Proste wprowadzanie codziennego menu przez zespół</span>
+</div>
+<a class="w-cs-link" href="https://powrocisztu.pl/" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; font-weight: 700; font-size: 15px; color: #151a52; text-decoration: none; border-bottom: 2px solid #d02424; padding-bottom: 4px">Zobacz stronę powrocisztu.pl<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</div>
+</article>
+</section>
+
+<!-- WSPÓŁPRACA Z INSTYTUCJAMI I PROJEKTAMI DOTACYJNYMI -->
+<section style="background: #f1f2f7">
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-bottom: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px"><span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Od zapytania po opiekę</span><h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: #151a52; max-width: 660px">Dostępność utrzymana <span style="color: #d02424">także po starcie strony</span></h2></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #4a4f6e; max-width: 410px">Sama budowa to połowa sukcesu – strona musi pozostać dostępna, gdy pracownicy dodają nowe ogłoszenia, zdjęcia i dokumenty.</p>
+</div>
+
+<div class="wc-steps w-rv" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px">
+<div class="wc-step" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="font-size: 40px; line-height: 1; font-weight: 800; color: #dfe2ec">01</span>
+<h3 style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800">Nowa strona albo przebudowa obecnej</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Sprawdzam obecny serwis i podpowiadam, czy lepiej go dostosować, czy postawić od nowa z przeniesieniem ważnych archiwów i aktualności.</p>
+</div>
+<div class="wc-step" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="font-size: 40px; line-height: 1; font-weight: 800; color: #dfe2ec">02</span>
+<h3 style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800">Dokumenty pod urząd i dotację</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Przygotowuję czytelną wycenę rozbitą na pozycje pod zapytanie ofertowe lub wniosek unijny, umowę, protokół odbioru i fakturę.</p>
+</div>
+<div class="wc-step" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; border-radius: 24px; background: #ffffff; border: 1px solid #e3e5ee">
+<span style="font-size: 40px; line-height: 1; font-weight: 800; color: #dfe2ec">03</span>
+<h3 style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800">Instrukcja wideo dla redaktorów</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4a4f6e">Nagrywam prosty film pokazujący pracownikom, jak wstawiać wpisy, opisywać zdjęcia i dodawać czytelne pliki PDF bez psucia dostępności.</p>
+</div>
+<div class="wc-step" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; border-radius: 24px; background: #151a52; color: #ffffff">
+<span style="font-size: 40px; line-height: 1; font-weight: 800; color: #ff6b66">04</span>
+<h3 style="margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800">Hosting, aktualizacje i 31 marca</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #c3c6de">Domena, serwer, poczta i kopie zapasowe w jednym miejscu. Pilnuję bezpieczeństwa WordPressa i pomagam w corocznym przeglądzie deklaracji.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- LISTA KONTROLNA PRZED ODBIOREM -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 104px 24px">
+<div class="w-split" style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: start">
+<div class="wc-sticky w-rv" style="position: sticky; top: 110px; display: flex; flex-direction: column; gap: 20px">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Odbiór projektu</span>
+<h2 style="margin: 0; font-size: 42px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Co sprawdzam przed <span style="color: #d02424">oddaniem strony</span></h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #4a4f6e">Każdy serwis przechodzi praktyczny test przed publikacją – nie tylko automatem, ale też samą klawiaturą, powiększeniem ekranu i czytnikiem.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 20px; background: #f1f2f7"><span style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 800"><span>Lista odbiorowa WCAG 2.1 AA</span><span style="color: #d02424">100% sprawdzone</span></span><span style="height: 10px; border-radius: 6px; background: #ffffff; overflow: hidden"><span class="wc-prog" style="display: block; width: 100%; height: 100%; border-radius: 6px; background: #d02424"></span></span></div>
+</div>
+
+<div class="w-rv" style="display: flex; flex-direction: column">
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Przejście całej strony klawiszem Tab</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">brak pułapek klawiaturowych, widoczny obrys fokusu i działający skrót do treści</span></span></span>
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Hierarchia nagłówków i opisy zdjęć</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">logiczny układ od tytułu strony po śródtytuły oraz teksty alternatywne przy grafikach</span></span></span>
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Kontrast kolorów i powiększenie 200%</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">czytelne napisy, przyciski i pola formularzy także po dwukrotnym powiększeniu widoku</span></span></span>
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Formularze i wyszukiwarka</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">opisane każde pole, zrozumiałe podpowiedzi przy błędzie i wygodna obsługa na telefonie</span></span></span>
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Kompletna Deklaracja dostępności</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">dane kontaktowe koordynatora, opis dostępności siedziby, data publikacji i ścieżka zgłoszeń</span></span></span>
+<span style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid #e3e5ee; border-bottom: 1px solid #e3e5ee"><span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #d02424"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Gotowy panel dla pracowników</span><span style="font-size: 14px; line-height: 1.55; color: #4a4f6e">uporządkowane działy w WordPressie oraz nagrana instrukcja dodawania dostępnych wpisów</span></span></span>
+</div>
+</div>
+</section>
+
+<!-- MOCNE CTA -->
+<Cta title={ctaTitle} text={ctaText} />
+
+<!-- PYTANIA -->
+<Faq title={faqTitle} items={faq} />
+
+<!-- STOPKA -->
+<Footer />
+</Layout>
+
+<style is:global>
+body{margin:0}
+a{color:inherit}
+@keyframes w-up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes w-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes w-float2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes w-pulse{0%{box-shadow:0 0 0 0 rgba(208,36,36,.45)}100%{box-shadow:0 0 0 14px rgba(208,36,36,0)}}
+@keyframes w-rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes w-halo{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.6}}
+.w-halo1{animation:w-halo 3.2s ease-in-out infinite}
+.w-halo2{animation:w-halo 3.2s ease-in-out .4s infinite}
+.w-a1{animation:w-up .9s cubic-bezier(.2,.8,.2,1) .05s both}
+.w-a2{animation:w-up .9s cubic-bezier(.2,.8,.2,1) .18s both}
+@keyframes w-glow{0%,100%{box-shadow:0 0 0 0 rgba(208,36,36,0)}50%{box-shadow:0 0 0 7px rgba(208,36,36,.18)}}
+@keyframes w-shine{0%,62%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(320%) skewX(-20deg)}}
+.w-cta{position:relative;overflow:hidden;animation:w-glow 2.8s ease-in-out infinite}
+.w-cta::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:w-shine 4.5s ease-in-out infinite;pointer-events:none}
+.w-pulse{animation:w-pulse 1.8s ease-out infinite}
+.w-nl{transition:color .2s}
+.w-nl:hover{color:#d02424 !important}
+.w-btn{transition:transform .2s,box-shadow .2s}
+.w-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(21,26,82,.25)}
+.w-btn:hover .w-ic{transform:rotate(-45deg)}
+.w-ic{transition:transform .3s}
+.w-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.w-card:hover{transform:translateY(-6px);box-shadow:0 28px 50px rgba(21,26,82,.12)}
+.w-card:hover .w-go{background:#d02424 !important;color:#ffffff !important;border-color:#d02424 !important}
+.w-go{transition:background .25s,color .25s,border-color .25s}
+.w-img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.w-card:hover .w-img{transform:scale(1.04)}
+.w-faq summary{list-style:none;cursor:pointer}
+.w-faq summary::-webkit-details-marker{display:none}
+.w-faq details{border-bottom:1px solid #e3e5ee}
+.w-faq details[open] .w-pl{transform:rotate(45deg);background:#d02424;color:#ffffff;border-color:#d02424}
+.w-pl{transition:transform .25s,background .25s}
+a:focus-visible,summary:focus-visible,button:focus-visible,label:focus-visible{outline:2px solid #d02424;outline-offset:3px}
+@supports (animation-timeline: view()){
+.w-rv{animation:w-rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@media (max-width:1000px){
+.w-split{grid-template-columns:1fr !important}
+.w-nav{display:none !important}
+.w-cta-h{font-size:44px !important}
+.w-h1{font-size:42px !important}
+}
+@media (prefers-reduced-motion: reduce){
+*{animation:none !important;transition:none !important}
+}
+.w-case .w-cs-frame{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.w-case:hover .w-cs-frame{transform:translateY(-8px) rotate(-.6deg)}
+.w-case:hover .w-img{transform:scale(1.04)}
+.w-cs-fl{animation:w-float 6s ease-in-out infinite}
+.w-cs-fl2{animation:w-float2 7s ease-in-out infinite}
+.w-cs-link svg{transition:transform .3s}.w-cs-link:hover svg{transform:translate(3px,-3px)}
+@media (max-width:1000px){.w-case .w-cs-vis{order:0 !important;padding:28px !important}.w-cs-fl,.w-cs-fl2{display:none !important}}
+@media (max-width:1000px){.w-kh{grid-template-columns:1fr !important;padding:36px 24px !important}.w-kh-deco{display:none !important}}
+.wc-r{position:absolute;opacity:0;pointer-events:none}
+.wc-pill{cursor:pointer;padding:6px 11px;border-radius:20px;border:1px solid #cfd3e2;background:#ffffff;color:#151a52;font-size:12px;font-weight:700;transition:background .2s,color .2s,border-color .2s;user-select:none;white-space:nowrap}
+.wc-pill:hover{border-color:#151a52}
+#wcr1:checked ~ .wc-bar label[for=wcr1],#wcr2:checked ~ .wc-bar label[for=wcr2],#wcr3:checked ~ .wc-bar label[for=wcr3]{background:#151a52;color:#ffffff;border-color:#151a52}
+.wc-r:focus-visible ~ .wc-bar{outline:2px solid #d02424;outline-offset:4px;border-radius:14px}
+.wc-stage{transition:background .25s,color .25s,border-color .25s}
+#wcr2:checked ~ .wc-stage{background:#111111 !important;border-color:#ffd600 !important;color:#ffd600 !important}
+#wcr2:checked ~ .wc-stage .wc-st-muted{color:#ffffff !important}
+#wcr2:checked ~ .wc-stage .wc-st-tag{background:#ffd600 !important;color:#111111 !important}
+#wcr2:checked ~ .wc-stage .wc-kbd{background:#111111 !important;color:#ffd600 !important;border-color:#ffd600 !important}
+#wcr3:checked ~ .wc-stage .wc-st-title{font-size:20px !important;line-height:1.25 !important}
+#wcr3:checked ~ .wc-stage .wc-st-muted{font-size:14.5px !important;line-height:1.5 !important}
+@keyframes wc-kbd{0%,100%{box-shadow:0 0 0 0 rgba(208,36,36,.32)}50%{box-shadow:0 0 0 4px rgba(208,36,36,.32)}}
+.wc-kbd{animation:wc-kbd 2.4s ease-in-out infinite}
+@keyframes wc-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.wc-ok{animation:wc-pop 3.2s ease-in-out infinite}
+.wc-ok.k2{animation-delay:.5s}.wc-ok.k3{animation-delay:1s}
+@keyframes wc-pr{from{width:45%}to{width:100%}}
+.wc-prog{animation:wc-pr 1.4s cubic-bezier(.3,.7,.3,1) both}
+.wc-step{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.wc-step:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(21,26,82,.1)}
+@media (max-width:1000px){
+.wc-stats{padding:44px 24px !important}
+.wc-g3,.wc-vs,.wc-grid6,.wc-case2{grid-template-columns:1fr !important}
+.wc-facts{grid-template-columns:1fr !important}
+.wc-fact-item{border-left:none !important;border-top:1px solid rgba(255,255,255,.14);padding:20px 6px !important}
+.wc-fact-item:first-child{border-top:none !important}
+.wc-steps{grid-template-columns:1fr 1fr !important}
+.wc-sticky{position:static !important}
+.wc-case2{padding:24px !important;gap:28px !important}
+}
+@media (max-width:600px){
+.wc-steps{grid-template-columns:1fr !important}
+.wc-bar{flex-wrap:wrap !important}
+.wc-hero-card{padding:18px !important}
+.w-btn[style*="font-size: 46px"]{font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important}
+}
+@media (prefers-reduced-motion: reduce){.wc-kbd,.wc-ok,.wc-prog{animation:none !important}}
+.w-dd{position:relative}
+.w-dd-p{position:absolute;right:-8px;top:calc(100% + 10px);z-index:50;width:345px;padding:10px;border-radius:22px;background:#ffffff;border:1px solid #e3e5ee;box-shadow:0 30px 60px rgba(21,26,82,.16);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .25s,visibility .25s}
+.w-dd-p::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.w-dd:hover .w-dd-p,.w-dd:focus-within .w-dd-p{opacity:1;visibility:visible;transform:none}
+.w-dd:hover .w-dd-c{transform:rotate(180deg)}
+.w-dd-c{transition:transform .25s;display:inline-flex}
+.w-dd-i{transition:background .2s}.w-dd-i:hover{background:#f1f2f7}
+.w-mm{display:none}
+@media (max-width:600px){header{gap:12px !important}header .w-cta{flex:0 0 auto !important;width:48px !important;height:48px !important;padding:0 !important;justify-content:center !important;font-size:0 !important;gap:0 !important}}
+@media (max-width:1000px){.w-mm{display:block}}
+.w-mm>summary{list-style:none;cursor:pointer}.w-mm>summary::-webkit-details-marker{display:none}
+.w-mm[open] .w-mm-ic1{display:none}.w-mm:not([open]) .w-mm-ic2{display:none}
+.w-fs{transition:background .2s}.w-fs:hover{background:rgba(255,255,255,.12)}
+.w-fb{transition:background .2s,border-color .2s}.w-fb:hover{background:rgba(255,255,255,.14);border-color:#ffffff}
+.w-fp{transition:transform .2s}.w-fp:hover{transform:translateY(-2px)}
+@media (max-width:1000px){.w-ftg{grid-template-columns:1fr !important;gap:40px !important}.w-ftbox{padding:96px 28px 32px !important}}
+.w-ftg>*{min-width:0}
+@media (max-width:600px){.w-ftt{font-size:40px !important}.w-fsg{grid-template-columns:1fr !important}.w-fpan{padding:20px 12px 24px !important}.w-ftbox{padding:88px 18px 28px !important;border-radius:28px !important}}
+</style>

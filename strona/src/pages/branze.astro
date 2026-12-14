@@ -1,0 +1,220 @@
+---
+// Strona zbiorcza branż. Zbudowana z modułów strony głównej i podstron miast (system-projektowy.md).
+// Treść branż jest w tablicy `branze` poniżej: tam dopisujesz nowe branże i realizacje.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import type { FaqItem } from '../components/Faq.astro';
+
+const title = "Strony internetowe dla branż: gabinety, kancelarie, spółdzielnie, firmy | web-studio.pl";
+const description = "Strony dla gabinetów lekarskich, kancelarii komorniczych, spółdzielni mieszkaniowych, instytucji, transportu i produkcji. Znam wymogi tych branż i ich klientów.";
+
+type Realizacja = { nazwa: string; href?: string };
+type Branza = {
+  id: string; etykieta: string; h2: string; lead: string;
+  potrzeby: string[]; realizacje: Realizacja[]; img: string; alt: string;
+  usluga: { href: string; tekst: string };
+};
+
+const branze: Branza[] = [
+  {
+    id: 'gabinety', etykieta: 'Gabinety i kliniki',
+    h2: 'Strony internetowe dla gabinetów lekarskich i stomatologicznych',
+    lead: 'Pacjent szuka w telefonie, porównuje kilka gabinetów i chce od razu zadzwonić albo się zapisać. Strona ma mu to ułatwić i zbudować zaufanie, zanim przyjdzie na wizytę.',
+    potrzeby: ['Zapisy online i telefon zawsze pod ręką', 'Opinie pacjentów z Google widoczne na stronie', 'Cennik i opis zabiegów bez dzwonienia z pytaniami', 'Wizytówka Google, która przyciąga pacjentów z okolicy'],
+    realizacje: [{ nazwa: 'Klinika Estetika', href: '/realizacje/klinika-estetika' }, { nazwa: 'Dawicki Stomatologia', href: '/realizacje/dawicki-stomatologia' }, { nazwa: 'Daw-Med', href: '/realizacje/daw-med' }, { nazwa: 'Trychologia Turek', href: '/realizacje/trychologia-turek' }, { nazwa: 'Przychodnia Medicus', href: '/realizacje/medicus-turek' }],
+    img: '/img/gabinet-stomatologiczny.webp', alt: 'Gabinet stomatologiczny',
+    usluga: { href: '/wizytowka-google', tekst: 'Wizytówka Google dla gabinetu' },
+  },
+  {
+    id: 'kancelarie', etykieta: 'Kancelarie komornicze',
+    h2: 'Strony internetowe dla kancelarii komorniczych',
+    lead: 'Strona kancelarii musi podawać wymagane informacje, obwieszczenia o licytacjach i dane do kontaktu. Musi też być prosta w aktualizacji, bo publikacji przybywa co tydzień.',
+    potrzeby: ['Obwieszczenia i licytacje dodawane w kilka minut', 'Klauzule RODO i wymagane informacje w jednym miejscu', 'Numery rachunków i godziny przyjęć bez telefonów', 'Strona, którą łatwo znaleźć w Google po nazwisku komornika'],
+    realizacje: [],
+    img: '/img/biurko-w-kancelarii-z-dokumentami.webp', alt: 'Biurko w kancelarii z dokumentami',
+    usluga: { href: '/opieka-nad-strona', tekst: 'Opieka nad stroną kancelarii' },
+  },
+  {
+    id: 'spoldzielnie', etykieta: 'Spółdzielnie mieszkaniowe',
+    h2: 'Strony internetowe dla spółdzielni mieszkaniowych',
+    lead: 'Mieszkańcy szukają komunikatów, dokumentów i terminów zebrań. Zarząd potrzebuje porządku w publikacjach i strony czytelnej także dla starszych osób.',
+    potrzeby: ['Komunikaty i ogłoszenia publikowane przez spółdzielnię', 'Dokumenty, regulaminy i uchwały w uporządkowanym archiwum', 'Połączenie z systemem e-BOK dla mieszkańców', 'Duże litery i prosta nawigacja dla seniorów'],
+    realizacje: [],
+    img: '/img/osiedle-mieszkaniowe-z-zielenia.webp', alt: 'Osiedle mieszkaniowe z zielenią',
+    usluga: { href: '/strony-wcag', tekst: 'Dostępność strony (WCAG)' },
+  },
+  {
+    id: 'instytucje', etykieta: 'Instytucje i samorząd',
+    h2: 'Strony dla instytucji kultury, szkół i samorządów',
+    lead: 'Instytucja publiczna musi mieć stronę dostępną dla każdego, z deklaracją dostępności. Pracownicy chcą sami dodawać wydarzenia i aktualności, bez proszenia informatyka.',
+    potrzeby: ['Zgodność z WCAG 2.1 i deklaracja dostępności', 'Wydarzenia i aktualności dodawane przez pracowników', 'Automatyczne przenoszenie wpisów z Facebooka na stronę', 'Szkolenie i instrukcje wideo dla zespołu'],
+    realizacje: [{ nazwa: 'Muzeum Miasta Turku', href: '/realizacje/muzeum-miasta-turku' }, { nazwa: 'Przedszkole nr 5 w Turku', href: '/realizacje/przedszkole-5-turek' }, { nazwa: 'Katarzyna Rzepecka-Andrzejak', href: '/realizacje/rzepecka-andrzejak' }],
+    img: '/img/strona-muzeum-miasta-turku.webp', alt: 'Zrzut ekranu: strona Muzeum Miasta Turku',
+    usluga: { href: '/strony-wcag', tekst: 'Strony zgodne z WCAG' },
+  },
+  {
+    id: 'transport', etykieta: 'Transport i logistyka',
+    h2: 'Strony internetowe dla firm transportowych i logistycznych',
+    lead: 'Klient firmy transportowej chce szybko sprawdzić, czy przewieziecie jego ładunek, i wysłać zapytanie. Kierowcy i spedytorzy szukają pracy. Jedna strona obsługuje obie grupy.',
+    potrzeby: ['Formularz wyceny ładunku z konkretnymi danymi', 'Osobna ścieżka dla kandydatów do pracy', 'Flota i zakres usług opisane w jednym miejscu', 'Asystent AI, który odpowiada na pytania o każdej porze'],
+    realizacje: [{ nazwa: 'Tur-Trans-Gapsa', href: '/realizacje/tur-trans-gapsa' }, { nazwa: 'M-way Transport', href: '/realizacje/m-way-transport' }, { nazwa: 'HaBe Logistics', href: '/realizacje/habe-logistics' }],
+    img: '/img/strona-tur-trans-gapsa.webp', alt: 'Zrzut ekranu: strona Tur-Trans-Gapsa',
+    usluga: { href: '/automatyzacje-ai', tekst: 'Automatyzacje i AI dla firmy' },
+  },
+  {
+    id: 'produkcja', etykieta: 'Produkcja i B2B',
+    h2: 'Strony dla firm produkcyjnych i sprzedających innym firmom',
+    lead: 'Dział zakupów szuka w Google konkretnych wyrobów i parametrów. Strona producenta musi pokazać pełną ofertę i zebrać dane potrzebne do wyceny już w pierwszym zapytaniu.',
+    potrzeby: ['Katalog wyrobów podzielony na czytelne działy', 'Formularze doboru technicznego zamiast zwykłego kontaktu', 'Sprzedaż hurtowa i zapytania o produkty na wymiar', 'Ruch z bardzo konkretnych wyszukiwań w Google'],
+    realizacje: [{ nazwa: 'Protex Poland', href: '/realizacje/protex-poland' }, { nazwa: 'All-Pak', href: '/realizacje/all-pak' }],
+    img: '/img/strona-protex-poland.webp', alt: 'Zrzut ekranu: strona Protex Poland',
+    usluga: { href: '/strony-internetowe', tekst: 'Strony internetowe dla firm' },
+  },
+  {
+    id: 'handel', etykieta: 'Handel i sklepy',
+    h2: 'Sklepy internetowe dla handlu detalicznego i hurtowego',
+    lead: 'Sklep ma prowadzić kupującego do właściwego produktu, przyjmować płatności i dawać właścicielowi pełną kontrolę nad cenami i stanami, także w branżach z dodatkowymi wymogami.',
+    potrzeby: ['Filtry i kategorie przy dużym asortymencie', 'Płatności online i wysyłka bez ręcznej pracy', 'Osobne warunki dla klientów hurtowych', 'Połączenie z hurtownią, BaseLinkerem i magazynem'],
+    realizacje: [{ nazwa: 'Wybuchy.pl', href: '/realizacje/wybuchy' }, { nazwa: 'All-Pak', href: '/realizacje/all-pak' }],
+    img: '/img/pakowanie-zamowienia-ze-sklepu-internetowego.webp', alt: 'Pakowanie zamówienia ze sklepu internetowego',
+    usluga: { href: '/sklepy-internetowe', tekst: 'Sklepy internetowe' },
+  },
+  {
+    id: 'turystyka', etykieta: 'Turystyka i gastronomia',
+    h2: 'Strony z rezerwacją i zamówieniami dla turystyki i gastronomii',
+    lead: 'Klient chce zobaczyć ofertę, sprawdzić termin i od razu zarezerwować albo zamówić. Strona pracuje za recepcję także wieczorem i w weekend.',
+    potrzeby: ['Rezerwacje i płatności online', 'Katalog wyjazdów albo menu na każdy dzień', 'Zamówienia cateringu i obiadów przez stronę', 'Połączenie z systemem rezerwacji biura'],
+    realizacje: [{ nazwa: 'Andmore Travel', href: '/realizacje/andmore-travel' }, { nazwa: 'Powrócisz Tu', href: '/realizacje/powrocisz-tu' }],
+    img: '/img/case-andmore-travel-hero.webp', alt: 'Zrzut ekranu: strona Andmore Travel',
+    usluga: { href: '/strony-internetowe', tekst: 'Strony z rezerwacjami' },
+  },
+];
+
+const faqTitle = 'Pytania o strony dla branż';
+const faq: FaqItem[] = [
+  { q: 'Mojej branży nie ma na liście. Zrobisz dla mnie stronę?', a: 'Tak. Lista pokazuje branże, w których mam najwięcej realizacji. Robię też strony dla firm budowlanych, agencji pracy, stowarzyszeń i wielu innych. Każdy projekt zaczynam od rozmowy o Twoich klientach.' },
+  { q: 'Czy strona dla gabinetu albo kancelarii spełni wymogi prawne?', a: 'Przygotowuję stronę z wymaganymi informacjami, klauzulami RODO, polityką prywatności i obsługą zgód na cookies. Treści prawne dobieramy razem z Tobą do rodzaju działalności.' },
+  { q: 'Czy sam będę dodawać ogłoszenia, obwieszczenia i aktualności?', a: 'Tak. Strona jest przygotowana tak, żeby pracownik mógł dodać wpis w kilka minut. Pokazuję, jak to zrobić, i zostawiam krótką instrukcję.' },
+  { q: 'Czy zajmiesz się też domeną, serwerem i pocztą?', a: 'Tak. Rejestruję domenę, utrzymuję serwer i pocztę firmową, potem dbam o aktualizacje. Masz jedną osobę do kontaktu we wszystkich sprawach strony.' },
+];
+
+const ctaTitle = 'Porozmawiajmy o stronie dla Twojej branży';
+const ctaText = 'Zadzwoń. Opowiesz, kim są Twoi klienci, a ja podpowiem, co powinna robić strona.';
+
+const ok = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const arrow = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Layout title={title} description={description} faq={faq}>
+<Header active={null} />
+
+<!-- HERO PODSTRONY -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px 88px">
+<div class="br-hero" style="position: relative; overflow: hidden; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px 56px; align-items: center; padding: 28px 64px 64px; border-radius: 32px; background: #f1f2f7">
+<nav aria-label="Okruszki" style="grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: #4a4f6e"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Branże</span></nav>
+<div class="w-a1" style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Branże</span>
+<h1 class="w-h1" style="margin: 0; font-size: 54px; line-height: 1.06; font-weight: 800; letter-spacing: -0.035em">Strony internetowe <span style="color: #d02424">dopasowane do branży</span></h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e; max-width: 520px">Gabinet, kancelaria i spółdzielnia mają innych klientów i inne obowiązki. Od 2008 roku zbieram doświadczenie w tych branżach, więc wiem, czego potrzebuje ich strona, zanim zaczniemy projekt.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><a class="w-btn w-cta" href="tel:+48603579545" style="display: inline-flex; align-items: center; gap: 14px; min-height: 58px; box-sizing: border-box; padding: 7px 7px 7px 26px; border-radius: 40px; background: #151a52; color: #ffffff; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; text-decoration: none">603 579 545<span class="w-ic" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #d02424; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span></a></div>
+</div>
+<!-- spis branż: kafelki-kotwice -->
+<nav aria-label="Lista branż" class="br-idx w-rv" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+{branze.map((b, i) => (
+<a class="br-chip" href={`#${b.id}`} style={`--d:${i * 0.07}s`}><span class="br-n">{nr(i)}</span><span class="br-t">{b.etykieta}</span><span class="br-a" set:html={arrow} /></a>
+))}
+</nav>
+</div>
+</section>
+
+<!-- BRANŻE: naprzemienne bloki -->
+<div class="br-list">
+{branze.map((b, i) => (
+<section id={b.id} class="br-sec" style={i % 2 ? 'background: #f1f2f7' : ''}>
+<div class={`br-row${i % 2 ? ' br-rev' : ''}`}>
+<div class="br-media w-rv">
+<img loading="lazy" decoding="async" class="w-img" src={b.img} alt={b.alt} />
+<span class="br-badge"><span class="br-badge-n">{nr(i)}</span>{b.etykieta}</span>
+</div>
+<div class="br-txt w-rv">
+<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>{b.etykieta}</span>
+<h2 class="br-h2">{b.h2}</h2>
+<p class="br-lead">{b.lead}</p>
+<ul class="br-ul">
+{b.potrzeby.map((p) => (<li><span class="br-ok" set:html={ok} />{p}</li>))}
+</ul>
+{b.realizacje.length > 0 && (
+<div class="br-real"><strong>Realizacje:</strong>
+{b.realizacje.map((r) => r.href
+  ? <a class="br-pill br-pill-l" href={r.href}>{r.nazwa}</a>
+  : <span class="br-pill">{r.nazwa}</span>)}
+</div>
+)}
+<a class="w-nl br-more" href={b.usluga.href}>{b.usluga.tekst}<span set:html={arrow} /></a>
+</div>
+</div>
+</section>
+))}
+</div>
+
+<!-- INNE BRANŻE -->
+<section style="max-width: 1240px; margin: 0 auto; padding: 96px 24px">
+<div class="w-rv" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; padding: 30px 34px; border-radius: 24px; background: #151a52; color: #ffffff">
+<span style="display: flex; flex-direction: column; gap: 6px; max-width: 720px"><span style="font-size: 22px; font-weight: 800">Twojej branży nie ma na liście?</span><span style="font-size: 15px; line-height: 1.6; color: #c9cce0">Pracuję też z firmami budowlanymi, agencjami pracy, warsztatami, stowarzyszeniami i lokalnymi grupami działania. Zobacz przykłady w realizacjach.</span></span>
+<a class="w-btn" href="/realizacje" style="display: inline-flex; align-items: center; gap: 12px; min-height: 50px; box-sizing: border-box; padding: 6px 6px 6px 22px; border-radius: 40px; background: #ffffff; color: #151a52; font-weight: 700; font-size: 15px; text-decoration: none">Zobacz realizacje<span class="w-ic" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #d02424; color: #ffffff" set:html={arrow} /></a>
+</div>
+</section>
+
+<Cta title={ctaTitle} text={ctaText} />
+<Faq title={faqTitle} items={faq} />
+<Footer />
+</Layout>
+
+<style is:global>
+.br-chip{display:flex;align-items:center;gap:12px;padding:16px 16px 16px 14px;border-radius:18px;background:#ffffff;border:1px solid #e3e5ee;color:#151a52;text-decoration:none;font-weight:800;font-size:15px;line-height:1.3;opacity:0;transform:translateY(14px);animation:br-in .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d);transition:border-color .25s,box-shadow .3s,background .25s,color .25s}
+.br-n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:#f1f2f7;font-size:12px;transition:background .25s,color .25s}
+.br-t{flex:1;min-width:0}
+.br-a{display:inline-flex;color:#d02424;transform:translateX(-4px);opacity:0;transition:transform .3s,opacity .3s}
+.br-chip:hover{border-color:#151a52;box-shadow:0 18px 36px rgba(21,26,82,.1)}
+.br-chip:hover .br-n{background:#d02424;color:#ffffff}
+.br-chip:hover .br-a{transform:none;opacity:1}
+@keyframes br-in{to{opacity:1;transform:none}}
+.br-sec{scroll-margin-top:24px}
+.br-row{max-width:1240px;margin:0 auto;padding:96px 24px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.br-rev .br-media{order:2}
+.br-media{position:relative;height:440px;border-radius:28px;overflow:hidden;background:#dfe2ec;box-shadow:0 30px 60px rgba(21,26,82,.08)}
+.br-media img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.br-media:hover img{transform:scale(1.04)}
+.br-badge{position:absolute;left:18px;top:18px;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:22px;background:#ffffff;font-size:13px;font-weight:700;color:#151a52;box-shadow:0 10px 24px rgba(21,26,82,.14)}
+.br-badge-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d02424;color:#ffffff;font-size:11px;font-weight:800}
+.br-txt{display:flex;flex-direction:column;gap:18px;min-width:0}
+.br-h2{margin:0;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-0.03em;color:#151a52}
+.br-lead{margin:0;font-size:17px;line-height:1.65;color:#4a4f6e}
+.br-ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.br-ul li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;font-weight:600;color:#151a52}
+.br-ok{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#fbe4e4;color:#9e1c1c}
+.br-real{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:18px;border-top:1px dashed #cfd3e2;font-size:14px;color:#4a4f6e}
+.br-real strong{color:#151a52;margin-right:4px}
+.br-pill{display:inline-flex;padding:7px 13px;border-radius:20px;background:#ffffff;border:1px solid #e3e5ee;font-size:13px;font-weight:700;color:#151a52}
+.br-pill-l{text-decoration:none;border-color:#151a52;transition:background .25s,color .25s}
+.br-pill-l:hover{background:#151a52;color:#ffffff}
+.br-more{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#d02424;text-underline-offset:5px}
+.br-more span{display:inline-flex;transition:transform .3s}
+.br-more:hover span{transform:translateX(4px)}
+@media (max-width:1000px){
+.br-hero{grid-template-columns:1fr !important;padding:36px 24px 44px !important}
+.br-row{grid-template-columns:1fr;gap:32px;padding:64px 24px}
+.br-rev .br-media{order:0}
+.br-media{height:300px}
+}
+@media (max-width:600px){
+.w-h1{font-size:36px !important}
+.br-h2{font-size:28px}
+.br-idx,.br-ul{grid-template-columns:1fr !important}
+.br-media{height:240px}
+}
+@media (prefers-reduced-motion: reduce){.br-chip{animation:none;opacity:1;transform:none}}
+</style>
