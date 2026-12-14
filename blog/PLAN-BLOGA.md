@@ -67,10 +67,11 @@ Metadane w pliku wpisu: tytuł SEO (do 60 znaków), opis (do 155), data, kategor
 
 ## Zasady anonimizacji
 
-- Bez zgody klienta: tylko branża + okolica („gabinet stomatologiczny z powiatu tureckiego”), bez nazwy, adresu, domeny i nazwisk.
+- Przy anonimizacji: tylko branża + okolica („gabinet stomatologiczny z powiatu tureckiego”), bez nazwy, adresu, domeny i nazwisk.
 - Zrzuty: zamaż domenę, logo, maile, telefony, nazwy plików z nazwą firmy, adresy IP.
 - Nie podawaj szczegółów, po których łatwo rozpoznać firmę w małym mieście (rzadka branża + konkretna ulica).
-- Wirusy i włamania: nigdy z nazwą klienta, nawet za zgodą (to wizerunkowo wrażliwe). Nie publikuj kodu złośliwego skryptu w całości ani luk, które jeszcze nie są załatane.
+- Domyślnie z nazwą i linkiem do klienta (decyzja Marcina, 14.12): to naturalna referencja. Anonimizujemy tylko przypadki wrażliwe; o tym decyduje Marcin przy każdym wpisie.
+- Nie publikuj kodu złośliwego skryptu w całości, haseł, kluczy, nazw baz danych ani luk, które jeszcze nie są załatane.
 - Instytucje publiczne: lepiej z nazwą i zgodą (to dobra referencja), ale treść do akceptacji przed publikacją.
 - Kwoty: przedziały albo „od…”, bez cen konkretnego klienta.
 - Ze zgodą: wpis może linkować do realizacji na /realizacje. Zgodę wystarczy mailem („Czy mogę opisać, jak rozwiązaliśmy…?”).

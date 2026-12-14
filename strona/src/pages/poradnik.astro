@@ -1,0 +1,52 @@
+---
+// Lista wpisów „Poradnik”. Na razie link tylko w stopce (mało wpisów).
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { wpisy, dataPl } from '../data/poradnik';
+const lista = await wpisy();
+const title = 'Poradnik: przypadki z praktyki | web-studio.pl';
+const description = 'Prawdziwe problemy ze stronami i jak je rozwiązałem: wirusy, awarie WordPressa, przeprowadzki, poczta, Google. Krótko i prostym językiem.';
+---
+<Layout title={title} description={description}>
+<Header />
+<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
+<div class="pr-hero" style="position: relative; overflow: hidden; border-radius: 32px; background: #f1f2f7; padding: 28px 64px 64px">
+<span aria-hidden="true" style="position: absolute; right: -160px; top: -140px; width: 520px; height: 520px; border-radius: 50%; background: #dcdfec"></span>
+<nav aria-label="Okruszki" style="position: relative; z-index: 1; font-size: 13px; font-weight: 600; color: #4a4f6e; margin-bottom: 36px"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Poradnik</span></nav>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; max-width: 760px">
+<span class="pr-eb"><span aria-hidden="true"></span>Z praktyki</span>
+<h1 class="w-h1" style="margin: 0; font-size: 50px; line-height: 1.07; font-weight: 800; letter-spacing: -0.035em">Poradnik <span style="color: #d02424">z prawdziwych przypadków</span></h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e">Opisuję problemy, z którymi przychodzą do mnie klienci, i to, jak je rozwiązałem. Każdy wpis kończy się listą rzeczy, które możesz sprawdzić sam.</p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 64px 24px 96px">
+<div class="pr-grid">
+{lista.map((w) => (
+  <a class="pr-card" href={`/poradnik/${w.id}`}>
+    <span class="pr-meta"><span class="pr-kat">{w.data.kategoria}</span><time datetime={w.data.data.toISOString().slice(0, 10)}>{dataPl(w.data.data)}</time></span>
+    <span class="pr-t">{w.data.tytul}</span>
+    <span class="pr-o">{w.data.opis}</span>
+    <span class="pr-more">Czytaj <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+))}
+</div>
+{lista.length === 0 && <p style="color: #4a4f6e">Pierwsze wpisy już wkrótce.</p>}
+</section>
+<Footer />
+<style is:global>
+.pr-eb{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4a4f6e}
+.pr-eb>span{width:26px;height:2px;background:#d02424}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.pr-card{display:flex;flex-direction:column;gap:14px;padding:30px;border-radius:28px;border:1px solid #e3e5ee;background:#fff;color:#151a52;text-decoration:none;transition:transform .25s,box-shadow .25s,border-color .25s}
+.pr-card:hover{transform:translateY(-4px);border-color:#151a52;box-shadow:0 24px 50px rgba(21,26,82,.12)}
+.pr-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;font-weight:600;color:#4a4f6e}
+.pr-kat{padding:5px 12px;border-radius:20px;background:#f1f2f7;color:#151a52;font-weight:800;font-size:12px}
+.pr-t{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.015em}
+.pr-o{font-size:15px;line-height:1.6;color:#4a4f6e}
+.pr-more{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#d02424}
+@media (max-width:760px){.pr-hero{padding:24px !important}.pr-grid{grid-template-columns:1fr}}
+</style>
+</Layout>

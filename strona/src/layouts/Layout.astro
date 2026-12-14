@@ -11,8 +11,10 @@ interface Props {
   faq?: FaqItem[];
   image?: string;
   noindex?: boolean;
+  schema?: Record<string, unknown>; // dodatkowe dane strukturalne (np. BlogPosting)
+  ogType?: string;
 }
-const { title, description, faq, image = '/img/marcin-badynski-web-studio-pl.jpg', noindex = false } = Astro.props;
+const { title, description, faq, image = '/img/marcin-badynski-web-studio-pl.jpg', noindex = false, schema, ogType = 'website' } = Astro.props;
 const site = Astro.site ?? new URL('https://www.web-studio.pl');
 const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = new URL(cleanPath, site).href;
@@ -81,7 +83,7 @@ const faqSchema = faq?.length
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#151a52" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:locale" content="pl_PL" />
   <meta property="og:site_name" content="web-studio.pl" />
   <meta property="og:title" content={title} />
@@ -90,6 +92,7 @@ const faqSchema = faq?.length
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 </head>
 <body>
