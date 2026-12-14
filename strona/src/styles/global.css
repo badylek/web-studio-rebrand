@@ -114,6 +114,8 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,t
 .w-cs-link svg{transition:transform .3s}.w-cs-link:hover svg{transform:translate(3px,-3px)}
 @media (max-width:1000px){.w-case .w-cs-vis{order:0 !important;padding:28px !important}.w-cs-fl,.w-cs-fl2{display:none !important}}
 .w-dd{position:relative}
+/* „Więcej” w tej samej linii co inne pozycje menu (bez tego tekst był 2 px niżej) */
+header .w-dd>.w-nl{display:block !important}header .w-dd>.w-nl .w-dd-c{vertical-align:top;margin:3px 0 0 4px}
 .w-dd-p{position:absolute;right:-8px;top:calc(100% + 10px);z-index:50;width:330px;padding:10px;border-radius:22px;background:#ffffff;border:1px solid #e3e5ee;box-shadow:0 30px 60px rgba(21,26,82,.16);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s,transform .25s,visibility .25s}
 .w-dd-p::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
 .w-dd:hover .w-dd-p,.w-dd:focus-within .w-dd-p{opacity:1;visibility:visible;transform:none}
