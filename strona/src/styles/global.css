@@ -121,10 +121,10 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,t
 .w-dd-c{transition:transform .25s;display:inline-flex}
 .w-dd-i{transition:background .2s}.w-dd-i:hover{background:#f1f2f7}
 .w-mm{display:none}
-@media (max-width:600px){header .w-cta{width:48px !important;height:48px !important;padding:0 !important;justify-content:center !important}}
+@media (max-width:600px){header .w-cta{width:48px !important;height:48px !important;min-width:48px !important;flex:0 0 48px !important;padding:0 !important;justify-content:center !important}header .w-cta .w-ic{flex:0 0 36px}header .w-mm{flex:0 0 auto}}
 @media (max-width:1000px){.w-mm{display:block}}
 .w-mm>summary{list-style:none;cursor:pointer}.w-mm>summary::-webkit-details-marker{display:none}
-.w-mm[open] .w-mm-ic1{display:none}.w-mm:not([open]) .w-mm-ic2{display:none}
+.w-mm[open] .w-mm-ic1{display:none !important}.w-mm:not([open]) .w-mm-ic2{display:none !important}
 footer .w-nl:hover,footer .w-nl:focus-visible{color:#ffffff !important;opacity:1 !important;text-decoration:underline !important;text-underline-offset:5px}
 .w-fs{transition:background .2s}.w-fs:hover{background:rgba(255,255,255,.12)}
 .w-fb{transition:background .2s,border-color .2s}.w-fb:hover{background:rgba(255,255,255,.14);border-color:#ffffff}
@@ -148,3 +148,9 @@ footer .w-nl:hover,footer .w-nl:focus-visible{color:#ffffff !important;opacity:1
 @media (prefers-reduced-motion:reduce){.w-roll>span,.w-roll::after,.w-dd-p .w-dd-i{transition:none}}
 @media (max-width:600px){.w-btn[style*="font-size: 46px"]{font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important;white-space:nowrap}}
 #formularz{scroll-margin-top:24px}
+/* Nagłówek na telefonie: logo, przycisk i menu muszą się zmieścić także na 360 px */
+@media (max-width:600px){header#top{gap:10px !important;padding:18px 16px !important}header#top .w-cta{margin-left:auto}header#top>a:first-child{flex:0 1 auto;min-width:0}}
+@media (max-width:400px){header#top>a:first-child svg{height:26px !important}}
+/* Granatowe boksy z paddingiem 72/64 px (np. „Jeden kontakt”): na telefonie mniejszy padding, kolumny nie wychodzą poza boks */
+.w-split>*,.mi-split>*{min-width:0}
+@media (max-width:600px){[style*="padding: 72px 64px"]{padding:40px 22px !important}}
