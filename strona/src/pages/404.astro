@@ -2,17 +2,169 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+const linki = [
+  { href: '/strony-internetowe', t: 'Strony internetowe', d: 'Nowa strona dla firmy' },
+  { href: '/realizacje', t: 'Realizacje', d: 'Zobacz, co zbudowałem' },
+  { href: '/opieka-nad-strona', t: 'Opieka nad stroną', d: 'Aktualizacje i bezpieczeństwo' },
+  { href: '/umow-rozmowe', t: 'Umów rozmowę', d: 'Bezpłatnie, 15 minut' },
+];
 ---
 <Layout title="Nie ma takiej strony | web-studio.pl" description="Ta strona nie istnieje albo zmieniła adres." noindex>
 <Header />
 <section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
-<div style="position: relative; overflow: hidden; border-radius: 32px; background: #f1f2f7; padding: 96px 64px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
-<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Błąd 404</span>
-<h1 class="w-h1" style="margin: 0; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em">Nie ma takiej <span style="color: #d02424">strony</span></h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #4a4f6e; max-width: 520px">Adres mógł się zmienić. Wróć na stronę główną albo zadzwoń: 603 579 545.</p>
-<a class="w-btn w-cta" href="/" style="display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 22px; border-radius: 40px; background: #151a52; color: #ffffff; font-weight: 700; text-decoration: none">Strona główna</a>
+<div class="e4-box">
+  <span aria-hidden="true" class="e4-orb e4-orb1"></span>
+  <span aria-hidden="true" class="e4-orb e4-orb2"></span>
+  <span aria-hidden="true" class="e4-grid"></span>
+
+  <div class="e4-txt">
+    <span class="e4-kick"><span aria-hidden="true"></span>Błąd 404</span>
+    <h1 class="e4-h1">Ta strona <span>gdzieś zniknęła</span></h1>
+    <p class="e4-p">Adres mógł się zmienić albo w linku jest literówka. Szukam razem z Tobą, a w międzyczasie możesz przejść dalej.</p>
+    <div class="e4-btns">
+      <a class="w-btn w-cta e4-btn" href="/">Strona główna <span aria-hidden="true" class="e4-arr">→</span></a>
+      <a class="w-nl e4-tel" href="tel:+48603579545">Zadzwoń: 603 579 545</a>
+    </div>
+  </div>
+
+  <div class="e4-art" aria-hidden="true">
+    <div class="e4-num">
+      <span class="e4-d e4-d1">4</span>
+      <span class="e4-lens" data-lens>
+        <span class="e4-ring"></span>
+        <span class="e4-glass"><span class="e4-pupil" data-pupil></span></span>
+        <span class="e4-handle"></span>
+      </span>
+      <span class="e4-d e4-d2">4</span>
+    </div>
+    <div class="e4-bar">
+      <span class="e4-dots"><i></i><i></i><i></i></span>
+      <span class="e4-url">web-studio.pl/<span class="e4-typed" data-typed></span><span class="e4-caret"></span></span>
+    </div>
+    <span class="e4-chip e4-c1">Nie znaleziono</span>
+    <span class="e4-chip e4-c2">Szukam…</span>
+  </div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 64px 24px 0">
+<div class="e4-links">
+  {linki.map((l, i) => (
+    <a href={l.href} class="e4-card w-rv" style={`transition-delay:${i * 70}ms`}>
+      <span class="e4-card-t">{l.t}</span>
+      <span class="e4-card-d">{l.d}</span>
+      <span aria-hidden="true" class="e4-card-a">→</span>
+    </a>
+  ))}
 </div>
 </section>
 <div style="height: 96px"></div>
 <Footer />
 </Layout>
+
+<style>
+.e4-box{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;align-items:center;padding:72px 64px;border-radius:32px;background:#151a52;color:#fff;isolation:isolate}
+.e4-orb{position:absolute;border-radius:50%;z-index:-1}
+.e4-orb1{width:560px;height:560px;right:-160px;top:-200px;background:#1f2566;animation:w-float 9s ease-in-out infinite}
+.e4-orb2{width:300px;height:300px;left:38%;bottom:-170px;background:#d02424;animation:w-float2 7s ease-in-out infinite}
+.e4-grid{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.2px);background-size:26px 26px}
+.e4-txt{display:flex;flex-direction:column;gap:22px;animation:w-up .9s cubic-bezier(.2,.8,.2,1) .05s both}
+.e4-kick{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c9cce0}
+.e4-kick span{width:26px;height:2px;background:#d02424}
+.e4-h1{margin:0;font-size:64px;line-height:1.04;font-weight:800;letter-spacing:-.035em;color:#fff}
+.e4-h1 span{display:block;color:#ff5a5a}
+.e4-p{margin:0;font-size:18px;line-height:1.6;color:#c9cce0;max-width:470px}
+.e4-btns{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.e4-btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:6px 26px;border-radius:40px;background:#d02424;color:#fff;font-weight:700;text-decoration:none}
+.e4-arr{display:inline-block;transition:transform .3s}
+.e4-btn:hover .e4-arr{transform:translateX(5px)}
+.e4-tel{color:#fff;font-weight:700;text-underline-offset:5px}
+
+.e4-art{position:relative;display:flex;flex-direction:column;align-items:center;gap:30px;animation:w-up 1s cubic-bezier(.2,.8,.2,1) .2s both}
+.e4-num{display:flex;align-items:center;gap:6px;font-size:200px;line-height:1;font-weight:800;letter-spacing:-.06em}
+.e4-d{display:inline-block;color:#fff}
+.e4-d1{animation:e4-tilt 4s ease-in-out infinite}
+.e4-d2{animation:e4-tilt 4s ease-in-out -2s infinite}
+.e4-lens{position:relative;display:inline-block;width:150px;height:150px;margin:0 8px;animation:e4-search 6s ease-in-out infinite}
+.e4-ring{position:absolute;inset:0;border-radius:50%;border:18px solid #d02424;box-sizing:border-box;animation:w-pulse 2.4s infinite}
+.e4-glass{position:absolute;inset:18px;border-radius:50%;background:#fff;overflow:hidden}
+.e4-pupil{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:#151a52;transition:transform .15s ease-out;animation:e4-blink 5s infinite}
+.e4-pupil::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:8px;left:9px}
+.e4-handle{position:absolute;width:22px;height:70px;background:#d02424;border-radius:12px;right:-26px;bottom:-52px;transform:rotate(-45deg);transform-origin:top center}
+
+.e4-bar{display:flex;align-items:center;gap:14px;width:min(100%,420px);padding:12px 16px;border-radius:16px;background:#fff;color:#151a52;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.e4-dots{display:flex;gap:6px}
+.e4-dots i{width:9px;height:9px;border-radius:50%;background:#cfd3e2}
+.e4-dots i:first-child{background:#d02424}
+.e4-url{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
+.e4-typed{color:#d02424}
+.e4-caret{display:inline-block;width:2px;height:16px;margin-left:2px;background:#151a52;vertical-align:-3px;animation:w-blink 1s steps(1) infinite}
+
+.e4-chip{position:absolute;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.e4-c1{top:6px;right:0;background:#d02424;color:#fff;animation:w-float 5s ease-in-out infinite}
+.e4-c2{bottom:70px;left:0;background:#fff;color:#151a52;animation:w-float2 6s ease-in-out infinite}
+
+.e4-links{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.e4-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:24px 26px 26px;border-radius:22px;background:#fff;border:1px solid #e3e5ee;text-decoration:none;color:#151a52;transition:transform .3s,box-shadow .3s,border-color .3s}
+.e4-card:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(21,26,82,.12);border-color:#d02424}
+.e4-card-t{font-size:18px;font-weight:800}
+.e4-card-d{font-size:14px;color:#4a4f6e}
+.e4-card-a{position:absolute;right:22px;top:22px;color:#d02424;font-weight:800;transition:transform .3s}
+.e4-card:hover .e4-card-a{transform:translateX(4px)}
+
+@keyframes e4-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg) translateY(-6px)}}
+@keyframes e4-search{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-10px,-8px) rotate(-6deg)}50%{transform:translate(8px,4px) rotate(4deg)}75%{transform:translate(-4px,8px) rotate(-2deg)}}
+@keyframes e4-blink{0%,46%,50%,100%{scale:1 1}48%{scale:1 .1}}
+
+@media (max-width:960px){
+  .e4-box{grid-template-columns:1fr;padding:48px 24px 56px}
+  .e4-art{order:-1}
+  .e4-num{font-size:120px}
+  .e4-lens{width:96px;height:96px}
+  .e4-ring{border-width:12px}
+  .e4-glass{inset:12px}
+  .e4-pupil{width:28px;height:28px;margin:-14px 0 0 -14px}
+  .e4-pupil::after{width:8px;height:8px;top:5px;left:6px}
+  .e4-handle{width:14px;height:46px;right:-16px;bottom:-34px}
+  .e4-h1{font-size:42px}
+  .e4-links{grid-template-columns:1fr 1fr}
+  .e4-chip{display:none}
+}
+@media (max-width:520px){.e4-links{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .e4-box *, .e4-box{animation:none!important}
+  .e4-pupil{transition:none}
+}
+</style>
+
+<script>
+  // Źrenica w lupie śledzi kursor; pasek adresu "wpisuje" adres, którego nie ma.
+  const pupil = document.querySelector<HTMLElement>('[data-pupil]');
+  const lens = document.querySelector<HTMLElement>('[data-lens]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (pupil && lens && !reduce) {
+    addEventListener('pointermove', (e) => {
+      const r = lens.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const max = r.width * 0.2;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(max, d / 6) / d;
+      pupil.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    });
+  }
+  const typed = document.querySelector<HTMLElement>('[data-typed]');
+  if (typed) {
+    const path = decodeURIComponent(location.pathname.replace(/^\/+/, '')).slice(0, 28) || 'tej-strony-nie-ma';
+    if (reduce) { typed.textContent = path; }
+    else {
+      let i = 0;
+      const tick = () => {
+        typed.textContent = path.slice(0, i);
+        i = i > path.length + 12 ? 0 : i + 1;
+        setTimeout(tick, i === 0 ? 400 : i > path.length ? 140 : 90);
+      };
+      setTimeout(tick, 900);
+    }
+  }
+</script>
