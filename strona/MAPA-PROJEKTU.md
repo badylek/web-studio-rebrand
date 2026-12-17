@@ -48,6 +48,7 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | `branze.astro` | `/branze` (link w dolnym pasku stopki i z sekcji Branże na głównej); treść w tablicy `branze` na górze pliku |
 | `strony-internetowe-turek/konin/kolo.astro` | strony miast, tylko w stopce |
 | `kontakt.astro` | `/kontakt` |
+| `umow-rozmowe.astro` | `/umow-rozmowe` (rezerwacja: osadzony harmonogram z Kalendarza Google; link z wizytówki Google z UTM; link z hero na /kontakt) |
 | `polityka-prywatnosci.astro` | `/polityka-prywatnosci` (z sekcją `#cookies`) |
 | `404.astro` | strona błędu |
 
