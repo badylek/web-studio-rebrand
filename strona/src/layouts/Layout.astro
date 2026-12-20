@@ -28,7 +28,7 @@ const business = {
   name: firma.nazwa,
   legalName: firma.nazwaPrawna,
   url: new URL('/', site).href,
-  logo: new URL('/favicon.svg', site).href,
+  logo: { '@type': 'ImageObject', url: new URL('/img/logo-web-studio-512.png', site).href, width: 512, height: 512 },
   image: ogImage,
   telephone: firma.telefon,
   email: firma.email,
@@ -45,6 +45,92 @@ const business = {
   areaServed: firma.obszar.map((name) => ({ '@type': 'City', name })),
   ...(firma.profile.length ? { sameAs: firma.profile } : {}),
 };
+const firmaId = business['@id'];
+
+// Strona (WebSite): nazwa serwisu w wynikach Google, powiązana z firmą.
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL('/#strona', site).href,
+  url: new URL('/', site).href,
+  name: firma.nazwa,
+  inLanguage: 'pl-PL',
+  publisher: { '@id': firmaId },
+};
+
+// Okruszki (BreadcrumbList): ścieżka „web-studio.pl › Realizacje › …” w wynikach Google.
+const nazwy: Record<string, string> = {
+  'strony-internetowe': 'Strony internetowe',
+  'sklepy-internetowe': 'Sklepy internetowe',
+  'automatyzacje-ai': 'Automatyzacje i AI',
+  'opieka-nad-strona': 'Opieka nad stroną',
+  reklamy: 'Reklamy i pomiar',
+  'wizytowka-google': 'Wizytówka Google',
+  'strony-wcag': 'Strony WCAG',
+  szkolenia: 'Szkolenia',
+  realizacje: 'Realizacje',
+  poradnik: 'Poradnik',
+  branze: 'Branże',
+  kontakt: 'Kontakt',
+  'umow-rozmowe': 'Umów rozmowę',
+  'polityka-prywatnosci': 'Polityka prywatności',
+  'strony-internetowe-turek': 'Strony internetowe Turek',
+  'strony-internetowe-konin': 'Strony internetowe Konin',
+  'strony-internetowe-kolo': 'Strony internetowe Koło',
+};
+const segmenty = cleanPath.split('/').filter(Boolean);
+const okruszki = segmenty.map((seg, i) => {
+  const ostatni = i === segmenty.length - 1;
+  let name = nazwy[seg];
+  if (ostatni && i > 0) {
+    name = title.split(' | ')[0];
+    if (segmenty[0] === 'realizacje') name = name.split(':')[0];
+  }
+  return { name: name || title.split(' | ')[0], href: '/' + segmenty.slice(0, i + 1).join('/') };
+});
+const breadcrumbSchema =
+  segmenty.length && !noindex
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'web-studio.pl', href: '/' }, ...okruszki].map((o, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: o.name,
+          item: new URL(o.href, site).href,
+        })),
+      }
+    : null;
+
+// Usługa (Service) na podstronach usług i miast, powiązana z firmą.
+const miasta = firma.obszar.map((name) => ({ '@type': 'City', name }));
+const uslugi: Record<string, { name: string; typ: string; obszar?: string }> = {
+  '/strony-internetowe': { name: 'Tworzenie stron internetowych dla firm', typ: 'Projektowanie stron internetowych' },
+  '/sklepy-internetowe': { name: 'Tworzenie sklepów internetowych', typ: 'Sklepy internetowe' },
+  '/automatyzacje-ai': { name: 'Automatyzacje i AI w firmie', typ: 'Automatyzacja procesów' },
+  '/opieka-nad-strona': { name: 'Opieka nad stroną internetową', typ: 'Obsługa i aktualizacja stron' },
+  '/reklamy': { name: 'Reklama w Google, Facebooku i Instagramie z pomiarem wyników', typ: 'Reklama internetowa' },
+  '/wizytowka-google': { name: 'Wizytówka Google: założenie i optymalizacja profilu', typ: 'Marketing lokalny' },
+  '/strony-wcag': { name: 'Strony zgodne z WCAG i deklaracja dostępności', typ: 'Dostępność cyfrowa' },
+  '/szkolenia': { name: 'Szkolenia z AI i bezpieczeństwa w sieci', typ: 'Szkolenia' },
+  '/strony-internetowe-turek': { name: 'Strony internetowe Turek', typ: 'Projektowanie stron internetowych', obszar: 'Turek' },
+  '/strony-internetowe-konin': { name: 'Strony internetowe Konin', typ: 'Projektowanie stron internetowych', obszar: 'Konin' },
+  '/strony-internetowe-kolo': { name: 'Strony internetowe Koło', typ: 'Projektowanie stron internetowych', obszar: 'Koło' },
+};
+const usluga = uslugi[cleanPath];
+const serviceSchema = usluga
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: usluga.name,
+      serviceType: usluga.typ,
+      description,
+      url: canonical,
+      provider: { '@id': firmaId },
+      areaServed: usluga.obszar ? { '@type': 'City', name: usluga.obszar } : miasta,
+    }
+  : null;
+
 const faqSchema = faq?.length
   ? {
       '@context': 'https://schema.org',
@@ -92,6 +178,9 @@ const faqSchema = faq?.length
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  {cleanPath === '/' && <script type="application/ld+json" set:html={JSON.stringify(website)} />}
+  {breadcrumbSchema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}
+  {serviceSchema && <script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />}
   {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 </head>

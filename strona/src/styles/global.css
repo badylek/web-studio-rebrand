@@ -31,6 +31,8 @@ a{color:inherit}
 .w-halo2{animation:w-halo 3.2s ease-in-out .4s infinite}
 @keyframes w-words{0%,18%{transform:translateY(0)}25%,43%{transform:translateY(-1.12em)}50%,68%{transform:translateY(-2.24em)}75%,93%{transform:translateY(-3.36em)}100%{transform:translateY(-4.48em)}}
 .w-rot-in{animation:w-words 10s cubic-bezier(.7,0,.2,1) 1.2s infinite}
+/* Każdy napis we własnym oknie: ogonki liter (y, j, ę) nie wystają na kolejny napis */
+.w-rot-in>span{line-height:.94em;overflow:hidden}
 .w-a1{animation:w-up .9s cubic-bezier(.2,.8,.2,1) .05s both}
 .w-a2{animation:w-up .9s cubic-bezier(.2,.8,.2,1) .18s both}
 .w-a3{animation:w-up .9s cubic-bezier(.2,.8,.2,1) .32s both}
