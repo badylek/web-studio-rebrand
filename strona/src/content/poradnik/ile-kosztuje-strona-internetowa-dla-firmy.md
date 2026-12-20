@@ -1,6 +1,6 @@
 ---
-tytul: "Ile kosztuje strona internetowa dla małej firmy w 2026 roku?"
-tytulSeo: "Ile kosztuje strona internetowa dla firmy w 2026? Ceny i koszty"
+tytul: "Ile kosztuje strona internetowa dla małej firmy w 2027 roku?"
+tytulSeo: "Ile kosztuje strona internetowa dla firmy w 2027? Ceny i koszty"
 opis: "Od czego zależy cena strony firmowej, jakie widełki spotkasz na rynku i ile kosztuje jej utrzymanie co roku. Bez ukrytych kosztów i bez naciągania."
 data: 2026-12-20
 kategoria: "Koszty"
