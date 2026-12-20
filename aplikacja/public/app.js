@@ -122,54 +122,94 @@ function widokLogowania(krok = 'email') {
 }
 
 // ---------- szkielet ----------
+// Ikony (styl liniowy, 24x24)
+const SCIEZKI = {
+  pomysly: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+  baza: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  posty: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  marka: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/>',
+  iskra: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+  strzalka: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  aparat: '<path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  mikrofon: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/>',
+  notatka: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  pobierz: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  kopiuj: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  odswiez: '<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/>',
+  kosz: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  ok: '<path d="M20 6 9 17l-5-5"/>',
+  wyloguj: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+};
+const ik = (n, kl = '') => `<svg class="ik ${kl}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SCIEZKI[n]}</svg>`;
+
 const ZAKLADKI = [
-  ['pomysly', '💡', 'Pomysły'],
-  ['baza', '📷', 'Baza'],
-  ['posty', '📝', 'Posty'],
-  ['marka', '🎨', 'Marka', true],
+  ['pomysly', 'Pomysły'],
+  ['baza', 'Baza wiedzy'],
+  ['posty', 'Posty'],
+  ['marka', 'Marka', true],
 ];
 
 function szkielet() {
   const { ja } = stan;
   const admin = ja.rola === 'admin';
+  const linki = ZAKLADKI.filter((z) => !z[2] || admin)
+    .map(([id, nazwa]) => `<a href="#${id}" data-w="${id}">${ik(id)}<span>${nazwa}</span></a>`)
+    .join('');
+  const wybor =
+    admin && ja.firmy.length
+      ? `<select class="firmaWybor" aria-label="Wybierz firmę">
+          ${ja.firmy.map((f) => `<option value="${f.id}" ${f.id === ja.firma?.id ? 'selected' : ''}>${esc(f.nazwa)}</option>`).join('')}</select>`
+      : `<div class="firmaNazwa">${esc(ja.firma?.nazwa || 'Brak firmy')}</div>`;
+  const proc = ja.firma ? Math.min(100, Math.round((ja.uzyte / ja.limit) * 100)) : 0;
   $app.innerHTML = `
-  <header class="gora">
-    ${admin && ja.firmy.length ? "<div style=\"flex:1\"></div>" : `<div class="firma">${esc(ja.firma?.nazwa || "Brak firmy")}</div>`}
-    ${
-      admin && ja.firmy.length
-        ? `<select id="firmaWybor" aria-label="Wybierz firmę">
-            ${ja.firmy.map((f) => `<option value="${f.id}" ${f.id === ja.firma?.id ? 'selected' : ''}>${esc(f.nazwa)}</option>`).join('')}</select>`
-        : ''
-    }
-    ${admin ? '<button class="maly" id="nowaFirma" title="Dodaj firmę" style="background:#262c6b">+ Firma</button>' : ''}
-    ${ja.firma ? `<span class="licznik" title="Generowania w tym miesiącu">${ja.uzyte}/${ja.limit}</span>` : ''}
-  </header>
-  <main id="tresc"></main>
-  <nav class="dol">
-    ${ZAKLADKI.filter((z) => !z[3] || admin)
-      .map(([id, ik, nazwa]) => `<a href="#${id}" class="${stan.widok === id ? 'aktywny' : ''}"><span>${ik}</span>${nazwa}</a>`)
-      .join('')}
-  </nav>`;
-  const sel = document.getElementById('firmaWybor');
-  if (sel)
-    sel.onchange = async () => {
-      await api('/firma/wybierz', { method: 'POST', body: { firma_id: sel.value } });
-      await start();
-    };
-  const nowa = document.getElementById('nowaFirma');
-  if (nowa) nowa.onclick = () => formularzFirmy(document.getElementById('tresc'));
+  <div class="uklad">
+    <aside class="bok">
+      <div class="marka-app"><img src="/ikony/symbol-w.svg" alt=""><span>Social</span></div>
+      <div class="bok-firma">${wybor}${admin ? `<button class="ikonka nowaFirma" title="Dodaj firmę">${ik('plus')}</button>` : ''}</div>
+      <nav class="menu">${linki}</nav>
+      <div class="bok-dol">
+        ${ja.firma ? `<div class="limit"><div class="limit-txt"><span>Generowania w tym miesiącu</span><b class="licznik">${ja.uzyte}/${ja.limit}</b></div><div class="pasek"><i style="width:${proc}%"></i></div></div>` : ''}
+        <button class="link wyloguj">${ik('wyloguj')} Wyloguj</button>
+      </div>
+    </aside>
+    <header class="gora">
+      <img src="/ikony/symbol-w.svg" alt="" class="gora-logo">
+      ${wybor}
+      ${admin ? `<button class="ikonka nowaFirma" title="Dodaj firmę">${ik('plus')}</button>` : ''}
+    </header>
+    <main id="tresc"></main>
+    <nav class="dol">${linki}</nav>
+  </div>`;
+  document.querySelectorAll('.firmaWybor').forEach(
+    (sel) =>
+      (sel.onchange = async () => {
+        await api('/firma/wybierz', { method: 'POST', body: { firma_id: sel.value } });
+        await start();
+      })
+  );
+  document.querySelectorAll('.nowaFirma').forEach((b) => (b.onclick = () => formularzFirmy(document.getElementById('tresc'))));
+  document.querySelector('.wyloguj').onclick = async () => {
+    await api('/auth/wyloguj', { method: 'POST' });
+    stan.ja = null;
+    widokLogowania();
+  };
   pokaz();
 }
 
 async function odswiezJa() {
   stan.ja = await api('/ja');
-  const l = document.querySelector('.licznik');
-  if (l) l.textContent = `${stan.ja.uzyte}/${stan.ja.limit}`;
+  document.querySelectorAll('.licznik').forEach((l) => (l.textContent = `${stan.ja.uzyte}/${stan.ja.limit}`));
+  const i = document.querySelector('.pasek i');
+  if (i) i.style.width = Math.min(100, Math.round((stan.ja.uzyte / stan.ja.limit) * 100)) + '%';
 }
 
 function pokaz() {
   const t = document.getElementById('tresc');
-  document.querySelectorAll('nav.dol a').forEach((a) => a.classList.toggle('aktywny', a.hash === '#' + stan.widok));
+  document.querySelectorAll('[data-w]').forEach((a) => a.classList.toggle('aktywny', a.dataset.w === stan.widok));
+  window.scrollTo(0, 0);
   if (!stan.ja.firma) {
     if (stan.ja.rola === 'admin') return formularzFirmy(t);
     t.innerHTML = '<div class="pusto">Konto nie jest jeszcze przypisane do firmy.</div>';
@@ -209,18 +249,40 @@ function formularzFirmy(t) {
 
 // ---------- pomysły ----------
 async function widokPomyslow(t) {
+  const h = new Date().getHours();
+  const powitanie = h < 5 || h >= 18 ? 'Dobry wieczór' : h < 12 ? 'Dzień dobry' : 'Cześć';
   t.innerHTML = `
-    <div class="karta">
-      <h2>Co dziś opublikować?</h2>
-      <p class="pomoc" style="margin-bottom:.8rem">Pomysły powstają z Twoich zdjęć i notatek, sezonu i tego, co działa w branży.</p>
-      <button class="glowny duzy" id="daj">💡 Daj 3 pomysły</button>
-      <form id="wlasny" style="margin-top:1rem">
-        <label for="temat">…albo wpisz własny temat</label>
-        <div class="wiersz"><input id="temat" placeholder="np. skończyliśmy dach w Koninie" style="flex:1"><button class="maly">Zrób post</button></div>
-      </form>
+    <section class="hero">
+      <h1><span class="wyroznienie">${powitanie}!</span><br><span class="szary">Co dziś publikujemy?</span></h1>
+    </section>
+    <form id="wlasny" class="pole-ai">
+      ${ik('iskra', 'fiolet')}
+      <input id="temat" placeholder="Temat posta, np. nowy dach w Koninie" autocomplete="off">
+      <button class="okragly" aria-label="Zrób post">${ik('strzalka')}</button>
+    </form>
+    <div class="siatka2">
+      <button class="kafel akcja" id="daj">
+        <span class="etykieta">${ik('iskra')} Pomysły od AI</span>
+        <strong>Daj mi 3 pomysły na posty</strong>
+        <span class="opis">Z Twoich zdjęć, notatek, sezonu i tego, co działa w branży.</span>
+      </button>
+      <a class="kafel" href="#baza">
+        <span class="etykieta">${ik('baza')} Baza wiedzy</span>
+        <div id="miniatury" class="miniatury"></div>
+        <span class="opis">Dodaj zdjęcia z ostatnich realizacji</span>
+      </a>
     </div>
-    <div id="lista"><p class="pusto">Ładowanie…</p></div>
-    <details class="karta" id="insp"><summary>Co działa w branży</summary><div id="inspLista" style="margin-top:.8rem"></div></details>`;
+    <section class="sekcja">
+      <div class="sekcja-gora"><h2>Pomysły <span class="licz" id="ilePom"></span></h2></div>
+      <div id="lista" class="lista-pom"><p class="pusto">Ładowanie…</p></div>
+    </section>
+    <details class="karta" id="insp"><summary>${ik('trend')} Co działa w branży</summary><div id="inspLista" style="margin-top:.8rem"></div></details>`;
+
+  api('/materialy').then((m) => {
+    const zd = m.filter((x) => x.typ === 'zdjecie').slice(0, 4);
+    const el = document.getElementById('miniatury');
+    if (el) el.innerHTML = zd.length ? zd.map((x) => `<img src="${plikUrl(x.klucz)}" alt="">`).join('') : `<span class="pusty-kafel">${ik('aparat')}</span>`;
+  });
 
   const lista = document.getElementById('lista');
   const rysuj = (pomysly) => {
@@ -228,12 +290,14 @@ async function widokPomyslow(t) {
       ? pomysly
           .map(
             (p) => `<div class="karta" data-id="${p.id}">
-              <div class="meta">${esc(p.filar)}${p.zrodlo === 'tygodniowe' ? ' · pomysł tygodnia' : ''} · szablon: ${esc(p.szablon)}</div>
-              <h3>${esc(p.tytul)}</h3><p>${esc(p.opis)}</p>
-              <div class="wiersz"><button class="glowny maly zrob">Zrób post</button><button class="drugi maly odrzuc">Nie teraz</button></div></div>`
+              <div class="pigulki">${p.filar ? `<span class="pig">${esc(p.filar)}</span>` : ''}<span class="pig szara">${esc(p.szablon)}</span>${p.zrodlo === 'tygodniowe' ? '<span class="pig zielona">pomysł tygodnia</span>' : ''}</div>
+              <h3>${esc(p.tytul)}</h3><p class="opis">${esc(p.opis)}</p>
+              <div class="wiersz"><button class="glowny maly zrob">${ik('iskra')} Zrób post</button><button class="drugi maly odrzuc">Nie teraz</button></div></div>`
           )
           .join('')
-      : '<p class="pusto">Brak pomysłów. Kliknij „Daj 3 pomysły”.</p>';
+      : '<p class="pusto">Brak pomysłów. Kliknij „Daj mi 3 pomysły”.</p>';
+    const ile = document.getElementById('ilePom');
+    if (ile) ile.textContent = pomysly.length || '';
     lista.querySelectorAll('.zrob').forEach((b) => (b.onclick = () => zrobPost(b, { pomysl_id: b.closest('[data-id]').dataset.id })));
     lista.querySelectorAll('.odrzuc').forEach(
       (b) =>
@@ -247,7 +311,7 @@ async function widokPomyslow(t) {
   rysuj(await api('/pomysly'));
 
   document.getElementById('daj').onclick = (e) =>
-    zajety(e.currentTarget, 'Myślę… (ok. 15 s)', async () => {
+    zajety(e.currentTarget, 'Myślę nad pomysłami… (ok. 15 s)', async () => {
       await api('/pomysly/generuj', { method: 'POST' });
       rysuj(await api('/pomysly'));
       odswiezJa();
@@ -299,12 +363,12 @@ let nagrywarka = null;
 
 async function widokBazy(t) {
   t.innerHTML = `
-    <h2>Baza wiedzy</h2>
+    <h1 class="tytul">Baza wiedzy</h1>
     <p class="pomoc" style="margin-bottom:1rem">Wrzucaj zdjęcia z realizacji, nagraj głosówkę, co zrobiliście, albo dopisz notatkę. Z tego powstają posty.</p>
     <div class="dodaj">
-      <button id="bZdj"><span>📷</span>Zdjęcia</button>
-      <button id="bGlos"><span>🎙️</span>Głosówka</button>
-      <button id="bNot"><span>✍️</span>Notatka</button>
+      <button id="bZdj">${ik('aparat')}Zdjęcia</button>
+      <button id="bGlos">${ik('mikrofon')}Głosówka</button>
+      <button id="bNot">${ik('notatka')}Notatka</button>
     </div>
     <input type="file" id="pliki" accept="image/*" multiple hidden>
     <form id="fNot" class="karta" hidden>
@@ -326,7 +390,7 @@ async function widokBazy(t) {
               <div class="tresc"><div class="typ">${{ zdjecie: 'Zdjęcie', glosowka: 'Głosówka', notatka: 'Notatka' }[m.typ]}</div>
               ${esc(m.status === 'przetwarzanie' ? 'AI analizuje…' : m.typ === 'zdjecie' ? m.opis_ai : m.tekst).slice(0, 220)}</div>
               <div class="stopka"><span>${m.utworzono.slice(0, 10)} ${m.status === 'blad' ? '<span class="status blad">błąd</span>' : ''}</span>
-              <button title="Usuń" class="usun">🗑</button></div></div>`
+              <button title="Usuń" class="usun">${ik('kosz')}</button></div></div>`
           )
           .join('')
       : '<p class="pusto" style="grid-column:1/-1">Jeszcze nic tu nie ma.</p>';
@@ -388,7 +452,7 @@ async function widokBazy(t) {
         const typ = nagrywarka.mimeType || 'audio/webm';
         nagrywarka = null;
         bGlos.classList.remove('nagrywanie');
-        bGlos.innerHTML = '<span>🎙️</span>Głosówka';
+        bGlos.innerHTML = ik('mikrofon') + 'Głosówka';
         await zajety(bGlos, 'Wysyłam…', async () => {
           await wyslij(new File([new Blob(kawalki, { type: typ })], 'glosowka', { type: typ }), 'glosowka');
           toast('Nagranie dodane, trwa zamiana na tekst.');
@@ -397,7 +461,7 @@ async function widokBazy(t) {
       };
       nagrywarka.start();
       bGlos.classList.add('nagrywanie');
-      bGlos.innerHTML = '<span>⏹</span>Zakończ';
+      bGlos.innerHTML = ik('stop') + 'Zakończ nagranie';
     } catch {
       toast('Brak dostępu do mikrofonu', true);
     }
@@ -415,7 +479,7 @@ async function grafikaPosta(post, materialyMapa) {
 }
 
 async function widokPostow(t) {
-  t.innerHTML = '<h2>Posty</h2><div id="posty"><p class="pusto">Ładowanie…</p></div>';
+  t.innerHTML = '<h1 class="tytul">Posty</h1><div id="posty"><p class="pusto">Ładowanie…</p></div>';
   const [posty, materialy] = await Promise.all([api('/posty'), api('/materialy')]);
   const mapa = Object.fromEntries(materialy.map((m) => [m.id, m]));
   const el = document.getElementById('posty');
@@ -426,7 +490,7 @@ async function widokPostow(t) {
   el.innerHTML = posty
     .map(
       (p) => `<div class="karta" data-id="${p.id}">
-      <div class="meta">${p.utworzono.slice(0, 16).replace('T', ' ')} · ${esc(p.filar)} · <span class="status ${p.status}">${p.status}</span></div>
+      <div class="meta">${p.utworzono.slice(0, 16).replace('T', ' ')} · ${esc(p.filar)} · <span class="pig status ${p.status}">${p.status}</span></div>
       <div class="post">
         <div><img class="grafika" alt="Grafika posta"></div>
         <div>
@@ -435,12 +499,12 @@ async function widokPostow(t) {
           <label>Treść posta</label><textarea class="txt" rows="9">${esc(p.tekst)}</textarea>
           <input class="hash" value="${esc(p.hashtagi)}" style="margin-top:.4rem">
           <div class="wiersz" style="margin-top:.8rem">
-            <button class="glowny maly pobierz">⬇ Grafika</button>
-            <button class="maly kopiuj">📋 Kopiuj tekst</button>
-            <button class="drugi maly wariant">↻ Inna wersja</button>
+            <button class="glowny maly pobierz">${ik('pobierz')} Grafika</button>
+            <button class="maly kopiuj">${ik('kopiuj')} Kopiuj tekst</button>
+            <button class="drugi maly wariant">${ik('odswiez')} Inna wersja</button>
             <button class="drugi maly zapisz">Zapisz</button>
-            <button class="drugi maly opublikowany">✓ Opublikowany</button>
-            <button class="drugi maly usun">🗑</button>
+            <button class="drugi maly opublikowany">${ik('ok')} Opublikowany</button>
+            <button class="drugi maly usun" title="Usuń">${ik('kosz')}</button>
           </div>
         </div>
       </div></div>`
