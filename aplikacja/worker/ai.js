@@ -8,32 +8,41 @@ const SZABLONY = {
   'przed-po': 'dwa zdjęcia obok siebie: przed i po (remonty, naprawy, metamorfozy)',
 };
 
-// Jedno wywołanie OpenRouter, zwraca sparsowany JSON z odpowiedzi modelu
+// Jedno wywołanie modelu, zwraca sparsowany JSON z odpowiedzi.
+// OpenRouter (OPENROUTER_API_KEY) albo bezpośrednio Gemini z Google AI Studio (GEMINI_API_KEY).
 export async function openrouter(env, { model, system, wiadomosci, firmaId, rodzaj }) {
-  if (!env.OPENROUTER_API_KEY) throw new Error('Brak klucza OPENROUTER_API_KEY');
-  const odp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-      'content-type': 'application/json',
-      'HTTP-Referer': env.APP_URL,
-      'X-Title': 'web-studio.pl social',
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'system', content: system }, ...wiadomosci],
-      response_format: { type: 'json_object' },
-      temperature: 0.8,
-      usage: { include: true },
-      // tylko dostawcy, którzy nie zbierają danych do trenowania (RODO)
-      provider: { data_collection: 'deny' },
-    }),
-  });
-  if (!odp.ok) throw new Error(`OpenRouter ${odp.status}: ${(await odp.text()).slice(0, 300)}`);
+  const gemini = !env.OPENROUTER_API_KEY && env.GEMINI_API_KEY;
+  if (!env.OPENROUTER_API_KEY && !gemini) throw new Error('Brak klucza OPENROUTER_API_KEY albo GEMINI_API_KEY');
+  if (gemini) model = model.replace(/^google\//, '');
+  const tresc = {
+    model,
+    messages: [{ role: 'system', content: system }, ...wiadomosci],
+    response_format: { type: 'json_object' },
+    temperature: 0.8,
+  };
+  if (!gemini) {
+    tresc.usage = { include: true };
+    // tylko dostawcy, którzy nie zbierają danych do trenowania (RODO)
+    tresc.provider = { data_collection: 'deny' };
+  }
+  const odp = await fetch(
+    gemini ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions',
+    {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${gemini ? env.GEMINI_API_KEY : env.OPENROUTER_API_KEY}`,
+        'content-type': 'application/json',
+        'HTTP-Referer': env.APP_URL,
+        'X-Title': 'web-studio.pl social',
+      },
+      body: JSON.stringify(tresc),
+    }
+  );
+  if (!odp.ok) throw new Error(`${gemini ? 'Gemini' : 'OpenRouter'} ${odp.status}: ${(await odp.text()).slice(0, 300)}`);
   const dane = await odp.json();
   await zapiszKoszt(env, firmaId, rodzaj, model, dane.usage?.cost);
-  const tresc = dane.choices?.[0]?.message?.content || '{}';
-  const wynik = parsuj(tresc.replace(/^```(?:json)?\s*|\s*```$/g, ''), null);
+  const odpowiedz = dane.choices?.[0]?.message?.content || '{}';
+  const wynik = parsuj(odpowiedz.replace(/^```(?:json)?\s*|\s*```$/g, ''), null);
   if (!wynik) throw new Error('Model zwrócił niepoprawny JSON');
   return wynik;
 }

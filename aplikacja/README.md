@@ -25,7 +25,7 @@ npx wrangler login
 npx wrangler d1 create social          # wpisz database_id do wrangler.jsonc
 npx wrangler r2 bucket create social-pliki
 npm run db:produkcja                    # tworzy tabele
-npx wrangler secret put OPENROUTER_API_KEY
+npx wrangler secret put OPENROUTER_API_KEY   # albo GEMINI_API_KEY z aistudio.google.com (wtedy bez OpenRouter)
 npx wrangler secret put RESEND_API_KEY  # ten sam co na stronie
 npx wrangler secret put APIFY_TOKEN
 npm run deploy
