@@ -9,4 +9,29 @@ if (active === 'wiecej') {
   html = html.replace(`<a class="w-nl" href="${active}" style="`, `<a class="w-nl" href="${active}" aria-current="page" style="background: #f1f2f7; `);
 }
 ---
-<Fragment set:html={html} />
+<div class="w-hdr" data-hdr><div class="w-hdr-bar"><Fragment set:html={html} /></div></div>
+<script>
+  // Przyklejony nagłówek: po przewinięciu za nagłówek zjeżdża z góry i zostaje widoczny.
+  const box = document.querySelector<HTMLElement>('[data-hdr]');
+  if (box) {
+    const bar = box.firstElementChild as HTMLElement;
+    let fixed = false;
+    const update = () => {
+      const want = window.scrollY > bar.offsetHeight + 60;
+      if (want === fixed) return;
+      if (want) box.style.minHeight = bar.offsetHeight + 'px';
+      fixed = want;
+      box.classList.toggle('is-fixed', want);
+      if (!want) box.style.minHeight = '';
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+<style is:global>
+  .w-hdr.is-fixed .w-hdr-bar{position:fixed;top:0;left:0;right:0;z-index:80;background:#ffffff;box-shadow:0 10px 30px rgba(21,26,82,.08);animation:w-hdr-in .4s cubic-bezier(.2,.8,.2,1)}
+  .w-hdr.is-fixed header#top{padding-top:12px !important;padding-bottom:12px !important}
+  .w-hdr.is-fixed .w-mm>div{top:72px !important;max-height:calc(100vh - 88px);overflow:auto}
+  @keyframes w-hdr-in{from{transform:translateY(-100%)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){.w-hdr.is-fixed .w-hdr-bar{animation:none}}
+</style>
