@@ -1,0 +1,35 @@
+{
+  // Aplikacja social media web-studio.pl: jeden Worker = API + pliki panelu (public/)
+  "name": "web-studio-social",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/share"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "social", "database_id": "WPISZ-ID-Z-wrangler-d1-create" }
+  ],
+  "r2_buckets": [
+    { "binding": "PLIKI", "bucket_name": "social-pliki" }
+  ],
+  "ai": { "binding": "AI" },
+  "triggers": {
+    // poniedziałek 6:00 UTC: pobranie inspiracji z Apify i nowe pomysły
+    "crons": ["0 6 * * 1"]
+  },
+  "vars": {
+    "APP_URL": "https://app.web-studio.pl",
+    "MAIL_OD": "Web-Studio.pl <aplikacja@web-studio.pl>",
+    "MODEL_TEKST": "google/gemini-3.8-flash",
+    "MODEL_WIZJA": "google/gemini-3.8-flash",
+    "LIMIT_POSTOW_MIESIECZNIE": "60",
+    "APIFY_AKTOR_FACEBOOK": "apify~facebook-posts-scraper",
+    "APIFY_AKTOR_INSTAGRAM": "apify~instagram-scraper",
+    "APIFY_POSTOW_NA_PROFIL": "8"
+  }
+  // Sekrety (wrangler secret put ...): OPENROUTER_API_KEY, RESEND_API_KEY, APIFY_TOKEN
+}

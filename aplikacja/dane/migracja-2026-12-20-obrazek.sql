@@ -1,0 +1,1 @@
+ALTER TABLE inspiracje ADD COLUMN obrazek TEXT DEFAULT '';

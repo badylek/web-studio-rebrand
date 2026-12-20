@@ -1,0 +1,14 @@
+{
+  "name": "web-studio-social",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:lokalnie": "wrangler d1 execute social --local --file=schema.sql",
+    "db:produkcja": "wrangler d1 execute social --remote --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}
