@@ -34,6 +34,14 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt
   );
   setTemat();
 
+  // Znacznik czasu dodawany przez JS: boty wysyłające formularz bez przeglądarki go nie mają,
+  // a serwer odrzuca też wysyłki szybsze niż 3 sekundy od wejścia na stronę.
+  const zt = document.createElement('input');
+  zt.type = 'hidden';
+  zt.name = 'zt';
+  zt.value = Date.now().toString(36);
+  form.appendChild(zt);
+
   const msg = form.querySelector<HTMLElement>('.w-form-msg');
   const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   const show = (text: string, ok: boolean) => {
@@ -55,6 +63,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-kontakt
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       setTemat();
+      zt.value = Date.now().toString(36);
       if (msg) msg.hidden = true;
       done(form);
       (window as any).dataLayer?.push({ event: 'formularz_wyslany', miejsce: location.pathname });

@@ -9,6 +9,24 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
 const clean = (v, max) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max);
+// Filtr spamu. Wiadomość odrzucona po cichu dostaje odpowiedź „wysłano”, żeby bot nie próbował dalej.
+const MIN_MS = 3000; // człowiek nie wypełni formularza szybciej
+const MAX_MS = 24 * 60 * 60 * 1000;
+const powodSpamu = ({ imie, wiadomosc, zt }) => {
+  const start = parseInt(zt, 36);
+  const czas = Date.now() - start;
+  if (!zt || !Number.isFinite(start) || czas < MIN_MS || czas > MAX_MS) return 'brak tokenu JS lub za szybko';
+  const tekst = `${imie}\n${wiadomosc}`;
+  if (/<\s*\/?\s*(a|b|i|u|p|br|center|img|font|size|list|url|div|span|strong)\b|\[\/?(url|link|b|img)\b/i.test(tekst)) return 'znaczniki HTML/BBCode';
+  if ((tekst.match(/https?:\/\/|www\./gi) || []).length > 2) return 'za dużo linków';
+  const litery = tekst.match(/\p{L}/gu) || [];
+  const cyrylica = tekst.match(/\p{Script=Cyrillic}/gu) || [];
+  if (litery.length && cyrylica.length / litery.length > 0.3) return 'cyrylica';
+  return '';
+};
+// Kontakt musi być e-mailem albo numerem telefonu (min. 9 cyfr).
+const kontaktOk = (k) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k) || (k.match(/\d/g) || []).length >= 9;
+
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export async function onRequestPost({ request, env }) {
@@ -28,7 +46,13 @@ export async function onRequestPost({ request, env }) {
   const kontakt = clean(form.get('kontakt'), 200);
   const wiadomosc = clean(form.get('wiadomosc'), 5000);
   const temat = clean(form.get('temat'), 100);
-  if (!imie || !kontakt || !wiadomosc) return back(false);
+  if (!imie || !kontakt || !wiadomosc || !kontaktOk(kontakt)) return back(false);
+
+  const spam = powodSpamu({ imie, wiadomosc, zt: clean(form.get('zt'), 20) });
+  if (spam) {
+    console.log('Odrzucony spam:', spam, '|', imie.slice(0, 60));
+    return back(true);
+  }
 
   if (!env.RESEND_API_KEY || !env.KONTAKT_TO || !env.KONTAKT_FROM) {
     console.error('Brak konfiguracji RESEND_API_KEY / KONTAKT_TO / KONTAKT_FROM');
