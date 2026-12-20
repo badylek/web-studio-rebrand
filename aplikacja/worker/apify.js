@@ -70,8 +70,11 @@ export async function pobierzInspiracje(env, firma) {
     })
   );
   // Nadpisujemy stare inspiracje firmy świeżymi
+  // (bez świeżo zapisanych miniatur, inaczej skasowalibyśmy też nowe obrazki)
+  const nowe = new Set(posty.map((p) => p.obrazek).filter(Boolean));
   const stare = await env.PLIKI.list({ prefix: `${firma.id}/inspiracje/` });
-  if (stare.objects.length) await env.PLIKI.delete(stare.objects.map((o) => o.key));
+  const doUsuniecia = stare.objects.map((o) => o.key).filter((k) => !nowe.has(k));
+  if (doUsuniecia.length) await env.PLIKI.delete(doUsuniecia);
   await env.DB.prepare('DELETE FROM inspiracje WHERE firma_id = ?').bind(firma.id).run();
   if (posty.length) {
     const wstaw = env.DB.prepare(
