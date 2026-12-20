@@ -134,14 +134,14 @@ function szkielet() {
   const admin = ja.rola === 'admin';
   $app.innerHTML = `
   <header class="gora">
-    <div class="firma">${esc(ja.firma?.nazwa || 'Brak firmy')}</div>
+    ${admin && ja.firmy.length ? "<div style=\"flex:1\"></div>" : `<div class="firma">${esc(ja.firma?.nazwa || "Brak firmy")}</div>`}
     ${
-      admin
+      admin && ja.firmy.length
         ? `<select id="firmaWybor" aria-label="Wybierz firmę">
-            ${ja.firmy.map((f) => `<option value="${f.id}" ${f.id === ja.firma?.id ? 'selected' : ''}>${esc(f.nazwa)}</option>`).join('')}
-            <option value="__nowa">+ Nowa firma</option></select>`
+            ${ja.firmy.map((f) => `<option value="${f.id}" ${f.id === ja.firma?.id ? 'selected' : ''}>${esc(f.nazwa)}</option>`).join('')}</select>`
         : ''
     }
+    ${admin ? '<button class="maly" id="nowaFirma" title="Dodaj firmę" style="background:#262c6b">+ Firma</button>' : ''}
     ${ja.firma ? `<span class="licznik" title="Generowania w tym miesiącu">${ja.uzyte}/${ja.limit}</span>` : ''}
   </header>
   <main id="tresc"></main>
@@ -153,14 +153,11 @@ function szkielet() {
   const sel = document.getElementById('firmaWybor');
   if (sel)
     sel.onchange = async () => {
-      if (sel.value === '__nowa') {
-        const nazwa = prompt('Nazwa nowej firmy');
-        if (!nazwa) return (sel.value = ja.firma?.id || '');
-        await api('/firmy', { method: 'POST', body: { nazwa } });
-        location.hash = 'marka';
-      } else await api('/firma/wybierz', { method: 'POST', body: { firma_id: sel.value } });
+      await api('/firma/wybierz', { method: 'POST', body: { firma_id: sel.value } });
       await start();
     };
+  const nowa = document.getElementById('nowaFirma');
+  if (nowa) nowa.onclick = () => formularzFirmy(document.getElementById('tresc'));
   pokaz();
 }
 
@@ -174,7 +171,8 @@ function pokaz() {
   const t = document.getElementById('tresc');
   document.querySelectorAll('nav.dol a').forEach((a) => a.classList.toggle('aktywny', a.hash === '#' + stan.widok));
   if (!stan.ja.firma) {
-    t.innerHTML = `<div class="pusto">${stan.ja.rola === 'admin' ? 'Dodaj pierwszą firmę w menu u góry.' : 'Konto nie jest jeszcze przypisane do firmy.'}</div>`;
+    if (stan.ja.rola === 'admin') return formularzFirmy(t);
+    t.innerHTML = '<div class="pusto">Konto nie jest jeszcze przypisane do firmy.</div>';
     return;
   }
   ({ pomysly: widokPomyslow, baza: widokBazy, posty: widokPostow, marka: widokMarki }[stan.widok] || widokPomyslow)(t);
@@ -184,6 +182,30 @@ window.addEventListener('hashchange', () => {
   stan.widok = location.hash.slice(1) || 'pomysly';
   if (stan.ja) pokaz();
 });
+
+// Dodanie firmy (admin)
+function formularzFirmy(t) {
+  t.insertAdjacentHTML(
+    'afterbegin',
+    `<form id="fFirma" class="karta">
+      <h2>Nowa firma</h2>
+      <label for="nf">Nazwa</label><input id="nf" required placeholder="np. Zawmark">
+      <label for="nb">Branża</label><input id="nb" placeholder="np. producent betonu">
+      <button class="glowny" style="margin-top:1rem">Dodaj firmę</button>
+    </form>`
+  );
+  const f = document.getElementById('fFirma');
+  f.scrollIntoView({ behavior: 'smooth' });
+  f.nf.focus();
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    zajety(f.querySelector('button'), 'Dodaję…', async () => {
+      await api('/firmy', { method: 'POST', body: { nazwa: f.nf.value.trim(), branza: f.nb.value.trim() } });
+      location.hash = 'marka';
+      await start();
+    });
+  };
+}
 
 // ---------- pomysły ----------
 async function widokPomyslow(t) {
