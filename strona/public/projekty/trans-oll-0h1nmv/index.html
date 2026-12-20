@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trans-Oll – dystrybucja paliw płynnych (projekt)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&amp;family=Manrope:wght@400..800&amp;display=swap">
+<style>
+body{margin:0;background:#07090C}
+a{color:#5AA6FF}a:hover{color:#F2F4F7}
+.disp{font-family:Archivo,"Arial Black",sans-serif;font-style:italic;font-stretch:112%;letter-spacing:-.02em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px;box-sizing:border-box}
+.cut{border-radius:2px}
+.cardcut{transition:border-color .3s,transform .3s,box-shadow .3s}.cardcut:hover{border-color:#FE0000 !important;box-shadow:0 30px 80px -30px rgba(254,0,0,.45)}.cardcut .bar{transition:width .35s}.cardcut:hover .bar{width:100% !important}
+.cardcut:hover{transform:translateY(-6px)}
+.btn{transition:background .2s,transform .2s}.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,.inp:focus{outline:2px solid #5AA6FF;outline-offset:2px}
+.kb{animation:kb 22s ease-out both}@keyframes kb{from{transform:scale(1.14) translateX(2%)}}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.sweep{animation:sweep 7s linear infinite}@keyframes sweep{from{transform:translateX(-60%)}to{transform:translateX(160%)}}
+.marq{animation:marq 38s linear infinite}@keyframes marq{to{transform:translateX(-50%)}}
+.dash{animation:dash 1.2s linear infinite}@keyframes dash{to{background-position:0 64px}}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+@media (max-width:900px){.ctaimg{width:100% !important;max-width:none !important}.mov{background:rgba(7,9,12,.78) !important}.hov{background:rgba(7,9,12,.5) !important}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr);gap:32px}.wrap{padding:0 20px}.hideM{display:none !important}.h1{font-size:52px !important}.h2{font-size:38px !important}}
+@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr)}.h1{font-size:44px !important}}
+@media (prefers-reduced-motion:reduce){.kb,.rise,.sweep,.marq,.dash,.cardcut,.btn{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div style="background: #07090C; color: #F2F4F7; font-family: Manrope, system-ui, sans-serif; font-size: 16px; line-height: 26px; overflow: hidden">
+
+<!-- NAV -->
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 5">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 96px; flex-wrap: wrap">
+<a href="#top" aria-label="Trans-Oll, strona główna" style="display: flex; align-items: center"><img src="img/logo.png" alt="Trans-Oll" style="height: 56px; width: auto; display: block"></a>
+<nav class="hideM" style="display: flex; gap: 32px; font-size: 15px">
+<a href="#oferta" style="color: #F2F4F7; text-decoration: none">Oferta</a>
+<a href="#flota" style="color: #F2F4F7; text-decoration: none">Flota</a>
+<a href="#firma" style="color: #F2F4F7; text-decoration: none">O firmie</a>
+<a href="#wycena" style="color: #F2F4F7; text-decoration: none">Kontakt</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 20px">
+<a class="hideM" href="tel:+48601790755" style="color: #F2F4F7; text-decoration: none; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px">+48 601 790 755</a>
+<a class="btn cut" href="#wycena" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; background: #D60000; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px">Zapytaj o wycenę</a>
+</div>
+</div>
+</header>
+
+<!-- HERO -->
+<section id="top" style="position: relative; min-height: 860px; display: flex; align-items: flex-end">
+<img class="kb" src="img/hero-s450-night.jpg" alt="Czarna Scania S450 Trans-Oll nocą na terenie bazy paliw" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% center">
+<div class="hov" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,9,12,.96) 0%, rgba(7,9,12,.8) 32%, rgba(7,9,12,.1) 62%, rgba(7,9,12,0) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, #07090C 0%, rgba(7,9,12,0) 38%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none"><div class="sweep" style="position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(100deg, rgba(90,166,255,0) 0%, rgba(90,166,255,.10) 50%, rgba(90,166,255,0) 100%)"></div></div>
+<div class="wrap" style="position: relative; width: 100%; padding-top: 180px; padding-bottom: 72px">
+<div style="max-width: 680px">
+<div class="rise" style="display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; color: #F2F4F7; background: rgba(7,9,12,.5)"><span style="width: 8px; height: 8px; background: #FE0000; transform: rotate(45deg)"></span>Dystrybucja paliw płynnych od 1997 r.</div>
+<h1 class="disp h1 rise" style="margin: 24px 0 0; font-size: 88px; line-height: .92; font-weight: 900; animation-delay: .12s">Wozimy to,<br><span style="color: #FE0000">co napędza resztę.</span></h1>
+<p class="rise" style="margin: 28px 0 0; max-width: 520px; font-size: 20px; line-height: 30px; color: #A3ADBA; animation-delay: .24s">Olej napędowy i opałowy dostarczany własnymi autocysternami Scania. Transport ADR w kraju i za granicą, z bazy w Wielkopolsce.</p>
+<div class="rise" style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; animation-delay: .36s">
+<a class="btn cut" href="#wycena" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 28px; background: #D60000; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Zamów dostawę paliwa <span aria-hidden="true">→</span></a>
+<a class="btn" href="#flota" style="display: inline-flex; align-items: center; height: 52px; padding: 0 28px; box-shadow: inset 0 0 0 1px #3A4656; color: #F2F4F7; text-decoration: none; font-weight: 600; font-size: 16px; background: rgba(7,9,12,.4)">Zobacz flotę</a>
+</div>
+</div>
+<!-- stats -->
+<div class="g4" style="margin-top: 96px">
+
+<div style="border-top: 1px solid #3A4656; padding-top: 20px">
+<div class="disp" style="font-size: 60px; line-height: 1; font-weight: 900"><span data-count="29">29</span><span style="color: #FE0000">+</span></div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #A3ADBA">lat dostarczamy paliwo</div>
+</div>
+
+<div style="border-top: 1px solid #3A4656; padding-top: 20px">
+<div class="disp" style="font-size: 60px; line-height: 1; font-weight: 900"><span data-count="20">20</span><span style="color: #FE0000">+</span></div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #A3ADBA">zestawów Scania w trasie</div>
+</div>
+
+<div style="border-top: 1px solid #3A4656; padding-top: 20px">
+<div class="disp" style="font-size: 60px; line-height: 1; font-weight: 900">E<span data-count="6">6</span><span style="color: #FE0000"></span></div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #A3ADBA">norma emisji całej floty</div>
+</div>
+
+<div style="border-top: 1px solid #3A4656; padding-top: 20px">
+<div class="disp" style="font-size: 60px; line-height: 1; font-weight: 900"><span data-count="30000">30 000</span><span style="color: #FE0000"> l</span></div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #A3ADBA">w jednej autocysternie</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- CREDENTIALS MARQUEE -->
+<div style="border-top: 1px solid #2A3441; border-bottom: 1px solid #2A3441; background: #0E1218; overflow: hidden; padding: 18px 0">
+<div class="marq" style="display: flex; width: max-content; gap: 48px; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; color: #A3ADBA; white-space: nowrap">
+<span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Koncesja OPC</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FF8A00"></span>ADR</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Certyfikat TÜV</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Rzetelna Firma</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Polska Izba Paliw Płynnych</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Orlen</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>BP</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Euro 6</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>TimoCom 40450</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Trans.eu</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Turecka Izba Gospodarcza</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Od 1997 r.</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Koncesja OPC</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FF8A00"></span>ADR</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Certyfikat TÜV</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Rzetelna Firma</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Polska Izba Paliw Płynnych</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Orlen</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>BP</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Euro 6</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>TimoCom 40450</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #FE0000"></span>Trans.eu</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Turecka Izba Gospodarcza</span><span style="display: inline-flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #5AA6FF"></span>Od 1997 r.</span>
+</div>
+</div>
+
+<!-- OFFER -->
+<section id="oferta" style="padding: 120px 0">
+<div class="wrap">
+<div class="g2" style="align-items: end; margin-bottom: 56px">
+<h2 class="disp h2" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800">Czym się zajmujemy</h2>
+<p style="margin: 0; font-size: 18px; line-height: 28px; color: #A3ADBA; max-width: 520px">Od jednej dostawy oleju opałowego po stałe zaopatrzenie bazy transportowej. Paliwo od sprawdzonych koncernów, dowiezione naszymi kierowcami.</p>
+</div>
+<div class="g4">
+
+<article class="cardcut" style="position: relative; overflow: hidden; background: radial-gradient(120% 80% at 100% 0%, rgba(0,116,255,.22) 0%, rgba(0,116,255,0) 55%), linear-gradient(165deg, #1E2836 0%, #0C1016 75%); border: 1px solid #2A3441; padding: 32px 28px 36px; min-height: 300px; box-sizing: border-box">
+<span class="bar" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 48px; height: 3px; background: #FE0000"></span>
+<div aria-hidden="true" class="disp" style="position: absolute; top: 6px; right: 14px; font-size: 96px; line-height: 1; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(242,244,247,.14)">01</div>
+<span style="display: grid; place-items: center; width: 56px; height: 56px; margin-top: 12px; background: #0066E0; box-shadow: 0 12px 32px -10px rgba(0,116,255,.7)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px; display: block"><path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"></path></svg></span>
+<h3 class="disp" style="margin: 28px 0 10px; font-size: 26px; line-height: 1.1; font-weight: 800">Dystrybucja paliw</h3>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #B4BDC9">Olej napędowy dla firm transportowych, budów i rolnictwa, dowożony prosto do zbiornika.</p>
+</article>
+
+<article class="cardcut" style="position: relative; overflow: hidden; background: radial-gradient(120% 80% at 100% 0%, rgba(0,116,255,.22) 0%, rgba(0,116,255,0) 55%), linear-gradient(165deg, #1E2836 0%, #0C1016 75%); border: 1px solid #2A3441; padding: 32px 28px 36px; min-height: 300px; box-sizing: border-box">
+<span class="bar" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 48px; height: 3px; background: #FE0000"></span>
+<div aria-hidden="true" class="disp" style="position: absolute; top: 6px; right: 14px; font-size: 96px; line-height: 1; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(242,244,247,.14)">02</div>
+<span style="display: grid; place-items: center; width: 56px; height: 56px; margin-top: 12px; background: #0066E0; box-shadow: 0 12px 32px -10px rgba(0,116,255,.7)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px; display: block"><path d="M4 21V9l8-6 8 6v12z M10 21v-6h4v6"></path></svg></span>
+<h3 class="disp" style="margin: 28px 0 10px; font-size: 26px; line-height: 1.1; font-weight: 800">Olej opałowy</h3>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #B4BDC9">Dostawy do domów, szkół i zakładów. Od 500 litrów, z dokumentem jakości.</p>
+</article>
+
+<article class="cardcut" style="position: relative; overflow: hidden; background: radial-gradient(120% 80% at 100% 0%, rgba(0,116,255,.22) 0%, rgba(0,116,255,0) 55%), linear-gradient(165deg, #1E2836 0%, #0C1016 75%); border: 1px solid #2A3441; padding: 32px 28px 36px; min-height: 300px; box-sizing: border-box">
+<span class="bar" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 48px; height: 3px; background: #FE0000"></span>
+<div aria-hidden="true" class="disp" style="position: absolute; top: 6px; right: 14px; font-size: 96px; line-height: 1; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(242,244,247,.14)">03</div>
+<span style="display: grid; place-items: center; width: 56px; height: 56px; margin-top: 12px; background: #0066E0; box-shadow: 0 12px 32px -10px rgba(0,116,255,.7)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px; display: block"><path d="M2 16V7h11v9 M13 10h4l4 4v2h-8 M6 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z M17 19.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z"></path></svg></span>
+<h3 class="disp" style="margin: 28px 0 10px; font-size: 26px; line-height: 1.1; font-weight: 800">Transport ADR</h3>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #B4BDC9">Przewóz paliw płynnych w kraju i za granicą legalizowanymi autocysternami.</p>
+</article>
+
+<article class="cardcut" style="position: relative; overflow: hidden; background: radial-gradient(120% 80% at 100% 0%, rgba(0,116,255,.22) 0%, rgba(0,116,255,0) 55%), linear-gradient(165deg, #1E2836 0%, #0C1016 75%); border: 1px solid #2A3441; padding: 32px 28px 36px; min-height: 300px; box-sizing: border-box">
+<span class="bar" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 48px; height: 3px; background: #FE0000"></span>
+<div aria-hidden="true" class="disp" style="position: absolute; top: 6px; right: 14px; font-size: 96px; line-height: 1; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(242,244,247,.14)">04</div>
+<span style="display: grid; place-items: center; width: 56px; height: 56px; margin-top: 12px; background: #0066E0; box-shadow: 0 12px 32px -10px rgba(0,116,255,.7)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px; display: block"><path d="M3 12h18 M15 6l6 6-6 6 M3 6h6 M3 18h6"></path></svg></span>
+<h3 class="disp" style="margin: 28px 0 10px; font-size: 26px; line-height: 1.1; font-weight: 800">Spedycja</h3>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #B4BDC9">Organizujemy transport na zlecenie przez giełdy TimoCom i Trans.eu.</p>
+</article>
+
+</div>
+</div>
+</section>
+
+<!-- FLEET BAND -->
+<section id="flota" style="position: relative; min-height: 720px; display: flex; align-items: center">
+<img src="img/tanker-terminal.jpg" alt="Autocysterna Trans-Oll przy stanowisku załadunkowym nocą" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% center">
+<div class="mov" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,9,12,.96) 0%, rgba(7,9,12,.8) 30%, rgba(7,9,12,0) 55%), linear-gradient(0deg, #07090C 0%, rgba(7,9,12,0) 20%, rgba(7,9,12,0) 80%, #07090C 100%)"></div>
+<div class="wrap" style="position: relative; width: 100%; display: flex; justify-content: flex-start">
+<div style="max-width: 460px; padding: 80px 0">
+<h2 class="disp h2" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800">Własna flota.<br>Czarne Scanie.</h2>
+<p style="margin: 24px 0 32px; font-size: 18px; line-height: 28px; color: #A3ADBA">Nowoczesne ciągniki Scania S450 i autocysterny ze stali nierdzewnej. Każdy zestaw ma aktualną legalizację i dopuszczenie ADR.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 14px">
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="width: 8px; height: 8px; flex: none; background: #FE0000; transform: rotate(45deg)"></span>Silniki w normie Euro 6</li>
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="width: 8px; height: 8px; flex: none; background: #FE0000; transform: rotate(45deg)"></span>Cysterny wielokomorowe, legalizacja pionowa</li>
+<li style="display: flex; gap: 14px; align-items: baseline"><span style="width: 8px; height: 8px; flex: none; background: #FE0000; transform: rotate(45deg)"></span>Doświadczeni kierowcy z uprawnieniami ADR</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- BENTO -->
+<section id="firma" style="padding: 120px 0 40px">
+<div class="wrap">
+<div class="g2" style="align-items: stretch">
+<div style="position: relative; min-height: 560px; overflow: hidden; background: #151B23">
+<img src="img/fuel-drop.jpg" alt="Kropla oleju napędowego spadająca z pistoletu dystrybutora" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,9,12,.92) 0%, rgba(7,9,12,0) 55%)"></div>
+<div style="position: absolute; left: 32px; right: 32px; bottom: 32px; text-align: right">
+<div class="disp" style="font-size: 120px; line-height: .85; font-weight: 900; color: #FE0000"><span data-count="29">29</span></div>
+<div class="disp" style="font-size: 28px; line-height: 1.1; font-weight: 800; margin-top: 8px">lat na rynku paliw</div>
+</div>
+</div>
+<div style="display: grid; gap: 16px; grid-template-rows: auto minmax(0, 1fr)">
+<div style="background: #151B23; padding: 40px">
+<h2 class="disp" style="margin: 0 0 16px; font-size: 36px; line-height: 1.05; font-weight: 800">Niezawodność, którą widać w trasie</h2>
+<p style="margin: 0; color: #A3ADBA">Zaopatrujemy firmy transportowe, budowy, rolnictwo i odbiorców indywidualnych. Paliwo od sprawdzonych koncernów, terminowo i z pełną dokumentacją. Jesteśmy członkiem Polskiej Izby Paliw Płynnych.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px">
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px"><span style="width: 8px; height: 8px; background: #5AA6FF; transform: rotate(45deg)"></span>Koncesja OPC</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px"><span style="width: 8px; height: 8px; background: #FF8A00; transform: rotate(45deg)"></span>ADR</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px"><span style="width: 8px; height: 8px; background: #5AA6FF; transform: rotate(45deg)"></span>Certyfikat TÜV</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px"><span style="width: 8px; height: 8px; background: #FE0000; transform: rotate(45deg)"></span>Rzetelna Firma</span>
+</div>
+</div>
+<div style="position: relative; min-height: 260px; overflow: hidden; background: #151B23">
+<img src="img/tanker-forest-aerial.jpg" alt="Autocysterna Trans-Oll nocą na leśnej drodze, widok z góry" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div class="mov" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,9,12,.85) 0%, rgba(7,9,12,0) 60%)"></div>
+<div style="position: absolute; left: 32px; top: 50%; transform: translateY(-50%); max-width: 260px">
+<div class="disp" style="font-size: 28px; line-height: 1.1; font-weight: 800">Polska i Unia Europejska</div>
+<div style="margin-top: 8px; color: #A3ADBA; font-size: 15px; line-height: 22px">Giełdy TimoCom i Trans.eu, spedycja na zlecenie.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- QUOTE FORM -->
+<section id="wycena" style="padding: 120px 0">
+<div class="wrap">
+<div class="g2">
+<div>
+<h2 class="disp h2" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800">Wycena w <span style="color: #FE0000">15 minut</span></h2>
+<p style="margin: 24px 0 40px; font-size: 18px; line-height: 28px; color: #A3ADBA; max-width: 460px">Podaj rodzaj paliwa, ilość i miejsce dostawy. Oddzwonimy z ceną i terminem jeszcze dziś.</p>
+<div style="display: grid; gap: 24px">
+<a href="tel:+48601790755" style="display: flex; gap: 16px; align-items: center; color: #F2F4F7; text-decoration: none"><span style="display: grid; place-items: center; width: 52px; height: 52px; background: #0066E0"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" style="width: 22px; height: 22px"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><span><span style="display: block; font-size: 14px; color: #A3ADBA">Zamówienia paliwa</span><span class="disp" style="font-size: 26px; font-weight: 800">601 790 755</span></span></a>
+<a href="tel:+48632892774" style="display: flex; gap: 16px; align-items: center; color: #F2F4F7; text-decoration: none"><span style="display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #3A4656; box-sizing: border-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#5AA6FF" stroke-width="1.6" style="width: 22px; height: 22px"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span><span><span style="display: block; font-size: 14px; color: #A3ADBA">Biuro, tel./fax</span><span class="disp" style="font-size: 26px; font-weight: 800">63 289 27 74</span></span></a>
+<a href="mailto:biuro@trans-oll.pl" style="display: flex; gap: 16px; align-items: center; color: #F2F4F7; text-decoration: none"><span style="display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #3A4656; box-sizing: border-box"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#5AA6FF" stroke-width="1.6" style="width: 22px; height: 22px"><path d="M3 6h18v12H3zM3 6l9 7 9-7"></path></svg></span><span><span style="display: block; font-size: 14px; color: #A3ADBA">E-mail</span><span class="disp" style="font-size: 26px; font-weight: 800">biuro@trans-oll.pl</span></span></a>
+</div>
+</div>
+
+<form style="position: relative; background: #151B23; padding: 40px; display: grid; gap: 24px; border-top: 3px solid #FE0000">
+<div id="ok" hidden>
+<div style="display: grid; gap: 16px; padding: 40px 0; text-align: left">
+<div style="width: 56px; height: 56px; display: grid; place-items: center; border: 2px solid #3DD68C"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#3DD68C" stroke-width="2" style="width: 28px; height: 28px"><path d="M5 12l5 5L20 7"></path></svg></div>
+<div class="disp" style="font-size: 36px; line-height: 1.05; font-weight: 800">Dziękujemy. Oddzwonimy wkrótce.</div>
+<p style="margin: 0; color: #A3ADBA">Zapytanie: <span class="fl">olej napędowy</span>, <span class="ll">10 000</span> l. Wróć do formularza, aby wysłać kolejne.</p>
+<button type="button" class="btn" style="justify-self: start; height: 48px; padding: 0 24px; background: transparent; color: #F2F4F7; border: 1px solid #3A4656; font: 600 15px Manrope, sans-serif; cursor: pointer">Nowe zapytanie</button>
+</div>
+</div>
+<div id="fb" style="display: grid; gap: 24px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: grid; gap: 12px">
+<legend style="font-size: 14px; color: #A3ADBA; padding: 0; margin-bottom: 12px">Rodzaj paliwa</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+
+<button type="button" data-fuel="on" aria-pressed="true" style="height: 44px; padding: 0 18px; border: 1px solid #0066E0; background: #0066E0; color: #F2F4F7; font: 500 15px Manrope, sans-serif; cursor: pointer">Olej napędowy</button>
+
+<button type="button" data-fuel="opal" aria-pressed="false" style="height: 44px; padding: 0 18px; border: 1px solid #3A4656; background: transparent; color: #F2F4F7; font: 500 15px Manrope, sans-serif; cursor: pointer">Olej opałowy</button>
+
+<button type="button" data-fuel="inne" aria-pressed="false" style="height: 44px; padding: 0 18px; border: 1px solid #3A4656; background: transparent; color: #F2F4F7; font: 500 15px Manrope, sans-serif; cursor: pointer">Inne / AdBlue</button>
+
+</div>
+</fieldset>
+<div style="display: grid; gap: 12px">
+<label for="lit" style="display: flex; justify-content: space-between; font-size: 14px; color: #A3ADBA"><span>Ilość</span><span class="disp" style="font-size: 22px; color: #F2F4F7; font-weight: 800"><span class="ll">10 000</span> l</span></label>
+<input id="lit" class="inp" type="range" min="500" max="30000" step="500" value="10000" style="width: 100%; accent-color: #D60000; height: 28px">
+<div style="display: flex; justify-content: space-between; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; color: #7D8896"><span>500 l</span><span>30 000 l (pełna cysterna)</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: grid; gap: 8px"><label for="plc" style="font-size: 14px; color: #A3ADBA">Miejsce dostawy</label><input id="plc" class="inp" required placeholder="Miejscowość lub kod" style="height: 48px; padding: 0 14px; background: #1D2530; border: 1px solid #3A4656; color: #F2F4F7; font: 16px Manrope, sans-serif; min-width: 0"></div>
+<div style="display: grid; gap: 8px"><label for="dt" style="font-size: 14px; color: #A3ADBA">Termin</label><input id="dt" class="inp" placeholder="np. do piątku" style="height: 48px; padding: 0 14px; background: #1D2530; border: 1px solid #3A4656; color: #F2F4F7; font: 16px Manrope, sans-serif; min-width: 0"></div>
+<div style="display: grid; gap: 8px"><label for="nm" style="font-size: 14px; color: #A3ADBA">Imię lub firma</label><input id="nm" class="inp" placeholder="Jan Kowalski" style="height: 48px; padding: 0 14px; background: #1D2530; border: 1px solid #3A4656; color: #F2F4F7; font: 16px Manrope, sans-serif; min-width: 0"></div>
+<div style="display: grid; gap: 8px"><label for="ph" style="font-size: 14px; color: #A3ADBA">Telefon</label><input id="ph" class="inp" type="tel" required placeholder="600 000 000" style="height: 48px; padding: 0 14px; background: #1D2530; border: 1px solid #3A4656; color: #F2F4F7; font: 16px Manrope, sans-serif; min-width: 0"></div>
+</div>
+<label style="display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 20px; color: #A3ADBA"><input type="checkbox" required style="width: 20px; height: 20px; margin: 0; accent-color: #D60000; flex: none">Zgadzam się na kontakt w sprawie wyceny zgodnie z polityką prywatności.</label>
+<button type="submit" class="btn cut" style="height: 56px; background: #D60000; color: #FFFFFF; border: 0; font: 600 16px Manrope, sans-serif; cursor: pointer">Wyślij zapytanie →</button>
+</div>
+</form>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="position: relative; background: #0E1218; overflow: hidden">
+<div style="position: relative; min-height: 420px; display: flex; align-items: center; background: linear-gradient(180deg, #07090C 0%, #0E1218 100%)">
+<img class="ctaimg" src="img/tanker-highway-dusk-2.jpg" alt="" aria-hidden="true" style="position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: 62%; object-fit: cover; object-position: 70% center; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 35%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-composite: intersect">
+<div class="mov" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,18,24,.6) 0%, rgba(14,18,24,0) 55%)"></div>
+<div class="wrap" style="position: relative; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; padding-top: 80px; padding-bottom: 80px">
+<div>
+<div class="disp h2" style="font-size: 56px; line-height: 1; font-weight: 900">Paliwo na cały sezon.<br><span style="color: #FE0000">Bez niespodzianek.</span></div>
+<p style="margin: 20px 0 0; font-size: 18px; line-height: 28px; color: #A3ADBA; max-width: 460px">Stałe dostawy dla floty, budowy czy gospodarstwa. Ustalimy harmonogram, ilości i cenę, a my pilnujemy terminów.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+<a href="tel:+48601790755" class="disp" style="font-size: 48px; line-height: 1; font-weight: 900; color: #F2F4F7; text-decoration: none">601 790 755</a>
+<a class="btn cut" href="#wycena" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 28px; background: #D60000; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Zapytaj o wycenę <span aria-hidden="true">→</span></a>
+</div>
+</div>
+</div>
+<div class="wrap" style="position: relative; padding-top: 72px; padding-bottom: 40px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px">
+<div style="display: grid; gap: 20px; align-content: start">
+<img src="img/logo.png" alt="Trans-Oll" style="height: 72px; width: auto">
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #A3ADBA; max-width: 260px">Dystrybucja paliw płynnych i transport ADR własną flotą Scania.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px"><span style="width: 7px; height: 7px; background: #FF8A00; transform: rotate(45deg)"></span>ADR</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px"><span style="width: 7px; height: 7px; background: #5AA6FF; transform: rotate(45deg)"></span>Koncesja OPC</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid #3A4656; font-family: Manrope, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px"><span style="width: 7px; height: 7px; background: #FE0000; transform: rotate(45deg)"></span>Rzetelna Firma</span>
+</div>
+</div>
+<nav aria-label="Oferta" style="display: grid; gap: 12px; align-content: start; font-size: 15px">
+<span class="disp" style="font-size: 20px; font-weight: 800; margin-bottom: 6px">Oferta</span>
+<a href="#oferta" style="color: #A3ADBA; text-decoration: none">Dystrybucja paliw</a>
+<a href="#oferta" style="color: #A3ADBA; text-decoration: none">Olej opałowy</a>
+<a href="#oferta" style="color: #A3ADBA; text-decoration: none">Transport ADR</a>
+<a href="#oferta" style="color: #A3ADBA; text-decoration: none">Spedycja</a>
+</nav>
+<nav aria-label="Firma" style="display: grid; gap: 12px; align-content: start; font-size: 15px">
+<span class="disp" style="font-size: 20px; font-weight: 800; margin-bottom: 6px">Firma</span>
+<a href="#flota" style="color: #A3ADBA; text-decoration: none">Nasza flota</a>
+<a href="#firma" style="color: #A3ADBA; text-decoration: none">O nas i certyfikaty</a>
+<a href="#wycena" style="color: #A3ADBA; text-decoration: none">Wycena</a>
+<span style="color: #A3ADBA">TimoCom 40450 · Trans.eu 4848-12</span>
+</nav>
+<div style="display: grid; gap: 12px; align-content: start; font-size: 15px">
+<span class="disp" style="font-size: 20px; font-weight: 800; margin-bottom: 6px">Kontakt</span>
+<a href="tel:+48601790755" style="color: #F2F4F7; text-decoration: none">+48 601 790 755</a>
+<a href="tel:+48632892774" style="color: #F2F4F7; text-decoration: none">+48 63 289 27 74</a>
+<a href="mailto:biuro@trans-oll.pl" style="color: #5AA6FF; text-decoration: none">biuro@trans-oll.pl</a>
+<span style="color: #A3ADBA; line-height: 22px">Felicjanów 11A<br>62-710 Władysławów</span>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="disp" style="position: relative; text-align: center; font-size: 15.5vw; line-height: .78; font-weight: 900; color: transparent; -webkit-text-stroke: 1px #2A3441; white-space: nowrap; margin-top: 24px; user-select: none">TRANS-OLL</div>
+<div style="position: relative; border-top: 1px solid #2A3441; background: #07090C">
+<div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 24px; font-size: 13px; color: #7D8896">
+<span>© 2026 Trans-Oll · NIP 668-001-05-83</span>
+<span style="display: flex; gap: 24px"><a href="#top" style="color: #7D8896">Polityka prywatności</a><a href="#top" style="color: #7D8896">Do góry ↑</a></span>
+</div>
+</div>
+</footer>
+</div>
+<script>
+(function(){
+var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var els=[].slice.call(document.querySelectorAll('[data-count]'));
+function fmt(v){return Math.round(v).toLocaleString('pl-PL');}
+if(!rm){var t0=performance.now()+400,d=1800;els.forEach(function(e){e.textContent='0';});
+(function st(now){var k=Math.min(1,Math.max(0,(now-t0)/d)),e=1-Math.pow(1-k,3);els.forEach(function(el){el.textContent=fmt(+el.dataset.count*e);});if(k<1)requestAnimationFrame(st);})(performance.now());}
+var fuel='olej napędowy',bs=[].slice.call(document.querySelectorAll('[data-fuel]'));
+bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);x.style.background=on?'#0066E0':'transparent';x.style.borderColor=on?'#0066E0':'#3A4656';});fuel=b.textContent.toLowerCase();});});
+var r=document.getElementById('lit');function ll(){[].forEach.call(document.querySelectorAll('.ll'),function(e){e.textContent=fmt(+r.value);});}
+r.addEventListener('input',ll);
+var f=document.querySelector('form'),ok=document.getElementById('ok'),fb=document.getElementById('fb');
+f.addEventListener('submit',function(e){e.preventDefault();[].forEach.call(document.querySelectorAll('.fl'),function(x){x.textContent=fuel;});ll();fb.style.display='none';ok.hidden=false;});
+ok.querySelector('button').addEventListener('click',function(){ok.hidden=true;fb.style.display='grid';});
+})();
+</script>
+</body>
+</html>
