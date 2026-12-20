@@ -326,7 +326,7 @@ async function api(request, env, ctx, url) {
   // --- inspiracje z branży ---
   if (p === '/api/inspiracje' && m === 'GET') {
     const { results } = await env.DB.prepare(
-      'SELECT zrodlo, profil, tekst, url, reakcje, komentarze, data_posta, obrazek FROM inspiracje WHERE firma_id = ? ORDER BY (reakcje + 3 * komentarze) DESC LIMIT 30'
+      'SELECT zrodlo, profil, tekst, url, reakcje, komentarze, data_posta, obrazek FROM inspiracje WHERE firma_id = ? ORDER BY (reakcje + 3 * komentarze) DESC LIMIT 200'
     )
       .bind(s.firmaId)
       .all();

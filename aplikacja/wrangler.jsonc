@@ -24,8 +24,8 @@
   "vars": {
     "APP_URL": "https://app.web-studio.pl",
     "MAIL_OD": "Web-Studio.pl <aplikacja@web-studio.pl>",
-    "MODEL_TEKST": "google/gemini-2.5-flash",
-    "MODEL_WIZJA": "google/gemini-2.5-flash",
+    "MODEL_TEKST": "google/gemini-3.8-flash",
+    "MODEL_WIZJA": "google/gemini-3.8-flash",
     "LIMIT_POSTOW_MIESIECZNIE": "60",
     "APIFY_AKTOR_FACEBOOK": "apify~facebook-posts-scraper",
     "APIFY_AKTOR_INSTAGRAM": "apify~instagram-scraper",

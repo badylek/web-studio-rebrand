@@ -140,6 +140,7 @@ const SCIEZKI = {
   kosz: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   ok: '<path d="M20 6 9 17l-5-5"/>',
   wyloguj: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  inspiracje: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
   trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
 };
@@ -149,6 +150,7 @@ const ZAKLADKI = [
   ['pomysly', 'Pomysły'],
   ['baza', 'Baza wiedzy'],
   ['posty', 'Posty'],
+  ['inspiracje', 'Inspiracje'],
   ['marka', 'Marka', true],
 ];
 
@@ -215,7 +217,7 @@ function pokaz() {
     t.innerHTML = '<div class="pusto">Konto nie jest jeszcze przypisane do firmy.</div>';
     return;
   }
-  ({ pomysly: widokPomyslow, baza: widokBazy, posty: widokPostow, marka: widokMarki }[stan.widok] || widokPomyslow)(t);
+  ({ pomysly: widokPomyslow, baza: widokBazy, posty: widokPostow, inspiracje: widokInspiracji, marka: widokMarki }[stan.widok] || widokPomyslow)(t);
 }
 
 window.addEventListener('hashchange', () => {
@@ -275,8 +277,7 @@ async function widokPomyslow(t) {
     <section class="sekcja">
       <div class="sekcja-gora"><h2>Pomysły <span class="licz" id="ilePom"></span></h2></div>
       <div id="lista" class="lista-pom"><p class="pusto">Ładowanie…</p></div>
-    </section>
-    <details class="karta" id="insp"><summary>${ik('trend')} Co działa w branży</summary><div id="inspLista" style="margin-top:.8rem"></div></details>`;
+    </section>`;
 
   api('/materialy').then((m) => {
     const zd = m.filter((x) => x.typ === 'zdjecie').slice(0, 4);
@@ -321,46 +322,97 @@ async function widokPomyslow(t) {
     const temat = document.getElementById('temat').value.trim();
     if (temat) zrobPost(e.target.querySelector('button'), { temat });
   };
+}
 
-  document.getElementById('insp').ontoggle = async (e) => {
-    if (!e.target.open) return;
-    const el = document.getElementById('inspLista');
-    const dane = await api('/inspiracje');
-    const data = (d) => {
-      const t = new Date(d);
-      return isNaN(t) ? '' : t.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
-    };
-    el.innerHTML =
-      (stan.ja.rola === 'admin' ? `<button class="drugi maly" id="odswiezInsp">${ik('odswiez')} Pobierz teraz z Apify</button>` : '') +
-      (dane.length
-        ? `<div class="inspiracje">${dane
-            .slice(0, 12)
-            .map(
-              (i, n) => `<div class="insp" data-n="${n}">
-                <div class="insp-foto">${i.obrazek ? `<img src="${plikUrl(i.obrazek)}" alt="" loading="lazy">` : `<span>${esc(i.zrodlo)}</span>`}</div>
-                <div class="insp-tresc">
-                  <div class="insp-profil"><b>${esc(i.profil)}</b><span>${esc(i.zrodlo)} · ${data(i.data_posta)}</span></div>
-                  <p>${esc(String(i.tekst).slice(0, 140))}${String(i.tekst).length > 140 ? '…' : ''}</p>
-                  <div class="insp-liczby"><span>♥ ${i.reakcje}</span><span>💬 ${i.komentarze}</span>${/^https:\/\//.test(i.url) ? `<a class="insp-link" href="${esc(i.url)}" target="_blank" rel="noopener">Zobacz post →</a>` : ''}</div>
-                  <button class="glowny maly insp-zrob">${ik('iskra')} Zrób taki post</button>
-                </div></div>`
-            )
-            .join('')}</div>`
-        : '<p class="pusto">Brak danych. Inspiracje pobierają się co poniedziałek z profili ustawionych w zakładce Marka.</p>');
-    el.querySelectorAll('.insp-zrob').forEach((btn) => {
+// ---------- inspiracje z branży ----------
+const NA_STRONE = 10;
+
+async function widokInspiracji(t) {
+  const admin = stan.ja.rola === 'admin';
+  t.innerHTML = `
+    <h1 class="tytul">Inspiracje z branży</h1>
+    <p class="pomoc" style="margin-bottom:1rem">Najmocniejsze posty z obserwowanych profili. Kliknij „Zrób taki post”, a powstanie gotowy post z grafiką w stylu Twojej marki.</p>
+    ${admin ? `<div class="pobieranie"><button class="drugi maly" id="odswiezInsp">${ik('odswiez')} Pobierz teraz z Apify</button><div class="postep" id="postep" hidden><div class="postep-txt"><b id="postepTxt">Pobieram posty…</b><span id="postepCzas">0:00</span></div><div class="postep-pasek"><i id="postepI"></i></div></div></div>` : ''}
+    <div id="inspLista"><p class="pusto">Ładowanie…</p></div>`;
+
+  const el = document.getElementById('inspLista');
+  const data = (d) => {
+    const x = new Date(d);
+    return isNaN(x) ? '' : x.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+  };
+  const karta = (i, n) => `<div class="insp" data-n="${n}">
+      <div class="insp-foto">${i.obrazek ? `<img src="${plikUrl(i.obrazek)}" alt="" loading="lazy">` : `<span>${esc(i.zrodlo)}</span>`}</div>
+      <div class="insp-tresc">
+        <div class="insp-profil"><b>${esc(i.profil)}</b><span>${esc(i.zrodlo)} · ${data(i.data_posta)}</span></div>
+        <p>${esc(String(i.tekst).slice(0, 140))}${String(i.tekst).length > 140 ? '…' : ''}</p>
+        <div class="insp-liczby"><span>♥ ${i.reakcje}</span><span>💬 ${i.komentarze}</span>${/^https:\/\//.test(i.url) ? `<a class="insp-link" href="${esc(i.url)}" target="_blank" rel="noopener">Zobacz post →</a>` : ''}</div>
+        <button class="glowny maly insp-zrob">${ik('iskra')} Zrób taki post</button>
+      </div></div>`;
+
+  let dane = [];
+  let pokazane = 0;
+  const dorysuj = () => {
+    const siatka = el.querySelector('.inspiracje');
+    const nowe = dane.slice(pokazane, pokazane + NA_STRONE);
+    siatka.insertAdjacentHTML('beforeend', nowe.map((i, k) => karta(i, pokazane + k)).join(''));
+    siatka.querySelectorAll('.insp-zrob:not([data-ok])').forEach((btn) => {
+      btn.dataset.ok = 1;
       const i = dane[btn.closest('[data-n]').dataset.n];
       btn.onclick = () =>
         zrobPost(btn, { temat: `Post w podobnym formacie jak ten z branży (nie kopiuj treści, przenieś pomysł na naszą firmę): ${String(i.tekst).slice(0, 220)}` });
     });
-    const b = document.getElementById('odswiezInsp');
-    if (b)
-      b.onclick = () =>
-        zajety(b, 'Pobieram (do 4 min)…', async () => {
-          const r = await api('/inspiracje/odswiez', { method: 'POST' });
-          toast(`Pobrano ${r.pobrano} postów`);
-          e.target.open = false;
-          e.target.open = true;
-        });
+    pokazane += nowe.length;
+    const wiecej = document.getElementById('wiecej');
+    wiecej.hidden = pokazane >= dane.length;
+    wiecej.textContent = `Pokaż więcej (${dane.length - pokazane})`;
+  };
+  const wczytaj = async () => {
+    dane = await api('/inspiracje');
+    pokazane = 0;
+    if (!dane.length) {
+      el.innerHTML = '<p class="pusto">Brak danych. Inspiracje pobierają się co poniedziałek z profili ustawionych w zakładce Marka.</p>';
+      return;
+    }
+    el.innerHTML = `<div class="inspiracje"></div><div class="wiecej-wrap"><button class="drugi" id="wiecej"></button></div>`;
+    document.getElementById('wiecej').onclick = dorysuj;
+    dorysuj();
+  };
+  await wczytaj();
+
+  const b = document.getElementById('odswiezInsp');
+  if (!b) return;
+  b.onclick = async () => {
+    const box = document.getElementById('postep');
+    const pasek = document.getElementById('postepI');
+    const txt = document.getElementById('postepTxt');
+    const czas = document.getElementById('postepCzas');
+    const profili = (stan.ja.firma?.obserwowane || []).length;
+    const start = Date.now();
+    const SZACUNEK = 180; // sekund, zwykle 2–4 min
+    b.disabled = true;
+    box.hidden = false;
+    box.classList.remove('gotowe');
+    txt.textContent = profili ? `Pobieram posty z ${profili} profili…` : 'Pobieram posty…';
+    const zegar = setInterval(() => {
+      const s = Math.floor((Date.now() - start) / 1000);
+      czas.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      // dochodzi do 95%, resztę dopełnia koniec pobierania
+      pasek.style.width = Math.min(95, (100 * (1 - Math.exp(-s / (SZACUNEK / 2))))).toFixed(1) + '%';
+      if (s > 20) txt.textContent = 'Kopiuję miniatury i liczę, co działa najlepiej…';
+    }, 1000);
+    try {
+      const r = await api('/inspiracje/odswiez', { method: 'POST' });
+      pasek.style.width = '100%';
+      box.classList.add('gotowe');
+      txt.textContent = `Gotowe: ${r.pobrano} postów`;
+      await wczytaj();
+    } catch (e) {
+      txt.textContent = 'Nie udało się pobrać';
+      toast(e.message, true);
+    } finally {
+      clearInterval(zegar);
+      b.disabled = false;
+    }
   };
 }
 

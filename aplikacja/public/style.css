@@ -199,3 +199,17 @@ th { color: var(--szary); font-weight: 600; }
 .insp-link { margin-left: auto; color: var(--granat); font-weight: 600; }
 .insp-link { text-decoration: none; }
 .insp-zrob { margin-top: .3rem; justify-content: center; }
+
+/* Inspiracje: pobieranie z paskiem postępu i doczytywanie */
+.pobieranie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.postep { flex: 1; min-width: 260px; background: #fff; border: 1px solid var(--ramka); border-radius: 14px; padding: .8rem 1rem; }
+.postep-txt { display: flex; justify-content: space-between; gap: .8rem; font-size: .88rem; margin-bottom: .55rem; }
+.postep-txt span { color: var(--szary); font-variant-numeric: tabular-nums; }
+.postep-pasek { height: 12px; border-radius: 9px; background: #e8e8f0; overflow: hidden; }
+.postep-pasek i { display: block; width: 0; height: 100%; border-radius: 9px; background: var(--czerwien); transition: width 1s linear; position: relative; overflow: hidden; }
+.postep-pasek i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: blysk 1.4s infinite; }
+.postep.gotowe .postep-pasek i { background: var(--granat); }
+.postep.gotowe .postep-pasek i::after { display: none; }
+@keyframes blysk { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.wiecej-wrap { display: flex; justify-content: center; margin: 1.4rem 0 .5rem; }
+.wiecej-wrap button[hidden] { display: none; }
