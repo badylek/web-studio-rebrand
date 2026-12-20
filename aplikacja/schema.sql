@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS inspiracje (
   reakcje INTEGER DEFAULT 0,
   komentarze INTEGER DEFAULT 0,
   data_posta TEXT,
+  obrazek TEXT DEFAULT '',        -- miniatura skopiowana do R2
   pobrano TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS ix_inspiracje_firma ON inspiracje(firma_id, pobrano);

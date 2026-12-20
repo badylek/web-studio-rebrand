@@ -24,6 +24,9 @@ function normalizuj(el, zrodlo) {
     reakcje: liczba(el.likes, el.likesCount, el.reactionsCount, el.reactions),
     komentarze: liczba(el.comments, el.commentsCount),
     data_posta: el.time || el.timestamp || el.date || '',
+    obrazek:
+      el.displayUrl || el.thumbnailUrl || el.images?.[0] ||
+      el.media?.[0]?.thumbnail || el.media?.[0]?.photo_image?.uri || el.full_picture || el.thumbnail || '',
   };
 }
 
@@ -51,15 +54,32 @@ export async function pobierzInspiracje(env, firma) {
   }
 
   const posty = wyniki.filter((p) => p.tekst.trim().length > 20);
+  // Miniatury kopiujemy do R2, bo linki z Facebooka i Instagrama szybko wygasają i nie dają się osadzać
+  await Promise.all(
+    posty.map(async (p, i) => {
+      if (!p.obrazek) return;
+      try {
+        const odp = await fetch(p.obrazek);
+        if (!odp.ok) throw new Error(String(odp.status));
+        const klucz = `${firma.id}/inspiracje/${Date.now()}-${i}.jpg`;
+        await env.PLIKI.put(klucz, odp.body, { httpMetadata: { contentType: odp.headers.get('content-type') || 'image/jpeg' } });
+        p.obrazek = klucz;
+      } catch {
+        p.obrazek = '';
+      }
+    })
+  );
   // Nadpisujemy stare inspiracje firmy świeżymi
+  const stare = await env.PLIKI.list({ prefix: `${firma.id}/inspiracje/` });
+  if (stare.objects.length) await env.PLIKI.delete(stare.objects.map((o) => o.key));
   await env.DB.prepare('DELETE FROM inspiracje WHERE firma_id = ?').bind(firma.id).run();
   if (posty.length) {
     const wstaw = env.DB.prepare(
-      'INSERT INTO inspiracje (id, firma_id, zrodlo, profil, tekst, url, reakcje, komentarze, data_posta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO inspiracje (id, firma_id, zrodlo, profil, tekst, url, reakcje, komentarze, data_posta, obrazek) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     await env.DB.batch(
       posty.map((p) =>
-        wstaw.bind(noweId(), firma.id, p.zrodlo, p.profil, p.tekst.slice(0, 2000), p.url, p.reakcje, p.komentarze, String(p.data_posta))
+        wstaw.bind(noweId(), firma.id, p.zrodlo, p.profil, p.tekst.slice(0, 2000), p.url, p.reakcje, p.komentarze, String(p.data_posta), p.obrazek)
       )
     );
   }

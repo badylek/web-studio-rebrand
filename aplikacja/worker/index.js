@@ -326,7 +326,7 @@ async function api(request, env, ctx, url) {
   // --- inspiracje z branży ---
   if (p === '/api/inspiracje' && m === 'GET') {
     const { results } = await env.DB.prepare(
-      'SELECT zrodlo, profil, tekst, url, reakcje, komentarze, data_posta FROM inspiracje WHERE firma_id = ? ORDER BY (reakcje + 3 * komentarze) DESC LIMIT 30'
+      'SELECT zrodlo, profil, tekst, url, reakcje, komentarze, data_posta, obrazek FROM inspiracje WHERE firma_id = ? ORDER BY (reakcje + 3 * komentarze) DESC LIMIT 30'
     )
       .bind(s.firmaId)
       .all();
@@ -348,7 +348,7 @@ async function api(request, env, ctx, url) {
     await sprawdzLimit(env, s.firmaId);
     const d = await body();
     const firma = await wczytajFirme(env, s.firmaId);
-    let temat = { tytul: String(d.temat || '').slice(0, 300), opis: '', filar: '', szablon: '' };
+    let temat = { tytul: String(d.temat || '').slice(0, 600), opis: '', filar: '', szablon: '' };
     let wybrane = Array.isArray(d.material_ids) ? d.material_ids.map(String) : [];
     if (d.pomysl_id) {
       const pom = await env.DB.prepare('SELECT * FROM pomysly WHERE id = ? AND firma_id = ?').bind(d.pomysl_id, firma.id).first();

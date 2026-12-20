@@ -1,5 +1,5 @@
 // Service worker: szybkie otwieranie panelu, API zawsze z sieci
-const WERSJA = 'social-v3';
+const WERSJA = 'social-v4';
 const POWLOKA = ['/', '/style.css', '/app.js', '/szablony.js', '/fonts/plus-jakarta-sans-latin.woff2', '/fonts/plus-jakarta-sans-latin-ext.woff2'];
 
 self.addEventListener('install', (e) => {

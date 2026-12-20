@@ -326,18 +326,32 @@ async function widokPomyslow(t) {
     if (!e.target.open) return;
     const el = document.getElementById('inspLista');
     const dane = await api('/inspiracje');
+    const data = (d) => {
+      const t = new Date(d);
+      return isNaN(t) ? '' : t.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+    };
     el.innerHTML =
-      (stan.ja.rola === 'admin' ? '<button class="drugi maly" id="odswiezInsp">Pobierz teraz z Apify</button>' : '') +
+      (stan.ja.rola === 'admin' ? `<button class="drugi maly" id="odswiezInsp">${ik('odswiez')} Pobierz teraz z Apify</button>` : '') +
       (dane.length
-        ? dane
-            .slice(0, 10)
+        ? `<div class="inspiracje">${dane
+            .slice(0, 12)
             .map(
-              (i) => `<div style="border-top:1px solid var(--ramka);padding:.6rem 0">
-                <div class="meta">${esc(i.zrodlo)} · ${esc(i.profil)} · ${i.reakcje} reakcji · ${i.komentarze} kom.</div>
-                <div>${esc(String(i.tekst).slice(0, 240))}${String(i.tekst).length > 240 ? '…' : ''}</div></div>`
+              (i, n) => `<div class="insp" data-n="${n}">
+                <div class="insp-foto">${i.obrazek ? `<img src="${plikUrl(i.obrazek)}" alt="" loading="lazy">` : `<span>${esc(i.zrodlo)}</span>`}</div>
+                <div class="insp-tresc">
+                  <div class="insp-profil"><b>${esc(i.profil)}</b><span>${esc(i.zrodlo)} · ${data(i.data_posta)}</span></div>
+                  <p>${esc(String(i.tekst).slice(0, 140))}${String(i.tekst).length > 140 ? '…' : ''}</p>
+                  <div class="insp-liczby"><span>♥ ${i.reakcje}</span><span>💬 ${i.komentarze}</span>${/^https:\/\//.test(i.url) ? `<a class="insp-link" href="${esc(i.url)}" target="_blank" rel="noopener">Zobacz post →</a>` : ''}</div>
+                  <button class="glowny maly insp-zrob">${ik('iskra')} Zrób taki post</button>
+                </div></div>`
             )
-            .join('')
+            .join('')}</div>`
         : '<p class="pusto">Brak danych. Inspiracje pobierają się co poniedziałek z profili ustawionych w zakładce Marka.</p>');
+    el.querySelectorAll('.insp-zrob').forEach((btn) => {
+      const i = dane[btn.closest('[data-n]').dataset.n];
+      btn.onclick = () =>
+        zrobPost(btn, { temat: `Post w podobnym formacie jak ten z branży (nie kopiuj treści, przenieś pomysł na naszą firmę): ${String(i.tekst).slice(0, 220)}` });
+    });
     const b = document.getElementById('odswiezInsp');
     if (b)
       b.onclick = () =>

@@ -183,3 +183,19 @@ th { color: var(--szary); font-weight: 600; }
 #toast.blad { background: var(--czerwien); }
 @media (min-width: 900px) { #toast { bottom: 2rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* inspiracje z branży */
+.inspiracje { display: grid; gap: .8rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.insp { display: flex; flex-direction: column; border: 1px solid var(--ramka); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; background: #fff; transition: transform .2s, box-shadow .2s; }
+.insp:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20,22,50,.08); }
+.insp-foto { aspect-ratio: 1; background: var(--tlo2); display: grid; place-items: center; color: var(--szary); font-size: .8rem; }
+.insp-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.insp-tresc { padding: .75rem .85rem .85rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.insp-profil { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; }
+.insp-profil b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-profil span { color: var(--szary); white-space: nowrap; }
+.insp p { font-size: .85rem; color: var(--szary2); margin: 0; flex: 1; }
+.insp-liczby { display: flex; gap: .7rem; font-size: .78rem; color: var(--szary); align-items: center; }
+.insp-link { margin-left: auto; color: var(--granat); font-weight: 600; }
+.insp-link { text-decoration: none; }
+.insp-zrob { margin-top: .3rem; justify-content: center; }
