@@ -367,5 +367,6 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 }
 </script>
+<script>setTimeout(function(){if(sessionStorage.getItem("otw"))return;sessionStorage.setItem("otw","1");fetch("/api/otwarcie?p=brzecki",{method:"POST",keepalive:true}).catch(function(){})},4000)</script>
 </body>
 </html>
