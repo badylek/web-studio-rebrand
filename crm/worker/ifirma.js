@@ -54,8 +54,8 @@ export async function faktury(env, rok, strona) {
   const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: NA_STRONIE });
   return {
     faktury: lista
-      .filter((f) => (f.IdentyfikatorKontrahenta || f.KontrahentNazwa) && !f.CzySzkic)
-      .map((f) => ({ id: f.IdentyfikatorKontrahenta || '', nazwa: f.KontrahentNazwa, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
+      .filter((f) => (f.IdentyfikatorKontrahenta || f.NazwaKontrahenta) && !f.CzySzkic)
+      .map((f) => ({ id: f.IdentyfikatorKontrahenta || '', nazwa: f.NazwaKontrahenta, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
     dalej: lista.length >= NA_STRONIE,
   };
 }

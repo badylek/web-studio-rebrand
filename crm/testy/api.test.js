@@ -46,7 +46,7 @@ before(async () => {
     const odp = (o) => res.end(JSON.stringify({ response: { Kod: 0, Informacja: '', ...o } }));
     if (req.headers.authentication !== `IAPIS user=jan, hmac-sha1=${hash}`) return odp({ Kod: 403 });
     if (u.pathname.endsWith('/faktury.json')) {
-      const f = (id, data) => ({ IdentyfikatorKontrahenta: id, KontrahentNazwa: id, NIPKontrahenta: null, DataWystawienia: data });
+      const f = (id, data) => ({ IdentyfikatorKontrahenta: id, NazwaKontrahenta: id, NIPKontrahenta: null, DataWystawienia: data });
       return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01'), { ...f('Bez Identyfikatora', '2026-04-01'), IdentyfikatorKontrahenta: null }] });
     }
     if (decodeURIComponent(u.pathname).endsWith('/kontrahenci/id/ŻUK 1.json')) return odp({ Wynik: [{ Nazwa: 'Żuk Testowy', NIP: '1111111111', Email: 'zuk@example.com', Telefon: '600' }] });
