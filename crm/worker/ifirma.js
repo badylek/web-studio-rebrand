@@ -48,13 +48,14 @@ async function pobierz(env, sciezka, parametry) {
   return odp.Wynik || [];
 }
 
-// Jedna strona listy faktur: kto i kiedy dostał fakturę
+// Jedna strona listy faktur: kto i kiedy dostał fakturę.
+// Część faktur nie ma identyfikatora kontrahenta, wtedy rozpoznajemy klienta po NIP-ie lub nazwie.
 export async function faktury(env, rok, strona) {
   const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: NA_STRONIE });
   return {
     faktury: lista
-      .filter((f) => f.IdentyfikatorKontrahenta && !f.CzySzkic)
-      .map((f) => ({ id: f.IdentyfikatorKontrahenta, nazwa: f.KontrahentNazwa, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
+      .filter((f) => (f.IdentyfikatorKontrahenta || f.KontrahentNazwa) && !f.CzySzkic)
+      .map((f) => ({ id: f.IdentyfikatorKontrahenta || '', nazwa: f.KontrahentNazwa, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
     dalej: lista.length >= NA_STRONIE,
   };
 }
@@ -68,7 +69,7 @@ export async function kontrahenci(env, lista, zFaktury = false) {
   for (const k of lista) {
     let d = {};
     try {
-      d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
+      if (k.id) d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
     } catch (e) {
       if (!(e instanceof BladIfirma) || e.dostep) throw e;
       if (e.chwilowy && !zFaktury) {

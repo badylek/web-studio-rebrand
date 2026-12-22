@@ -324,7 +324,10 @@ const zIfirmy = () => {
         for (let strona = 1, dalej = true; dalej; strona++) {
           postep(`Czytam faktury z ${r} r.`);
           const w = await api(`ifirma/faktury?rok=${r}&strona=${strona}`);
-          for (const k of w.faktury) if (!(klienci.get(k.id)?.data > k.data)) klienci.set(k.id, k);
+          for (const k of w.faktury) {
+            const kto = k.id || k.nip || k.nazwa;
+            if (!(klienci.get(kto)?.data > k.data)) klienci.set(kto, k);
+          }
           dalej = w.dalej;
         }
       }

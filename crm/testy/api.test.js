@@ -47,7 +47,7 @@ before(async () => {
     if (req.headers.authentication !== `IAPIS user=jan, hmac-sha1=${hash}`) return odp({ Kod: 403 });
     if (u.pathname.endsWith('/faktury.json')) {
       const f = (id, data) => ({ IdentyfikatorKontrahenta: id, KontrahentNazwa: id, NIPKontrahenta: null, DataWystawienia: data });
-      return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01')] });
+      return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01'), { ...f('Bez Identyfikatora', '2026-04-01'), IdentyfikatorKontrahenta: null }] });
     }
     if (decodeURIComponent(u.pathname).endsWith('/kontrahenci/id/ŻUK 1.json')) return odp({ Wynik: [{ Nazwa: 'Żuk Testowy', NIP: '1111111111', Email: 'zuk@example.com', Telefon: '600' }] });
     if (u.pathname.endsWith('/PADA.json')) return res.writeHead(503).end('przerwa');
@@ -209,6 +209,8 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(a.d.dalej, true);
   const b = await api('ifirma/faktury?rok=2026&strona=2');
   assert.equal(b.d.dalej, false);
+  // Faktura bez identyfikatora kontrahenta nie może przepaść
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista: [b.d.faktury[1]] })).d, { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
   const lista = [a.d.faktury[0], b.d.faktury[0], { id: 'PADA', nazwa: 'PADA', data: '2026-03-01' }];
   const nieudane = [lista[2]];
   assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, uzupelnione: 0, pominiete: 0, nieudane });
