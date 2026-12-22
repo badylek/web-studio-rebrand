@@ -126,6 +126,7 @@ aside{background:#fff;border-radius:20px;padding:30px;position:sticky;top:104px}
 document.querySelectorAll('.rev').forEach(r=>{const s=r.querySelector('.sl'),k=s.children.length,go=d=>{const w=s.children[1].offsetLeft-s.children[0].offsetLeft,i=(Math.round(s.scrollLeft/w)+d+k)%k;s.scrollTo({left:i*w,behavior:'smooth'})};r.querySelector('.pv').onclick=()=>go(-1);r.querySelector('.nx').onclick=()=>go(1);s.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}})});
 /*R*/}
 </script>
+<script src="/projekty/brzecki-c17401/uwagi.js" data-p="brzecki-2"></script>
 <script>setTimeout(function(){if(sessionStorage.getItem("otw2"))return;sessionStorage.setItem("otw2","1");fetch("/api/otwarcie?p=brzecki-2",{method:"POST",keepalive:true}).catch(function(){})},4000)</script>
 </body>
 </html>
