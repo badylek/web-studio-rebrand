@@ -322,14 +322,29 @@ const zIfirmy = () => {
           dalej = w.dalej;
         }
       }
-      const lista = [...klienci.values()];
+      let lista = [...klienci.values()];
+      const razem = lista.length;
       let dodane = 0;
       let pominiete = 0;
-      for (let i = 0; i < lista.length; i += 20) {
-        postep(`Pobieram dane klientów: ${i} z ${lista.length}`);
-        const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 20) });
-        dodane += w.dodane;
-        pominiete += w.pominiete;
+      // Małe porcje zapisują się od razu. Kogo nie udało się pobrać, próbujemy jeszcze dwa razy.
+      for (let proba = 1; proba <= 3 && lista.length; proba++) {
+        if (proba > 1) {
+          postep(`iFirma nie oddała danych ${lista.length} klientów. Próbuję ponownie za chwilę.`);
+          await new Promise((ok) => setTimeout(ok, 10000));
+        }
+        const nieudane = [];
+        for (let i = 0; i < lista.length; i += 5) {
+          postep(`Pobieram dane klientów: ${dodane + pominiete} z ${razem}`);
+          const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 5) });
+          dodane += w.dodane;
+          pominiete += w.pominiete;
+          nieudane.push(...w.nieudane);
+        }
+        lista = nieudane;
+      }
+      if (lista.length) {
+        postep(`Dodano: ${dodane}, pominięto: ${pominiete}.`);
+        throw new Error(`iFirma nie oddała danych ${lista.length} klientów. Kliknij „Pobierz” ponownie za kilka minut, pobrani już się zapisali.`);
       }
       toast(`Dodano: ${dodane}, pominięto: ${pominiete}`);
     }

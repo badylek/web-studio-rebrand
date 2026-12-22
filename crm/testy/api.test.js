@@ -43,6 +43,7 @@ before(async () => {
       return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01')] });
     }
     if (decodeURIComponent(u.pathname).endsWith('/kontrahenci/id/ŻUK 1.json')) return odp({ Wynik: [{ Nazwa: 'Żuk Testowy', NIP: '1111111111', Email: 'zuk@example.com', Telefon: '600' }] });
+    if (u.pathname.endsWith('/PADA.json')) return res.writeHead(503).end('przerwa');
     return odp({ Kod: 208, Informacja: 'Brak' });
   });
   await new Promise((r) => ifirma.listen(0, '127.0.0.1', r));
@@ -159,9 +160,10 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(a.d.dalej, true);
   const b = await api('ifirma/faktury?rok=2026&strona=2');
   assert.equal(b.d.dalej, false);
-  const lista = [a.d.faktury[0], b.d.faktury[0]];
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, pominiete: 0 });
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, pominiete: 2 });
+  const lista = [a.d.faktury[0], b.d.faktury[0], { id: 'PADA', nazwa: 'PADA', data: '2026-03-01' }];
+  const nieudane = [lista[2]];
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, pominiete: 0, nieudane });
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, pominiete: 2, nieudane });
   const zuk = (await api('kontakty')).d.find((k) => k.nip === '1111111111');
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');

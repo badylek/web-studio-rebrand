@@ -371,7 +371,14 @@ async function api(request, env, sciezka) {
     const { lista } = await dane();
     // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
     if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
-    return json(await importuj(env, await kontrahenci(env, lista)));
+    // Znanych nie odpytujemy drugi raz, dzięki temu przerwane pobieranie szybko rusza dalej
+    const { results } = await env.DB.prepare('SELECT firma, nip FROM kontakty').all();
+    const nipy = new Set(results.map((k) => cyfry(k.nip)).filter(Boolean));
+    const firmy = new Set(results.map((k) => k.firma.toLowerCase()).filter(Boolean));
+    const nowi = lista.filter((k) => !(cyfry(k?.nip) ? nipy.has(cyfry(k.nip)) : firmy.has(tekst(k?.nazwa).toLowerCase())));
+    const { wynik, nieudane } = await kontrahenci(env, nowi);
+    const { dodane } = await importuj(env, wynik);
+    return json({ dodane, pominiete: lista.length - dodane - nieudane.length, nieudane });
   }
   if (m === 'POST' && zasob === 'szybkie') {
     const d = await dane();

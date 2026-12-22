@@ -31,10 +31,15 @@ async function pobierz(env, sciezka, parametry) {
       accept: 'application/json',
       authentication: `IAPIS user=${login}, hmac-sha1=${await podpis(klucz, adres + login + 'faktura')}`,
     },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(10000),
   }).catch(() => null);
   const odp = (await r?.json().catch(() => null))?.response;
-  if (!odp) throw new BladIfirma('iFirma nie odpowiada. Spróbuj za chwilę.');
+  if (!odp) {
+    const e = new BladIfirma('iFirma nie odpowiada. Spróbuj za chwilę.');
+    // Brak odpowiedzi lub przeciążenie minie, a np. 404 dla dziwnego identyfikatora już nie
+    e.chwilowy = !r || r.status === 429 || r.status >= 500;
+    throw e;
+  }
   if (Number(odp.Kod) !== 0) {
     const e = new BladIfirma(KOMUNIKATY[odp.Kod] || `iFirma: ${odp.Informacja || 'błąd ' + odp.Kod}`);
     e.dostep = Number(odp.Kod) in KOMUNIKATY;
@@ -54,15 +59,21 @@ export async function faktury(env, rok, strona) {
   };
 }
 
-// Pełne dane klientów. Gdy pojedynczego nie da się pobrać, zostają nazwa i NIP z faktury.
+// Pełne dane klientów. Gdy iFirma nie zna identyfikatora, zostają nazwa i NIP z faktury.
+// Gdy chwilowo nie odpowiada, klient trafia do „nieudane” i panel spróbuje ponownie.
 export async function kontrahenci(env, lista) {
   const wynik = [];
+  const nieudane = [];
   for (const k of lista) {
     let d = {};
     try {
       d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
     } catch (e) {
       if (!(e instanceof BladIfirma) || e.dostep) throw e;
+      if (e.chwilowy) {
+        nieudane.push(k);
+        continue;
+      }
     }
     wynik.push({
       firma: d.Nazwa || k.nazwa,
@@ -73,5 +84,5 @@ export async function kontrahenci(env, lista) {
       zrodlo: 'iFirma',
     });
   }
-  return wynik;
+  return { wynik, nieudane };
 }
