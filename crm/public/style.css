@@ -115,6 +115,8 @@ tbody tr:hover td:last-child { border-radius: 0 var(--r12) var(--r12) 0; }
 .karty { display: grid; gap: 16px; }
 .serwery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px; align-items: start; margin-top: 20px; }
 .serwery header .licznik { margin-left: auto; white-space: nowrap; }
+/* odstęp na stronie domeny */
+.dane { margin-top: 20px; }
 .uwaga { margin-top: 12px; overflow-wrap: anywhere; }
 .szansa { background: var(--tlo-2); border-radius: var(--r20); padding: 20px; cursor: grab; display: grid; gap: 6px; overflow-wrap: anywhere; }
 .kol.cel .szansa { background: var(--tlo-1); }

@@ -441,6 +441,9 @@ const zapamietaj = (tabela, lista) => {
 };
 const linkKontakt = (id, nazwa) => id && h`<a class="nazwa" href="#/kontakt/${id}">${nazwa}</a>`;
 const edytuj = (tabela, id, nazwa) => h`<button class="nazwa" data-edytuj="${tabela}" data-id="${id}">${nazwa}</button>`;
+const linkSerwer = (n) => n && h`<a class="nazwa" href="#/serwery/${encodeURIComponent(n)}">${n}</a>`;
+// Domena ma własną stronę, pozostałe usługi otwierają się w okienku edycji
+const usluga = (o) => (o.rodzaj === 'domena' ? h`<a class="nazwa" href="#/domena/${o.id}">${o.nazwa}</a>` : edytuj('odnowienia', o.id, o.nazwa));
 const pusto = (t) => h`<p class="pusto">${t}</p>`;
 const dodajBtn = (tabela, t = 'Dodaj') => h`<button class="btn czarny" data-dodaj="${tabela}">${ik('plus')}${t}</button>`;
 const termin = (d, zamkniete) => d && h`<span class="${!zamkniete && dni(d) < 0 ? 'po' : ''}">${data(d)}${!zamkniete && Math.abs(dni(d)) < 60 ? h` <span class="szary">(${kiedy(d)})</span>` : ''}</span>`;
@@ -449,8 +452,8 @@ const zadanie = (z) => h`<div class="poz"><input class="haczyk" type="checkbox" 
   <div class="tresc"><button class="nazwa ${z.zrobione ? 'zrobione' : ''}" data-edytuj="zadania" data-id="${z.id}">${z.tresc}</button>
   <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
 
-const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])} ${gdzie(o.dostawca)}
-  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}${o.serwer && ` · serwer: ${o.serwer}`}</small></div>
+const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${usluga(o)} ${tag(RODZAJE[o.rodzaj][0])} ${gdzie(o.dostawca)}
+  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}${o.serwer && h` · serwer: ${linkSerwer(o.serwer)}`}</small></div>
   <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}
   <button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
 
@@ -555,14 +558,37 @@ const WIDOKI = {
     return h`${zakladki('domeny', [['', 'Wszystkie', l.length], ['bez', 'Bez klienta', l.filter(bez).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], dodajBtn('odnowienia', 'Dodaj domenę'))}
       <section><div class="narz">${szukajka('Domena, klient lub serwer')}<span class="suma">Domen: <b>${w.length}</b></span></div>
       ${tabela(['Domena', 'Klient', 'Kupiona w', 'Serwer', 'Do kiedy'],
-        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa),
-          bez(o) ? h`<button class="btn" data-edytuj="odnowienia" data-id="${o.id}">Wybierz klienta</button> <span class="szary">${o.notatka}</span>` : linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })),
-          gdzie(o.dostawca), o.serwer && h`<button class="nazwa" data-szukaj="${o.serwer}" title="Pokaż wszystko z tego serwera">${o.serwer}</button>`, termin(o.termin)]),
+        w.map((o) => [usluga(o),
+          bez(o) ? h`<a class="btn" href="#/domena/${o.id}">Wybierz klienta</a> <span class="szary">${o.notatka}</span>` : linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })),
+          gdzie(o.dostawca), linkSerwer(o.serwer), termin(o.termin)]),
         'Nie ma tu żadnej domeny.')}</section>`;
   },
 
+  async domena(id) {
+    const l = zapamietaj('odnowienia', await api('odnowienia'));
+    const o = l.find((x) => x.id === id);
+    if (!o) return pusto(h`Tej domeny już nie ma. <a href="#/domeny">Zobacz wszystkie domeny</a>`);
+    const bez = o.kontakt === DO_PRZYPISANIA;
+    const k = bez ? null : (await api('kontakty/' + o.kontakt_id)).kontakt;
+    const kontakty = bez ? (await api('kontakty')).filter((x) => x.id !== o.kontakt_id) : [];
+    const reszta = bez ? [] : l.filter((x) => x.kontakt_id === o.kontakt_id && x.id !== o.id);
+    return h`<div class="stos"><section class="karta"><div class="kto"><div><h1>${o.nazwa}</h1>${k ? linkKontakt(k.id, osoba(k)) : h`<span class="szary">Bez klienta</span>`}</div>${tag(RODZAJE[o.rodzaj][0])}
+        <div class="akcje"><a class="btn" href="${adres(o.nazwa)}" target="_blank" rel="noopener">Otwórz stronę</a><button class="btn" data-edytuj="odnowienia" data-id="${o.id}">${ik('edytuj')}Edytuj</button></div></div>
+        <div class="licz dane"><div>Do kiedy<strong>${termin(o.termin)}</strong></div><div>Kupiona w<strong>${o.dostawca || 'nie wiem'}</strong></div><div>Serwer<strong>${linkSerwer(o.serwer) || 'nie wiem'}</strong></div>
+          <div>Mój koszt<strong>${zl(o.koszt)}</strong></div><div>Cena dla klienta<strong>${zl(o.cena)}</strong></div></div>
+        ${o.notatka && h`<p class="szary uwaga">${o.notatka}</p>`}
+        <div class="akcje dane">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></section>
+      <div class="rekord"><section class="karta"><header><h2>Do kogo należy</h2></header>
+        ${k ? h`<div class="kto">${awatar(k.nazwa)}<div>${linkKontakt(k.id, osoba(k))} ${chip(TYPY[k.typ])}</div></div>
+          <div class="meta">${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}</div>`
+          : h`<select data-przypisz="${o.id}" aria-label="Wybierz klienta"><option value="">Wybierz klienta…</option>${kontakty.map((x) => h`<option value="${x.id}">${osoba(x)}</option>`)}</select>
+          <p class="szary uwaga">Nie ma go na liście? <button class="nazwa" data-dodaj="kontakty">Dodaj kontakt</button></p>`}</section>
+      <section class="karta"><header><h2>Inne usługi tego klienta <span class="licznik">${reszta.length || ''}</span></h2></header>
+        ${reszta.length ? reszta.map((x) => h`<div class="poz"><div class="tresc">${usluga(x)}<small>${RODZAJE[x.rodzaj][0]}${x.serwer && h` · ${linkSerwer(x.serwer)}`} · do ${data(x.termin)}</small></div></div>`) : pusto(bez ? 'Pokażą się po wybraniu klienta.' : 'To jedyna usługa tego klienta.')}</section></div></div>`;
+  },
+
   // Serwer = odnowienie typu hosting; domeny trafiają do niego po nazwie z pola „serwer”
-  async serwery() {
+  async serwery(jeden) {
     const l = zapamietaj('odnowienia', await api('odnowienia'));
     const tab = stan.tab.serwery ?? 'moje';
     const grupy = new Map();
@@ -574,12 +600,12 @@ const WIDOKI = {
     const wszystkie = [...grupy.values()].sort((a, b) => (a.hosting?.termin || '').localeCompare(b.hosting?.termin || '') || b.domeny.length - a.domeny.length);
     const moje = wszystkie.filter((g) => g.hosting);
     const inne = wszystkie.filter((g) => !g.hosting);
-    const w = (tab === 'moje' ? moje : inne).filter((g) => pasuje(g.nazwa, g.hosting?.nazwa, g.hosting?.dostawca, g.hosting?.notatka, ...g.domeny.flatMap((o) => [o.nazwa, o.kontakt, o.firma])));
+    const w = jeden ? wszystkie.filter((g) => g.nazwa === jeden) : (tab === 'moje' ? moje : inne).filter((g) => pasuje(g.nazwa, g.hosting?.nazwa, g.hosting?.dostawca, g.hosting?.notatka, ...g.domeny.flatMap((o) => [o.nazwa, o.kontakt, o.firma])));
     return h`${zakladki('serwery', [['moje', 'Moje serwery', moje.length], ['inne', 'Poza moimi serwerami', inne.length]], h`<button class="btn czarny" data-dodaj="odnowienia" data-rodzaj="hosting">${ik('plus')}Dodaj serwer</button>`)}
-      <section><div class="narz">${szukajka('Serwer, domena lub klient')}<span class="suma">Koszt rocznie: <b>${zl(Math.round(w.reduce((s, g) => s + (g.hosting ? (g.hosting.koszt * 12) / g.hosting.co_miesiecy : 0), 0)))}</b></span></div>
-      ${w.length ? h`<div class="serwery">${w.map(({ nazwa, hosting: o, domeny }) => h`<section class="karta"><header><h2>${o ? edytuj('odnowienia', o.id, nazwa) : nazwa}</h2>${o && gdzie(o.dostawca)}<span class="licznik">domen: ${domeny.length}</span></header>
+      <section><div class="narz">${jeden ? h`<a class="btn" href="#/serwery">Pokaż wszystkie serwery</a>` : szukajka('Serwer, domena lub klient')}<span class="suma">Koszt rocznie: <b>${zl(Math.round(w.reduce((s, g) => s + (g.hosting ? (g.hosting.koszt * 12) / g.hosting.co_miesiecy : 0), 0)))}</b></span></div>
+      ${w.length ? h`<div class="serwery">${w.map(({ nazwa, hosting: o, domeny }) => h`<section class="karta"><header><h2>${linkSerwer(nazwa)}</h2>${o && gdzie(o.dostawca)}<span class="licznik">domen: ${domeny.length}</span>${o && h`<button class="btn ikona" data-edytuj="odnowienia" data-id="${o.id}" aria-label="Edytuj serwer">${ik('edytuj')}</button>`}</header>
         ${o && h`<p class="szary">Do ${termin(o.termin)}${o.koszt ? ` · ${zl(o.koszt)} netto co ${o.co_miesiecy === 12 ? 'rok' : `${o.co_miesiecy} mies.`}` : ''}</p>`}
-        ${domeny.sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')).map((d) => h`<div class="poz"><div class="tresc">${edytuj('odnowienia', d.id, d.nazwa)}<small>${linkKontakt(d.kontakt_id, osoba({ nazwa: d.kontakt, firma: d.firma }))} · do ${data(d.termin)}</small></div></div>`)}
+        ${domeny.sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')).map((d) => h`<div class="poz"><div class="tresc">${usluga(d)}<small>${linkKontakt(d.kontakt_id, osoba({ nazwa: d.kontakt, firma: d.firma }))} · do ${data(d.termin)}</small></div></div>`)}
         ${o?.notatka && h`<p class="szary uwaga">${o.notatka}</p>`}</section>`)}</div>` : pusto('Nie ma tu żadnego serwera.')}</section>`;
   },
 
@@ -593,7 +619,7 @@ const WIDOKI = {
     return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
       <section><div class="narz">${szukajka('Szukaj usługi, klienta lub serwera')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
       ${tabela(['Usługa', 'Rodzaj', 'Gdzie', 'Serwer', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
-        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), gdzie(o.dostawca), o.serwer, linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
+        w.map((o) => [usluga(o), tag(RODZAJE[o.rodzaj][0]), gdzie(o.dostawca), linkSerwer(o.serwer), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
           o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>` : '',
           h`<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button>`]),
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
@@ -651,13 +677,13 @@ async function rysuj() {
   const moj = ++nr;
   const w = Object.hasOwn(WIDOKI, widok) ? widok : 'pulpit';
   try {
-    const html = await WIDOKI[w](id);
+    const html = await WIDOKI[w](id && decodeURIComponent(id));
     if (moj !== nr) return; // w międzyczasie otwarto inny widok
     if (!$('main')) rama();
     const tab = $('.tablica')?.scrollLeft;
     $('main').innerHTML = html;
     $('main').className = w === 'pulpit' ? 'z-panelem' : '';
-    const m = w === 'kontakt' ? 'kontakty' : w;
+    const m = { kontakt: 'kontakty', domena: 'domeny' }[w] || w;
     $('#gdzie').textContent = MENU.find(([k]) => k === m)[1];
     if (tab && $('.tablica')) $('.tablica').scrollLeft = tab;
     document.querySelectorAll('nav [data-m]').forEach((a) => a.classList.toggle('akt', a.dataset.m === m));
@@ -707,9 +733,6 @@ app.addEventListener('click', (e) => {
   if (d.tab) {
     stan.tab[d.tab] = d.k;
     rysuj();
-  } else if (d.szukaj) {
-    stan.szukaj = d.szukaj;
-    rysuj();
   } else if (d.dodaj) otworz(d.dodaj, d.kontakt ? { kontakt_id: d.kontakt } : d.rodzaj ? { rodzaj: d.rodzaj } : d.dodaj === 'zadania' ? { termin: dzis() } : {});
   else if (d.edytuj) otworz(d.edytuj, dane[d.edytuj].get(d.id));
   else if ('szybkie' in d) szybkie();
@@ -730,6 +753,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const d = e.target.dataset;
   if (d.zrobione) akcja(() => api('zadania/' + d.zrobione, 'PUT', { zrobione: e.target.checked }), e.target.checked ? 'Zrobione' : 'Przywrócono');
+  if (d.przypisz && e.target.value) akcja(() => api('odnowienia/' + d.przypisz, 'PUT', { kontakt_id: e.target.value }), 'Przypisano do klienta');
   if (d.przesun) przesun(d.przesun, e.target.value);
 });
 app.addEventListener('submit', (e) => {
