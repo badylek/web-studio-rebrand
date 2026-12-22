@@ -2,7 +2,11 @@
 // Strona projektu wywołuje POST /api/otwarcie?p=<nazwa> po kilku sekundach (żeby skanery linków w poczcie nie liczyły się jako otwarcie).
 // Używa tych samych zmiennych co formularz: RESEND_API_KEY, KONTAKT_TO, KONTAKT_FROM. Nie zapisuje cookies ani danych odwiedzającego.
 
-const PROJEKTY = { 'brzecki': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki)' };
+const PROJEKTY = {
+  'brzecki': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki)',
+  'brzecki-1': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki), projekt 1',
+  'brzecki-2': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki), projekt 2',
+};
 
 export async function onRequestPost({ request, env }) {
   const url = new URL(request.url);

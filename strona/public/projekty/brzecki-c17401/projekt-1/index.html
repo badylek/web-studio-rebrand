@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabinet Brzęcki, wersja 3</title>
+<meta name="claude:search" content="Makieta strony gabinetu pulmonologicznego w Turku i Kole, wersja 3. Pokazuje zakres leczenia, spirometrię i próbę rozkurczową, cennik, kwalifikacje i drogę zawodową lekarza, opinie pacjentów, plan tygodnia w dwóch gabinetach i rejestrację telefoniczną. Jasny, błękitny styl medyczny z koralowym akcentem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--soft:#f2f7fd;--sky:#dcebfb;
+--ink:#1d3a5f;--mute:#5a7290;
+--blue:#2a6ab3;--blue2:#1d4f8a;--line:#e2ecf7;--card:#ffffff;
+--sh:0 14px 40px rgba(42,106,179,.12);--gold:#f4b63f;--coral:#ff6a4d;--coral2:#e8502f;--navy:#0e2a52}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.08;margin:0 0 .45em;font-weight:800;letter-spacing:-.015em}
+h1{font-size:clamp(36px,5.2vw,58px)}
+h2{font-size:clamp(30px,3.6vw,42px)}
+h3{font-size:20px;letter-spacing:0}
+p{margin:0 0 1em}
+.kick{display:flex;align-items:center;gap:10px;color:var(--blue);font-weight:700;font-size:15px;margin-bottom:10px}
+.kick::before{content:"";flex:none;width:28px;height:3px;border-radius:2px;background:var(--coral)}
+.c .kick{justify-content:center}
+em.hl{font-style:normal;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 16%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M3 11 C 50 3, 120 3, 197 9%27 stroke=%27%23ff6a4d%27 stroke-width=%275%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") left bottom/100% .28em no-repeat;padding-bottom:.08em}
+.c{text-align:center;margin-inline:auto}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px)}
+header .w{display:flex;align-items:center;gap:24px;height:76px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;line-height:1.15;font-size:17px}
+.logo small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+nav{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:15.5px}
+nav a{text-decoration:none}nav a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;text-decoration:none;border:0;transition:transform .2s,box-shadow .2s;cursor:pointer;font:inherit;font-weight:700}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(42,106,179,.3)}
+.bp{background:var(--coral);color:#fff}.bp:hover{background:var(--coral2);box-shadow:0 10px 24px rgba(255,106,77,.35)}
+.bb{background:linear-gradient(135deg,#3a7fc8,#1d4f8a);color:#fff}
+.bw{background:#fff;color:var(--blue2)}
+.play{display:inline-flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.play i{width:46px;height:46px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}
+@media(max-width:940px){nav{display:none}header .bp{margin-left:auto}}
+.btn{white-space:nowrap}@media(max-width:480px){header .btn{padding:0 16px;min-height:44px;font-size:15px}.logo{font-size:15px}}
+.hero{position:relative;background:radial-gradient(1200px 500px at 85% 0%,#bcd8f6,transparent 60%),linear-gradient(160deg,#eef5fd,#cfe2f7);padding:56px 0 120px;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-10%;top:-30%;width:60%;height:140%;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero .w{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero .lead{font-size:19px;color:var(--mute);max-width:32em}
+.hero .row{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:28px}
+.vis{position:relative;padding:20px 10px 20px 30px;max-width:520px;justify-self:end;width:100%}
+.lungs{position:absolute;inset:-14% -18% -6% -8%;width:126%;height:120%;fill:none;stroke:#2a6ab3;stroke-width:1.2;opacity:.22;animation:breathe 5s ease-in-out infinite;transform-origin:50% 45%}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.12}}
+.flow{position:absolute;left:0;right:0;bottom:70px;height:120px;width:100%;fill:none;stroke:var(--coral);stroke-width:2.5;opacity:.55;stroke-dasharray:2200;stroke-dashoffset:2200;animation:draw 4s ease-out .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.vis .ph{position:relative;border-radius:220px 220px 32px 32px;overflow:hidden;box-shadow:var(--sh);aspect-ratio:4/4.3;border:8px solid #fff}
+.vis .ph img{width:100%;height:100%;object-fit:cover}
+.fl{position:absolute;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;font-size:14px;animation:float 6s ease-in-out infinite}
+.fl b{display:block;font-size:24px;line-height:1.1}
+.f1{left:-30px;bottom:12%;max-width:240px}
+.f2{right:-14px;top:12%;text-align:center;animation-delay:-3s}
+.stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+.f1 q{display:block;color:var(--mute);font-style:italic;margin:4px 0}
+.f2{background:var(--coral);color:#fff}.f2 b{color:#fff}
+@keyframes float{50%{transform:translateY(-12px)}}
+@media(max-width:880px){.hero .w{grid-template-columns:minmax(0,1fr)}.vis{justify-self:center}.f1{left:0}.f2{right:0}}
+.bar{position:relative;z-index:2;margin-top:-64px}
+.bar .in{background:var(--card);border-radius:22px;box-shadow:var(--sh);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:20px;align-items:center;padding:24px 30px}
+.it{display:flex;gap:12px;align-items:center}
+.it .ic{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px #e5effb;color:#fff;display:grid;place-items:center}
+.it small{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+.it span{font-weight:600}
+@media(max-width:900px){.bar .in{grid-template-columns:minmax(0,1fr)}}
+section{padding:90px 0}
+.head{max-width:640px;margin-bottom:44px}
+.head p{color:var(--mute);font-size:18px}
+.dep{background:linear-gradient(120deg,#8dbdf0,#bcd9f5 60%,#d8ebf7);border-radius:32px;padding:44px 28px 0;margin-bottom:28px}
+.dep h2{color:#fff;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;transform:translateY(28px)}
+.tile{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:22px 12px;text-align:center;font-weight:700;font-size:15px;transition:transform .25s}
+.tile:hover{transform:translateY(-6px);background:var(--blue);color:#fff}.tile:hover span{color:#dce9f8}.tile:hover svg{color:#fff;background:rgba(255,255,255,.15)}
+.tile svg{display:block;margin:0 auto 12px;color:var(--blue);background:#e8f1fc;border-radius:16px;padding:10px;width:60px;height:60px;transition:background .25s}
+.tile span{display:block;font-weight:500;color:var(--mute);font-size:13.5px;margin-top:4px;line-height:1.35}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.after{padding-top:90px}
+.navy{background:var(--navy);color:#fff;margin-top:0}
+.navy .kick{color:#9cc6f5}.navy p{color:#c4d6ee!important}
+.navy .tabs{background:rgba(255,255,255,.08)}.navy .tabs button{color:#fff}.navy .tabs button[aria-selected=true]{background:var(--coral)}
+.navy .steps svg{color:var(--coral)}.navy .warn{background:rgba(255,255,255,.08);color:#e6eef9}
+.navy .ex .im img{box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.ex .im{position:relative}
+.ex .im img{border-radius:28px;aspect-ratio:3/2;object-fit:cover;width:100%;box-shadow:var(--sh)}
+.seal{position:absolute;right:-18px;top:-26px;width:104px;height:104px;border-radius:50%;background:var(--coral);color:#fff!important;box-shadow:var(--sh);display:grid;place-items:center;text-align:center;font-weight:800;color:var(--blue);font-size:13px;line-height:1.2;animation:spin 18s linear infinite}
+.seal span{animation:spin 18s linear infinite reverse;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:inline-flex;gap:6px;background:var(--soft);padding:6px;border-radius:999px;margin-bottom:22px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.steps svg{color:var(--blue);margin-top:2px}
+.warn{margin-top:20px;background:var(--soft);border-radius:16px;padding:16px 18px;font-size:15px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}.seal{right:8px}}
+.rv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1.3fr);gap:40px;align-items:center}
+.who{display:grid;gap:10px}
+.who button{font:inherit;text-align:left;display:flex;gap:14px;align-items:center;background:transparent;border:0;border-radius:18px;padding:12px 16px;cursor:pointer;color:var(--ink);transition:background .2s,box-shadow .2s,transform .2s;min-height:44px}
+.who button[aria-pressed=true]{background:var(--card);box-shadow:var(--sh);transform:translateX(12px)}
+.av{flex:none;width:50px;height:50px;border-radius:50%;background:var(--sky);color:var(--blue2);display:grid;place-items:center;font-weight:800}
+.who b{display:block;font-size:15px}
+.who small{color:var(--mute)}
+.vline{align-self:stretch;background:linear-gradient(var(--line),var(--blue),var(--line))}
+.quote svg{color:var(--coral)}
+.quote p{font-size:clamp(18px,2vw,22px);line-height:1.5;margin:10px 0 12px;min-height:5em}
+.sum{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px}
+.sum div{background:var(--card);border-radius:16px;padding:14px 20px;box-shadow:var(--sh)}
+.sum b{font-size:26px;display:block;line-height:1.1}
+.sum span{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.rv-wrap{grid-template-columns:minmax(0,1fr)}.vline{display:none}.who button[aria-pressed=true]{transform:none}}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.place{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:32px}
+.place h3{display:flex;align-items:center;gap:12px}.place h3::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:#fff1ed url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23ff6a4d%27 stroke-width=%272%27%3E%3Cpath d=%27M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z%27/%3E%3Ccircle cx=%2712%27 cy=%2710%27 r=%272.5%27/%3E%3C/svg%3E") center/22px no-repeat}
+.place h3{font-size:28px;margin-bottom:4px}
+.place .addr{color:var(--mute);margin-bottom:20px}
+.near{margin-top:26px;color:var(--mute);text-align:center}
+@media(max-width:760px){.pl{grid-template-columns:minmax(0,1fr)}}
+.faq{max-width:860px;margin:0 auto}
+details{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px 22px;margin-bottom:12px}
+summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:28px}
+summary::after{content:"+";color:var(--blue);font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin:10px 0 0}
+.cta{position:relative;margin-top:110px;background:radial-gradient(600px 300px at 90% 0%,#2a6ab3,transparent 70%),var(--navy);border-radius:32px;padding:52px 44px;color:#fff;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.cta h2{margin-bottom:10px}
+.cta .tel{font-size:clamp(26px,3.4vw,38px);font-weight:800;text-decoration:none;display:block;margin:6px 0 18px}
+@media(max-width:760px){.cta{grid-template-columns:minmax(0,1fr);padding:36px 24px}.dzwon{justify-self:start;text-align:left}}
+footer{background:#0f2a49;color:#c5d6ea;padding:54px 0 32px;font-size:15px;margin-top:90px}
+footer .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+footer b{color:#fff;display:block;margin-bottom:8px}
+footer a{display:block;text-decoration:none;margin-bottom:4px}footer a:hover{color:#fff}
+.copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){footer .w{grid-template-columns:minmax(0,1fr)}}
+.ck{position:fixed;left:16px;right:16px;bottom:16px;max-width:540px;background:var(--card);color:var(--ink);border-radius:20px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:30;font-size:14.5px}
+.ck .r{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ck button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;border:2px solid var(--blue);background:transparent;color:var(--ink)}
+.ck button.ok{background:var(--blue);color:#fff}
+.rv{transform:translateY(24px);transition:transform .7s}
+.rv.in{transform:none}
+@media(prefers-reduced-motion:reduce){.rv{transform:none;transition:none}.fl,.seal,.seal span,.lungs{animation:none}.flow{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.inne{margin:28px 0 0;font-size:18px;color:var(--mute)}.inne a{color:var(--blue2);font-weight:700;white-space:nowrap}
+.zad{display:none}
+@media(max-width:560px){.num{display:none}.zad{display:inline}}
+.ceny{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px}
+.ceny h3{font-size:22px;margin:0}
+.main{background:linear-gradient(150deg,#3a7fc8,#1d4f8a);color:#fff;border-radius:28px;padding:38px;box-shadow:var(--sh)}
+.main p{font-size:18px;margin-bottom:26px}
+.zl{font-size:clamp(64px,9vw,104px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:10px 0 8px;white-space:nowrap}
+.side{display:grid;gap:16px;grid-template-rows:1fr 1fr auto}
+.poz{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.poz b{font-size:36px;font-weight:800;white-space:nowrap;color:var(--blue2)}
+#info{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 26px;font-weight:600}
+#info li{display:flex;align-items:center;gap:9px}#info svg{color:var(--coral2)}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px;align-items:center}
+.big{font-size:21px;color:var(--mute);margin:0}
+.certs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.certs li{display:flex;gap:14px}
+.certs .bd{flex:none;width:50px;height:50px;border-radius:14px;background:#fff1ed;color:var(--coral2);display:grid;place-items:center}
+.certs b{display:block;line-height:1.25}.certs div span{color:var(--mute);font-size:15px;line-height:1.4;display:block;margin-top:4px}
+.tl{list-style:none;margin:60px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tl li{position:relative;border-top:3px solid #bcd6f1;padding:24px 20px 0 0}
+.tl li::before{content:"";position:absolute;top:-10px;left:0;width:17px;height:17px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px #fff}
+.tl li:last-child::before{background:var(--coral)}
+.tl b{display:block;font-size:24px;font-weight:800;line-height:1.2;margin-bottom:6px}.tl span{color:var(--mute);font-size:15px;line-height:1.45;display:block}
+.week{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.week li{background:#e3effc;border-radius:22px;padding:22px 24px}
+.week .ko{background:var(--navy);color:#fff}
+.week span{font-weight:600;font-size:15px}.week b{display:block;font-size:28px;font-weight:800;line-height:1.2}.week strong{font-size:19px;font-weight:700}
+.place{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.place .addr{margin:0}
+.dzwon{justify-self:end;text-align:right}.dzwon .tel{margin:0;font-size:clamp(34px,4.6vw,54px);white-space:nowrap;line-height:1.15}
+.dzwon span{color:#c5d6ea}
+@media(max-width:900px){.ceny,.ab{grid-template-columns:minmax(0,1fr)}.ab{gap:36px}.week{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tl{grid-template-columns:minmax(0,1fr);margin-top:44px}.tl li{border-top:0;border-left:3px solid #bcd6f1;padding:0 0 26px 24px;margin-left:8px}.tl li:last-child{padding-bottom:0}.tl li::before{top:5px;left:-10px}}
+@media(max-width:560px){section{padding:64px 0}.certs{grid-template-columns:minmax(0,1fr);gap:18px}.main{padding:28px 24px}.poz{padding:18px 20px}.week{gap:10px}.week li{padding:16px}.week b{font-size:24px}.week strong{font-size:17px}}
+header .btn,.poz b{flex:none}.bar .btn{justify-content:center}.dep h2{color:var(--navy)}.nb{white-space:nowrap}
+.place{flex-wrap:nowrap}.place .btn{flex:none}
+@media(max-width:760px){.dzwon{justify-self:start;text-align:left}}
+@media(max-width:560px){.place{flex-wrap:wrap}.poz b{font-size:30px}.tabs{border-radius:26px}.poz h3{font-size:19px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="w">
+<a class="logo" href="#start">
+<svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7fc8"/><stop offset="1" stop-color="#1d4f8a"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M20 9v10M20 19c-2 0-3 2-5 2-3 0-5 3-5 7 0 2 1 3 3 3 4 0 7-3 7-8M20 19c2 0 3 2 5 2 3 0 5 3 5 7 0 2-1 3-3 3-4 0-7-3-7-8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+<span>lek. Krzysztof Brzęcki<small>pulmonolog, specjalista chorób płuc</small></span>
+</a>
+<nav aria-label="Menu"><a href="#leczenie">Leczenie</a><a href="#badania">Badania</a><a href="#cennik">Cennik</a><a href="#lekarz">O lekarzu</a><a href="#opinie">Opinie</a><a href="#gabinety">Gabinety</a></nav>
+<a class="btn bp" href="tel:+48632788578" aria-label="Zadzwoń: 63 278 85 78"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="num">63 278 85 78</span><span class="zad">Zadzwoń</span></a>
+</div>
+</header>
+
+<main id="start">
+<div class="hero"><svg class="flow" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 C 120 100, 160 10, 260 12 S 520 90, 720 96 S 900 40, 980 50 S 1200 98, 1440 92"/></svg>
+<div class="w">
+<div>
+<span class="kick">Gabinet pulmonologiczny w Turku od 1994 roku</span>
+<h1>Lekarz chorób płuc, który ma czas Cię <em class="hl">wysłuchać</em></h1>
+<p class="lead">Astma, POChP, przewlekły kaszel i choroby oskrzeli. Wizyta ze spirometrią na miejscu, w Turku i w Kole.</p>
+<div class="row">
+<a class="btn bp" href="tel:+48632788578"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Zadzwoń: 63 278 85 78</a>
+<a class="play" href="#badania"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></i>Jak wygląda spirometria</a>
+</div>
+</div>
+<div class="vis"><svg class="lungs" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 30v60M100 90c-12 0-18 12-30 12-18 0-30 20-30 50 0 8 5 12 12 12 30 0 48-20 48-56M100 90c12 0 18 12 30 12 18 0 30 20 30 50 0 8-5 12-12 12-30 0-48-20-48-56"/></svg>
+<div class="ph"><img src="img/spacer.webp" alt="Uśmiechnięty mężczyzna oddycha głęboko na spacerze" style="object-position:78% 40%"></div>
+<div class="fl f1"><span class="stars">★★★★★</span><q>Pełen profesjonalizm. Lekarz bardzo fachowy, a przede wszystkim dobry człowiek.</q><small>Jacek P., opinia z Google</small></div>
+<div class="fl f2"><b>30+ lat</b>leczenia chorób płuc</div>
+</div>
+</div>
+</div>
+
+<div class="bar w">
+<div class="in rv">
+<div class="it"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><div><small>Rejestracja pon–czw 8.00–14.00</small><span>63 278 85 78</span></div></div>
+<div class="it"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><small>Turek</small><span>ul. Armii Krajowej 1</span></div></div>
+<div class="it"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><small>Koło</small><span>ul. Narutowicza 3</span></div></div>
+<a class="btn bb" href="#cennik">Zobacz cennik</a>
+</div>
+</div>
+
+<section id="leczenie">
+<div class="w">
+<div class="dep rv">
+<h2>W czym pomagam</h2>
+<div class="tiles" id="tiles"></div>
+</div>
+</div>
+</section>
+
+<section id="badania" class="after navy">
+<div class="w ex">
+<div class="im rv"><img src="img/spirometria-stock.webp" alt="Pacjent podczas badania spirometrycznego" width="1400" height="933"><div class="seal"><span>Badania<br>na miejscu</span></div></div>
+<div class="rv">
+<span class="kick">Diagnostyka w gabinecie</span>
+<h2>Spirometria podczas wizyty</h2>
+<p style="color:var(--mute)">Badanie według norm ERS i ATS. Wynik ocenia lekarz z europejskim certyfikatem spirometrii.</p>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Spirometria</button><button role="tab" aria-selected="false">Z próbą rozkurczową</button></div>
+<div id="exam"></div>
+</div>
+</div>
+</section>
+
+<section id="cennik" style="background:var(--soft)">
+<div class="w">
+<div class="head rv"><span class="kick">Cennik</span><h2>Ile kosztuje wizyta</h2></div>
+<div class="ceny rv">
+<div class="main"><h3>Wizyta u pulmonologa</h3><div class="zl">250 zł</div><p>Spirometria w ramach wizyty, bez dopłaty.</p><a class="btn bp" href="tel:+48632788578">Zadzwoń: 63 278 85 78</a></div>
+<div class="side"><div class="poz"><h3>Spirometria</h3><b>50 zł</b></div><div class="poz"><h3>Spirometria z próbą rozkurczową</h3><b>100 zł</b></div>
+<ul id="info"></ul></div>
+</div>
+<p class="inne rv">Ceny pozostałych usług podajemy telefonicznie, pod numerem <a href="tel:+48632788578">63 278 85 78</a>, lub podczas wizyty.</p>
+</div>
+</section>
+
+<section id="lekarz">
+<div class="w">
+<div class="ab rv">
+<div><span class="kick">O lekarzu</span><h2>lek. Krzysztof Brzęcki</h2><p class="big">Specjalista chorób płuc. Leczy pacjentów z Turku, Koła i okolic od ponad 30 lat.</p><img src="img/turek-gabinet.webp" alt="Gabinet w Turku" style="margin-top:28px;border-radius:24px;aspect-ratio:16/10;object-fit:cover;object-position:50% 62%;width:100%"></div>
+<ul class="certs" id="certs"></ul>
+</div>
+<ol class="tl rv" id="tl"></ol>
+</div>
+</section>
+
+<section id="opinie" style="background:var(--soft)">
+<div class="w">
+<div class="head c rv"><h2>Opinie o leczeniu</h2></div>
+<div class="rv-wrap rv">
+<div class="who" id="who"></div>
+<div class="vline"></div>
+<div class="quote"><svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18v-6a6 6 0 0 1 6-6v2a4 4 0 0 0-4 4h4v6zm10 0v-6a6 6 0 0 1 6-6v2a4 4 0 0 0-4 4h4v6z"/></svg><p id="qt"></p><span class="stars">★★★★★</span>
+<div class="sum"><div><b>5/5</b><span>8 z 9 ocen w RankingLekarzy</span></div><div><b>9 opinii</b><span>w Google, większość 5/5</span></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="gabinety">
+<div class="w">
+<div class="head c rv"><span class="kick">Gdzie przyjmuję</span><h2>Gabinety i godziny przyjęć</h2><p>Jeden numer do obu gabinetów: <span class="nb">63 278 85 78</span></p></div>
+<ol class="week rv" id="week"></ol>
+<div class="pl">
+<div class="place rv"><div><h3>Turek</h3><div class="addr">ul. Armii Krajowej 1<br>Budynek dostosowany do osób z niepełnosprawnościami</div></div>
+<a class="btn bp" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=ul.+Armii+Krajowej+1%2C+Turek">Wyznacz trasę</a></div>
+<div class="place rv"><div><h3>Koło</h3><div class="addr">ul. Narutowicza 3</div></div>
+<a class="btn bp" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=ul.+Narutowicza+3%2C+Ko%C5%82o">Wyznacz trasę</a></div>
+</div>
+<p class="near rv">Pacjenci dojeżdżają też z Konina, Kalisza, Uniejowa i okolic.</p>
+</div>
+</section>
+
+<section id="pytania" style="padding-top:0">
+<div class="w">
+<div class="head c rv"><span class="kick">Przed wizytą</span><h2>Najczęstsze pytania</h2></div>
+<div class="faq rv" id="faq"></div>
+<div class="cta rv" id="rejestracja">
+<div><h2>Umów wizytę u pulmonologa</h2><p>Rejestracja telefoniczna do gabinetu w Turku i w Kole.</p></div>
+<div class="dzwon"><a class="tel" href="tel:+48632788578">63 278 85 78</a><span>poniedziałek–czwartek, 8.00–14.00</span></div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="w">
+<div><b>Gabinet lekarski Krzysztof Brzęcki</b>Pulmonolog, specjalista chorób płuc<br>Turek · Koło</div>
+<div><b>Kontakt</b><a href="tel:+48632788578">tel. 63 278 85 78</a><a href="#gabinety">ul. Armii Krajowej 1, Turek</a><a href="#gabinety">ul. Narutowicza 3, Koło</a></div>
+<div><b>Informacje</b><a href="#start">Polityka prywatności (RODO)</a><a href="#start">Polityka cookies</a><a href="#start" id="ckopen">Ustawienia cookies</a></div>
+<div class="copy"><span>© 2027 Gabinet lekarski Krzysztof Brzęcki</span><span>Projekt i opieka: web-studio.pl</span></div>
+</div>
+</footer>
+
+<div class="ck" id="ck" role="dialog" aria-label="Zgoda na cookies">
+<b>Szanujemy Twoją prywatność</b><br>Używamy niezbędnych plików cookies. Statystyki i mapę Google włączymy tylko za Twoją zgodą.
+<div class="r"><button class="ok" id="cka">Akceptuję</button><button id="ckr">Tylko niezbędne</button></div>
+</div>
+
+<script>
+{
+const sv=(p,s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={bron:'<path d="M12 3v7M12 10l-6 5M12 10l6 5M6 15v5M6 15l-3 1M18 15v5M18 15l3 1"/>',
+net:'<circle cx="12" cy="12" r="9"/><path d="M5 6.5l14 11M19 6.5l-14 11M12 3v18M3 12h18"/>',
+coin:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>',
+man:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/>',
+lung:'<path d="M12 4v8M12 12c-2 0-3 2-5 2-2.5 0-4 2.5-4 6 0 1 .5 1.5 1.5 1.5C8 21.5 12 19 12 14M12 12c2 0 3 2 5 2 2.5 0 4 2.5 4 6 0 1-.5 1.5-1.5 1.5C16 21.5 12 19 12 14"/>',
+wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>',
+cough:'<circle cx="12" cy="12" r="8"/><path d="M8 15s1.5 1.5 4 1.5 4-1.5 4-1.5M9 9h.01M15 9h.01"/>',
+clip:'<path d="M9 4h6v3H9zM6 6h12v15H6z"/><path d="M9 12h6M9 16h4"/>',
+doc:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6M9 7h3"/>',
+smoke:'<path d="M3 16h14v3H3zM19 16v3M21 16v3M17 13c0-2 2-2 2-4s-2-2-2-4"/>',
+award:'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
+check:'<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>'};
+const tiles=[['lung','Astma','oskrzelowa'],['smoke','POChP','i rozedma płuc'],['cough','Przewlekły kaszel','szukanie przyczyny'],['wind','Zapalenie oskrzeli','przewlekłe'],['bron','Rozstrzenie oskrzeli','diagnostyka i leczenie'],['net','Choroby śródmiąższowe','płuc'],['clip','Ocena przed zabiegiem','chirurgicznym'],['doc','Opinie','dla innych lekarzy']];
+document.getElementById('tiles').innerHTML=tiles.map(([i,t,s])=>`<div class="tile">${sv(P[i],40)}${t}<span>${s}</span></div>`).join('');
+
+const ex=[{s:['Siedzisz wygodnie, na nos zakładamy klips.','Oddychasz spokojnie przez ustnik, potem bierzesz głęboki wdech.','Na polecenie wydmuchujesz powietrze najmocniej i najdłużej, jak możesz. Powtarzamy co najmniej 3 razy.'],w:'Przed badaniem: luźne ubranie, bez papierosów i alkoholu w dniu badania, bez dużego posiłku i wysiłku tuż przed wizytą.'},
+{s:['Najpierw wykonujemy zwykłą spirometrię.','Przyjmujesz wziewny lek rozszerzający oskrzela i czekasz około 15 minut.','Powtarzamy badanie. Porównanie wyników pokazuje, czy oskrzela reagują na lek.'],w:'Używasz inhalatorów? Przy umawianiu badania zapytaj, czy trzeba je wcześniej odstawić. Przygotowanie poza tym jak do spirometrii.'}];
+const tabs=[...document.querySelectorAll('.tabs button')],box=document.getElementById('exam');
+const show=k=>{tabs.forEach((b,j)=>b.setAttribute('aria-selected',j===k));box.innerHTML=`<ol class="steps">${ex[k].s.map(s=>`<li>${sv(P.check,22)}<span>${s}</span></li>`).join('')}</ol><div class="warn">${ex[k].w}</div>`};
+tabs.forEach((b,k)=>b.addEventListener('click',()=>show(k)));show(0);
+
+const certs=[['European Spirometry Driving Licence','Certyfikat European Respiratory Society z wykonywania i oceny spirometrii'],['Specjalizacja II stopnia','Choroby płuc'],['Polskie Towarzystwo Chorób Płuc','Członek towarzystwa'],['European Respiratory Society','Członek towarzystwa']];
+document.getElementById('certs').innerHTML=certs.map(([t,d])=>`<li><span class="bd">${sv(P.award,26)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('');
+document.getElementById('info').innerHTML=[['coin','Płatność gotówką lub kartą'],['clip','Wizyty prywatne, bez NFZ'],['man','Tylko pacjenci dorośli']].map(([i,t])=>`<li>${sv(P[i],24)}${t}</li>`).join('');
+
+const tl=[['1991','Akademia Medyczna im. Karola Marcinkowskiego w Poznaniu'],['1992–1999','Oddział Chorób Płuc SP ZOZ w Turku, do funkcji p.o. ordynatora'],['1999','Specjalizacja II stopnia z chorób płuc'],['2000–2016','Niepubliczny Pulmonologiczny Zakład Opieki Zdrowotnej w Turku'],['Dziś','Własny gabinet w Turku i w Kole']];
+document.getElementById('tl').innerHTML=tl.map(([y,t])=>`<li><b>${y}</b><span>${t}</span></li>`).join('');
+
+const ops=[['O leczeniu astmy','RankingLekarzy','Bardzo uprzejmy lekarz, który wyprowadził mnie na prostą jeśli chodzi o moją astmę wraz z alergią. Każdy objaw, który pojawia się pomiędzy wizytami, jest wyjaśniany, wraz z podaniem możliwych przyczyn.'],
+['Jacek P.','Google','Pełen profesjonalizm. Lekarz bardzo fachowy, a przede wszystkim dobry i wspaniały człowiek.'],
+['O rozmowie z lekarzem','RankingLekarzy','Bardzo kompetentny, spokojny, uprzejmy, potrafi wysłuchać pacjenta. Konkretna rozmowa i opinia na temat choroby. Omówienie sposobu leczenia.'],
+['O diagnozie','RankingLekarzy','Profesjonalizm, trafność stawianej diagnozy oraz skuteczność leczenia. Do tego uprzejmość, cierpliwość i rzetelność w uzmysławianiu pacjentowi jego problemu.']];
+const who=document.getElementById('who'),qt=document.getElementById('qt');
+who.innerHTML=ops.map(([n,s],i)=>`<button aria-pressed="${i===0}"><span class="av">${s[0]}</span><span><b>${n}</b><small>opinia z ${s}</small></span></button>`).join('');
+const bs=[...who.children];let cur=0,tm;
+const pick=i=>{cur=i;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));qt.textContent=ops[i][2]};
+bs.forEach((b,i)=>b.addEventListener('click',()=>{pick(i);clearInterval(tm)}));pick(0);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setInterval(()=>pick((cur+1)%ops.length),6000);
+
+document.getElementById('week').innerHTML=[['Poniedziałek','Turek','8.00–13.00'],['Wtorek','Turek','8.00–17.00'],['Środa','Koło','13.00–17.00'],['Czwartek','Turek','8.00–13.00']].map(([d,m,h])=>`<li class="${m==='Koło'?'ko':''}"><span>${d}</span><b>${m}</b><strong>${h}</strong></li>`).join('');
+
+const faq=[['Co zabrać na wizytę?','Wcześniejsze wyniki badań, wypisy ze szpitala, zdjęcia RTG lub opisy tomografii oraz listę przyjmowanych leków, także inhalatorów.'],
+['Jak się przygotować do spirometrii?','Luźne ubranie, bez papierosów i alkoholu w dniu badania, bez obfitego posiłku i intensywnego wysiłku tuż przed wizytą.'],
+['Dojeżdżam z Konina lub Kalisza. Który gabinet wybrać?','Z Konina najbliżej jest do Koła (środy), z Kalisza do Turku (poniedziałek, wtorek, czwartek).'],
+['Jak umówić wizytę?','Telefonicznie pod numerem 63 278 85 78 od poniedziałku do czwartku w godzinach 8.00–14.00. To jeden numer do obu gabinetów.'],
+['Ile kosztuje wizyta i jak zapłacić?','Wizyta kosztuje 250 zł, a spirometria jest w jej ramach. Zapłacisz gotówką lub kartą.'],
+['Czy lekarz przyjmuje na NFZ i czy przyjmuje dzieci?','Wizyty są tylko prywatne. Lekarz przyjmuje wyłącznie osoby dorosłe.']];
+document.getElementById('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const ck=document.getElementById('ck'),hide=()=>ck.style.display='none';
+document.getElementById('cka').addEventListener('click',hide);document.getElementById('ckr').addEventListener('click',hide);
+document.getElementById('ckopen').addEventListener('click',e=>{e.preventDefault();ck.style.display='block'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
+<script>setTimeout(function(){if(sessionStorage.getItem("otw1"))return;sessionStorage.setItem("otw1","1");fetch("/api/otwarcie?p=brzecki-1",{method:"POST",keepalive:true}).catch(function(){})},4000)</script>
+</body>
+</html>
