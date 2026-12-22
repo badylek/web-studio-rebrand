@@ -32,7 +32,7 @@ const IKONY = {
 const ik = (n) => new Html(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONY[n]}"/></svg>`);
 const LOGO = new Html(`<svg viewBox="0 0 120 96" role="img" aria-label="web-studio.pl"><path fill="#151a52" d="M27.1 90.4 6.1 29.2h17.3l14.8 44.2-6-.1 16.4-44.1h14.6l14 35.5.9 25.7H70L53 43.1h5.8L41.7 90.4z"/><path fill="#d02424" d="M76.4 64.7 96.2 5.6h17.7L84.6 90.4h-7.3z"/></svg>`);
 
-const zl = (gr) => (gr / 100).toLocaleString('pl-PL', { minimumFractionDigits: gr % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' zł';
+const zl = (gr) => (gr / 100).toLocaleString('pl-PL', { minimumFractionDigits: gr % 100 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0zł';
 const grosze = (t) => Math.round(parseFloat(String(t).replace(/[^\d.,-]/g, '').replace(',', '.') || 0) * 100);
 const dzis = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
 const dni = (d) => Math.round((Date.parse(d) - Date.parse(dzis())) / 86400000);

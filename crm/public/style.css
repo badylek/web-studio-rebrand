@@ -40,6 +40,7 @@ main { margin: 68px 0 0 212px; padding: 28px; }
 .karta .btn:not(.czarny):hover { background: var(--czarny-10); }
 .nazwa { border: 0; padding: 0; background: none; font: inherit; text-align: left; cursor: pointer; text-decoration: none; overflow-wrap: anywhere; }
 .nazwa:hover { text-decoration: underline; text-underline-offset: 3px; }
+td .nazwa { overflow-wrap: break-word; }
 
 /* status = kropka + tekst, etykieta = lawendowa pigułka */
 .st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 400 var(--t12) Inter, sans-serif; color: var(--tekst-2); }
