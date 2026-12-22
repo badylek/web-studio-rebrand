@@ -165,6 +165,18 @@ dialog form > header h2 { font: 600 var(--t24) Inter, sans-serif; }
 .pola label select { margin-left: -4px; width: calc(100% + 4px); }
 .pola label textarea { min-height: 60px; }
 .pola label.zazn { display: flex; align-items: center; gap: 8px; cursor: pointer; font: 400 var(--t14) Inter, sans-serif; color: var(--czarny); }
+/* Lista wyboru w stylu CRM. Przeglądarka bez base-select (np. Firefox) pokaże swoją zwykłą. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; cursor: pointer; }
+  .pola label select { margin-left: 0; width: 100%; }
+  select::picker-icon { content: ""; flex: none; width: 6px; height: 6px; margin: -4px 4px 0 auto; border: solid var(--tekst-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+  ::picker(select) { margin: 6px 0; padding: 6px; max-height: 320px; overflow-y: auto; border: 1px solid var(--czarny-10); border-radius: var(--r16); background: var(--tlo-1); box-shadow: var(--cien-okno); }
+  option { padding: 8px 12px; border-radius: var(--r12); font: 400 var(--t14) Inter, sans-serif; color: var(--czarny); cursor: pointer; white-space: normal; }
+  option:is(:hover, :focus-visible) { background: var(--czarny-4); outline: none; }
+  option:checked { background: var(--kafel-2); }
+  option::checkmark { order: 1; margin-left: auto; }
+}
 dialog footer { position: sticky; bottom: 0; background: var(--tlo-1); padding: 12px 32px 28px; display: flex; flex-direction: row-reverse; gap: 12px; }
 dialog footer .btn { flex: 1; min-height: 40px; border-radius: var(--r16); }
 .blad { color: var(--czerwony-t); }
