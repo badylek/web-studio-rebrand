@@ -17,6 +17,7 @@ const IKONY = {
   ludzie: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   tablica: 'M3 3h18v18H3zM9 3v18M15 3v18M3 8h18',
   projekt: 'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  glob: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
   odnow: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
   zadanie: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10',
   lupa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5',
@@ -90,6 +91,7 @@ const TYPY = { lead: ['Zapytanie', 'nieb'], klient: ['Klient', 'ziel'], byly: ['
 const ETAPY = { nowe: ['Nowe zapytanie', 'nieb'], rozmowa: ['Rozmowa', 'zolt'], wycena: ['Wycena wysłana', 'roz'], wygrane: ['Wygrane', 'ziel'], przegrane: ['Przegrane', ''] };
 const STATUSY = { w_trakcie: ['W trakcie', 'nieb'], materialy: ['Oczekiwanie na materiały', 'zolt'], zakonczony: ['Zakończony', 'ziel'], wstrzymany: ['Wstrzymany', ''] };
 const RODZAJE = { domena: ['Domena'], hosting: ['Hosting'], poczta: ['Poczta'], opieka: ['Opieka'], inne: ['Inne'] };
+const DO_PRZYPISANIA = 'Do przypisania'; // taka sama nazwa jak w worker/index.js
 const DOSTAWCY = ['Hostido', 'OVH', 'HRD', 'Cyber_Folks'];
 const ZRODLA = ['e-mail', 'telefon', 'strona WWW', 'polecenie', 'Facebook', 'wizytówka Google', 'inne'];
 const opcje = (slownik) => Object.entries(slownik).map(([k, [n]]) => [k, n]);
@@ -542,6 +544,22 @@ const WIDOKI = {
         'Brak projektów w tej zakładce.')}</section>`;
   },
 
+  // Ta sama tabela co Odnowienia, tylko domeny i bez rozliczeń
+  async domeny() {
+    const l = zapamietaj('odnowienia', await api('odnowienia')).filter((o) => o.rodzaj === 'domena').sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+    const tab = stan.tab.domeny ?? '';
+    const bez = (o) => o.kontakt === DO_PRZYPISANIA;
+    const miejsca = [...new Set(l.map((o) => o.dostawca).filter(Boolean))].sort();
+    const w = l.filter((o) => (!tab || (tab === 'bez' ? bez(o) : o.dostawca === tab)) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca, o.serwer, o.notatka));
+    return h`${zakladki('domeny', [['', 'Wszystkie', l.length], ['bez', 'Bez klienta', l.filter(bez).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], dodajBtn('odnowienia', 'Dodaj domenę'))}
+      <section><div class="narz">${szukajka('Domena, klient lub serwer')}<span class="suma">Domen: <b>${w.length}</b></span></div>
+      ${tabela(['Domena', 'Klient', 'Kupiona w', 'Serwer', 'Do kiedy'],
+        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa),
+          bez(o) ? h`<button class="btn" data-edytuj="odnowienia" data-id="${o.id}">Wybierz klienta</button> <span class="szary">${o.notatka}</span>` : linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })),
+          gdzie(o.dostawca), o.serwer && h`<button class="nazwa" data-szukaj="${o.serwer}" title="Pokaż wszystko z tego serwera">${o.serwer}</button>`, termin(o.termin)]),
+        'Nie ma tu żadnej domeny.')}</section>`;
+  },
+
   async odnowienia() {
     const l = zapamietaj('odnowienia', await api('odnowienia'));
     const tab = stan.tab.odnowienia ?? '';
@@ -592,7 +610,7 @@ const WIDOKI = {
   },
 };
 
-const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
   const poz = ([k, n, i]) => h`<a class="poz-m" href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`;
@@ -665,6 +683,9 @@ app.addEventListener('click', (e) => {
   const d = el.dataset;
   if (d.tab) {
     stan.tab[d.tab] = d.k;
+    rysuj();
+  } else if (d.szukaj) {
+    stan.szukaj = d.szukaj;
     rysuj();
   } else if (d.dodaj) otworz(d.dodaj, d.kontakt ? { kontakt_id: d.kontakt } : d.dodaj === 'zadania' ? { termin: dzis() } : {});
   else if (d.edytuj) otworz(d.edytuj, dane[d.edytuj].get(d.id));

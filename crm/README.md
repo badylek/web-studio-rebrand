@@ -1,6 +1,6 @@
 # CRM web-studio.pl
 
-Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
+Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, domeny (te same wpisy co odnowienia, tylko prosta lista), odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
 
 ## Uruchomienie lokalnie
 
