@@ -311,26 +311,54 @@ async function odnow(env, id) {
   return { termin };
 }
 
+// Pusty, „brak” albo „-” w polu NIP nie może połączyć różnych klientów
+const nipKlucz = (v) => {
+  const n = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^PL(?=\d{10}$)/, '');
+  return n.replace(/\D/g, '').length >= 8 ? n : '';
+};
+const nazwaKlucz = (k) => (k.firma || k.nazwa).toLowerCase().replace(/\s+/g, ' ').trim();
+// Ten sam NIP to ten sam klient. Gdy któraś strona nie ma NIP-u, decyduje e-mail albo nazwa.
+// Dwie firmy z różnymi NIP-ami i wspólnym e-mailem zostają osobno.
+const tenSam = (a, b) => {
+  const na = nipKlucz(a.nip);
+  const nb = nipKlucz(b.nip);
+  if (na && nb) return na === nb;
+  return (!!a.email && a.email === b.email) || nazwaKlucz(a) === nazwaKlucz(b);
+};
+
 async function importuj(env, wiersze) {
   if (!Array.isArray(wiersze) || wiersze.length > 1000) throw new Blad('Importuj maksymalnie 1000 wierszy naraz');
-  const { results } = await env.DB.prepare('SELECT nazwa, firma, email, nip FROM kontakty').all();
-  const klucze = (k) =>
-    [k.nip && 'n' + cyfry(k.nip), k.email && 'e' + k.email.toLowerCase(), !k.nip && !k.email && 'f' + `${k.firma}|${k.nazwa}`.toLowerCase()].filter(Boolean);
-  const znane = new Set(results.flatMap(klucze));
-  const kroki = [];
+  const { results: znani } = await env.DB.prepare('SELECT id, nazwa, firma, email, telefon, nip, ostatni_kontakt FROM kontakty').all();
+  const nowi = new Set();
+  const zmiany = new Map();
   let pominiete = 0;
   for (const x of wiersze) {
     const firma = tekst(x?.firma);
     const w = { nazwa: tekst(x?.nazwa) || firma, firma, email: tekst(x?.email).toLowerCase(), telefon: tekst(x?.telefon, 60), nip: tekst(x?.nip, 20), notatki: tekst(x?.notatki, 2000), ostatni_kontakt: DATA(x?.ostatni_kontakt), zrodlo: tekst(x?.zrodlo, 60) || 'import' };
-    if (!w.nazwa || klucze(w).some((k) => znane.has(k))) {
+    if (!w.nazwa) {
       pominiete++;
       continue;
     }
-    klucze(w).forEach((k) => znane.add(k));
-    kroki.push(wstaw(env, 'kontakty', { id: crypto.randomUUID(), ...w, typ: 'klient' }));
+    const k = znani.find((z) => tenSam(z, w));
+    if (!k) {
+      const nowy = { id: crypto.randomUUID(), ...w, typ: 'klient' };
+      znani.push(nowy);
+      nowi.add(nowy);
+      continue;
+    }
+    // Znany klient: uzupełniamy puste pola i nowszą datę kontaktu
+    const brak = {};
+    for (const p of ['email', 'telefon', 'nip']) if (!k[p] && w[p]) brak[p] = w[p];
+    if (w.ostatni_kontakt && w.ostatni_kontakt > (k.ostatni_kontakt || '')) brak.ostatni_kontakt = w.ostatni_kontakt;
+    Object.assign(k, brak);
+    if (nowi.has(k) || !Object.keys(brak).length) pominiete++;
+    else zmiany.set(k.id, { ...zmiany.get(k.id), ...brak });
   }
-  if (kroki.length) await env.DB.batch([...kroki, wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${kroki.length}`)]);
-  return { dodane: kroki.length, pominiete };
+  const kroki = [...nowi].map((k) => wstaw(env, 'kontakty', k));
+  for (const [id, w] of zmiany) kroki.push(zapisz(env, 'kontakty', id, w));
+  if (nowi.size) kroki.push(wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${nowi.size}`));
+  if (kroki.length) await env.DB.batch(kroki);
+  return { dodane: nowi.size, uzupelnione: zmiany.size, pominiete };
 }
 
 async function eksport(env) {
@@ -371,14 +399,15 @@ async function api(request, env, sciezka) {
     const { lista } = await dane();
     // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
     if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
-    // Znanych nie odpytujemy drugi raz, dzięki temu przerwane pobieranie szybko rusza dalej
-    const { results } = await env.DB.prepare('SELECT firma, nip FROM kontakty').all();
-    const nipy = new Set(results.map((k) => cyfry(k.nip)).filter(Boolean));
-    const firmy = new Set(results.map((k) => k.firma.toLowerCase()).filter(Boolean));
-    const nowi = lista.filter((k) => !(cyfry(k?.nip) ? nipy.has(cyfry(k.nip)) : firmy.has(tekst(k?.nazwa).toLowerCase())));
-    const { wynik, nieudane } = await kontrahenci(env, nowi);
-    const { dodane } = await importuj(env, wynik);
-    return json({ dodane, pominiete: lista.length - dodane - nieudane.length, nieudane });
+    // Klientów z kompletem danych nie odpytujemy drugi raz, więc przerwane pobieranie szybko rusza dalej
+    const { results } = await env.DB.prepare("SELECT nazwa, firma, email, nip, ostatni_kontakt FROM kontakty WHERE email <> ''").all();
+    const doPobrania = lista.filter((k) => {
+      const f = { nazwa: tekst(k?.nazwa), nip: k?.nip };
+      return !results.some((z) => tenSam(z, f) && (z.ostatni_kontakt || '') >= tekst(k?.data));
+    });
+    const { wynik, nieudane } = await kontrahenci(env, doPobrania);
+    const r = await importuj(env, wynik);
+    return json({ ...r, pominiete: r.pominiete + lista.length - doPobrania.length, nieudane });
   }
   if (m === 'POST' && zasob === 'szybkie') {
     const d = await dane();

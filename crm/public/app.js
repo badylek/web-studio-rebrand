@@ -308,7 +308,7 @@ const zIfirmy = () => {
   return pokazOkno(
     'Pobierz klientów z iFirmy',
     h`${pole(['od', 'Faktury od roku', { opcje: Array.from({ length: 12 }, (_, i) => [String(rok - i), String(rok - i)]), dom: String(rok - 3) }], {}, {})}
-      <p class="szary">Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci. Data ostatniej faktury wpisze się jako ostatni kontakt. W iFirmie nic się nie zmieni.</p>
+      <p class="szary">Klienci, którzy już są w CRM, nie zdublują się, uzupełnią się tylko ich brakujące dane. Data ostatniej faktury wpisze się jako ostatni kontakt. W iFirmie nic się nie zmieni.</p>
       <p class="szary" id="postep" role="status"></p>`,
     h`<button class="btn czarny" type="submit">Pobierz</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {
@@ -322,8 +322,9 @@ const zIfirmy = () => {
           dalej = w.dalej;
         }
       }
-      let lista = [...klienci.values()];
+      let lista = [...klienci.values()].sort((a, b) => (a.data < b.data ? 1 : -1)); // najnowsze dane pierwsze
       const razem = lista.length;
+      let uzupelnione = 0;
       let dodane = 0;
       let pominiete = 0;
       // Małe porcje zapisują się od razu. Kogo nie udało się pobrać, próbujemy jeszcze dwa razy.
@@ -334,19 +335,20 @@ const zIfirmy = () => {
         }
         const nieudane = [];
         for (let i = 0; i < lista.length; i += 5) {
-          postep(`Pobieram dane klientów: ${dodane + pominiete} z ${razem}`);
+          postep(`Pobieram dane klientów: ${dodane + uzupelnione + pominiete} z ${razem}`);
           const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 5) });
           dodane += w.dodane;
+          uzupelnione += w.uzupelnione;
           pominiete += w.pominiete;
           nieudane.push(...w.nieudane);
         }
         lista = nieudane;
       }
       if (lista.length) {
-        postep(`Dodano: ${dodane}, pominięto: ${pominiete}.`);
+        postep(`Dodano: ${dodane}, uzupełniono: ${uzupelnione}, bez zmian: ${pominiete}.`);
         throw new Error(`iFirma nie oddała danych ${lista.length} klientów. Kliknij „Pobierz” ponownie za kilka minut, pobrani już się zapisali.`);
       }
-      toast(`Dodano: ${dodane}, pominięto: ${pominiete}`);
+      toast(`Dodano: ${dodane}, uzupełniono: ${uzupelnione}, bez zmian: ${pominiete}`);
     }
   );
 };
@@ -355,7 +357,7 @@ function importuj() {
   const form = pokazOkno(
     'Importuj klientów z pliku',
     h`<label>Plik CSV<input type="file" name="plik" accept=".csv,.txt,text/csv" required></label>
-      <p class="szary">Pierwszy wiersz pliku powinien zawierać nazwy kolumn. Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci.</p>
+      <p class="szary">Pierwszy wiersz pliku powinien zawierać nazwy kolumn. Klienci, którzy już są w CRM, nie zdublują się, uzupełnią się tylko ich brakujące dane.</p>
       <div id="mapa"></div>`,
     h`<button class="btn czarny" type="submit">Importuj</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {

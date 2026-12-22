@@ -148,7 +148,7 @@ test('zadania: zaległe widać na pulpicie, zrobione znikają', async () => {
 
 test('import pomija duplikaty, eksport zawiera wszystko', async () => {
   const wiersze = [{ firma: 'Firma A', nip: '111-222-33-44' }, { firma: 'Firma A sp. z o.o.', nip: '1112223344' }, { firma: 'Firma B', email: 'ola@example.com' }, { firma: '' }];
-  assert.deepEqual((await api('import', 'POST', { wiersze })).d, { dodane: 1, pominiete: 3 });
+  assert.deepEqual((await api('import', 'POST', { wiersze })).d, { dodane: 1, uzupelnione: 0, pominiete: 3 });
   const { d } = await api('eksport');
   assert.ok(d.kontakty.some((k) => k.firma === 'Firma A'));
   assert.ok(!('sesje' in d));
@@ -162,12 +162,29 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(b.d.dalej, false);
   const lista = [a.d.faktury[0], b.d.faktury[0], { id: 'PADA', nazwa: 'PADA', data: '2026-03-01' }];
   const nieudane = [lista[2]];
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, pominiete: 0, nieudane });
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, pominiete: 2, nieudane });
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, uzupelnione: 0, pominiete: 0, nieudane });
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, uzupelnione: 0, pominiete: 2, nieudane });
   const zuk = (await api('kontakty')).d.find((k) => k.nip === '1111111111');
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');
   assert.equal(zuk.zrodlo, 'iFirma');
+});
+
+test('import: łączy tego samego klienta, nie skleja różnych', async () => {
+  const w = (o) => ({ telefon: '', ...o });
+  const a = await api('import', 'POST', { wiersze: [
+    w({ firma: 'Alfa', nip: '222-222-22-22', ostatni_kontakt: '2021-05-01' }),
+    w({ firma: 'Beta', nip: '3333333333', email: 'wspolny@example.com' }),
+    w({ firma: 'Gama', nip: '4444444444', email: 'wspolny@example.com' }),
+    w({ firma: 'Osoba Pierwsza', nip: '-' }),
+    w({ firma: 'Osoba Druga', nip: '-' }),
+  ] });
+  assert.deepEqual(a.d, { dodane: 5, uzupelnione: 0, pominiete: 0 });
+  const b = await api('import', 'POST', { wiersze: [w({ firma: 'Alfa Nowa', nip: 'PL2222222222', email: 'alfa@example.com', ostatni_kontakt: '2026-05-01' })] });
+  assert.deepEqual(b.d, { dodane: 0, uzupelnione: 1, pominiete: 0 });
+  const alfa = (await api('kontakty')).d.find((k) => k.firma === 'Alfa');
+  assert.equal(alfa.email, 'alfa@example.com');
+  assert.equal(alfa.ostatni_kontakt, '2026-05-01');
 });
 
 test('po 5 błędnych hasłach logowanie jest zablokowane', async () => {
