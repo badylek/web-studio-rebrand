@@ -40,7 +40,7 @@ Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. N
 
 ## Terminy z OVH i HRD
 
-Przycisk „Odśwież terminy” w Odnowieniach czyta daty wygaśnięcia. Niczego nie zamawia ani nie odnawia. Nowe usługi trafiają pod kontakt „Do przypisania”. Hostido wpisuje się ręcznie.
+Przycisk „Odśwież terminy” w Odnowieniach czyta daty wygaśnięcia. Niczego nie zamawia ani nie odnawia. Nowe usługi z OVH trafiają pod kontakt „Do przypisania”. Konto HRD jest wspólne z drugą osobą, więc stamtąd aktualizują się tylko domeny, które już są w CRM. Hostido wpisuje się ręcznie.
 
 Sekrety dodaj w tym samym miejscu co iFirmę:
 

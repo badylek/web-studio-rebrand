@@ -357,12 +357,12 @@ const zIfirmy = () => {
 const odswiezTerminy = () =>
   pokazOkno(
     'Odśwież terminy',
-    h`${pole(['skad', 'Skąd', { opcje: [['ovh', 'OVH: domeny i hostingi'], ['hrd', 'HRD: domeny']] }], {}, {})}
-      <p class="szary">Terminy usług, które są w CRM, zaktualizują się. Nowe trafią pod kontakt „Do przypisania”, gdzie wybierzesz klienta. U dostawcy nic się nie zmieni.</p>
+    h`${pole(['skad', 'Skąd', { opcje: [['ovh', 'OVH: domeny i hostingi'], ['hrd', 'HRD: tylko domeny, które są w CRM']] }], {}, {})}
+      <p class="szary">Terminy usług, które są w CRM, zaktualizują się. Nowe z OVH trafią pod kontakt „Do przypisania”, gdzie wybierzesz klienta. Z HRD nowe się nie dodają, bo to wspólne konto. U dostawcy nic się nie zmieni.</p>
       <p class="szary" id="postep" role="status"></p>`,
     h`<button class="btn czarny" type="submit">Odśwież</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {
-      const s = { dodane: 0, zmienione: 0, bez_zmian: 0, nieudane: [] };
+      const s = { dodane: 0, zmienione: 0, bez_zmian: 0, obce: 0, nieudane: [] };
       $('#postep', f).textContent = 'Czytam terminy, to potrwa do pół minuty.';
       const bledy = [];
       let udane = 0;
@@ -381,7 +381,7 @@ const odswiezTerminy = () =>
         if (udane) rysuj();
         throw new Error((udane ? `Część pobrana: dodano ${s.dodane}, zmieniono ${s.zmienione}. ` : '') + bledy.join(' '));
       }
-      toast(`Dodano: ${s.dodane}, zmieniono: ${s.zmienione}, bez zmian: ${s.bez_zmian}${s.nieudane.length ? `, bez daty: ${s.nieudane.join(', ')}` : ''}`);
+      toast(`Dodano: ${s.dodane}, zmieniono: ${s.zmienione}, bez zmian: ${s.bez_zmian}${s.obce ? `, spoza CRM: ${s.obce}` : ''}${s.nieudane.length ? `, bez daty: ${s.nieudane.join(', ')}` : ''}`);
     }
   );
 function importuj() {

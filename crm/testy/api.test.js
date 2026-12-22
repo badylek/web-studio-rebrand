@@ -219,27 +219,28 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(zuk.zrodlo, 'iFirma');
 });
 
-test('HRD: aktualizuje terminy, nowe domeny do przypisania, tylko odczyt', async () => {
+test('HRD: aktualizuje znane domeny, cudzych nie dodaje, tylko odczyt', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient domeny' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'Stara.pl', termin: '2026-05-01', cena: 10000, oplacone: 1 })).d.id;
-  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 1, zmienione: 1, bez_zmian: 0, nieudane: ['znikla.pl'] });
+  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, obce: 1, zmienione: 1, bez_zmian: 0, nieudane: [] });
   const l = (await api('odnowienia')).d;
   const stara = l.find((x) => x.id === o);
   assert.deepEqual([stara.termin, stara.dostawca, stara.oplacone, stara.cena, stara.kontakt_id], ['2027-05-01', 'HRD', 0, 10000, k]);
-  assert.equal(l.find((x) => x.nazwa === 'nowa.pl').kontakt, 'Do przypisania');
-  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, zmienione: 0, bez_zmian: 2, nieudane: ['znikla.pl'] });
+  assert.ok(!l.some((x) => x.nazwa === 'nowa.pl'));
+  await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'nowa.pl', dostawca: 'HRD', termin: '2027-06-01' });
+  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, obce: 0, zmienione: 0, bez_zmian: 2, nieudane: [] });
   assert.ok(hrdZapytania.every((t) => /<(login|list|info)>/.test(t) && !/<(renew|create|update|delete|transfer)/.test(t)));
 });
 
 test('OVH: domeny i hostingi, wpis z HRD zostaje bez zmian', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient OVH' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'ovh-stara.pl', termin: '2027-07-01', oplacone: 1 })).d.id;
-  assert.deepEqual((await api('ovh/domena', 'POST')).d, { dodane: 1, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
+  assert.deepEqual((await api('ovh/domena', 'POST')).d, { dodane: 1, obce: 0, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
   const brakPrawa = await api('ovh/hosting', 'POST');
   assert.equal(brakPrawa.status, 502);
   assert.match(brakPrawa.d.blad, /nie ma prawa odczytu.*NOT_GRANTED_CALL/);
   bezHostingu = false;
-  assert.deepEqual((await api('ovh/hosting', 'POST')).d, { dodane: 1, zmienione: 0, bez_zmian: 0, nieudane: [] });
+  assert.deepEqual((await api('ovh/hosting', 'POST')).d, { dodane: 1, obce: 0, zmienione: 0, bez_zmian: 0, nieudane: [] });
   const l = (await api('odnowienia')).d;
   const stara = l.find((x) => x.id === o);
   assert.deepEqual([stara.dostawca, stara.oplacone, stara.kontakt_id], ['OVH', 1, k]);

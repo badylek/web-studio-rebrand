@@ -365,7 +365,7 @@ async function importuj(env, wiersze) {
 
 // Terminy usług prosto od dostawcy. Nowe usługi czekają pod kontaktem „Do przypisania”, aż wybierzesz klienta.
 const DO_PRZYPISANIA = 'Do przypisania';
-async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }) {
+async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }, dodawaj = true) {
   const { results: znane } = await env.DB.prepare('SELECT id, kontakt_id, nazwa, dostawca, termin FROM odnowienia WHERE rodzaj = ?').bind(rodzaj).all();
   const kroki = [];
   const nowe = [];
@@ -386,7 +386,7 @@ async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }) {
       kroki.push(zapisz(env, 'odnowienia', o.id, w));
     }
   }
-  if (nowe.length) {
+  if (dodawaj && nowe.length) {
     let k = await env.DB.prepare('SELECT id FROM kontakty WHERE nazwa = ?').bind(DO_PRZYPISANIA).first();
     if (!k) {
       k = { id: crypto.randomUUID() };
@@ -395,7 +395,7 @@ async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }) {
     for (const d of nowe) kroki.push(wstaw(env, 'odnowienia', { id: crypto.randomUUID(), kontakt_id: k.id, rodzaj, dostawca, ...d }));
   }
   if (kroki.length) await env.DB.batch(kroki);
-  return { dodane: nowe.length, zmienione, bez_zmian: uslugi.length - nowe.length - zmienione, nieudane };
+  return { dodane: dodawaj ? nowe.length : 0, obce: dodawaj ? 0 : nowe.length, zmienione, bez_zmian: uslugi.length - nowe.length - zmienione, nieudane: dodawaj ? nieudane : nieudane.filter((n) => znane.some((z) => z.nazwa.trim().toLowerCase() === n)) };
 }
 
 async function eksport(env) {
@@ -428,7 +428,8 @@ async function api(request, env, sciezka) {
   if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
   if (m === 'GET' && zasob === 'eksport') return eksport(env);
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
-  if (m === 'POST' && zasob === 'hrd') return json(await odDostawcy(env, 'HRD', 'domena', await domenyHrd(env)));
+  // Konto HRD jest wspólne z drugą osobą, więc nieznanych domen nie dodajemy
+  if (m === 'POST' && zasob === 'hrd') return json(await odDostawcy(env, 'HRD', 'domena', await domenyHrd(env), false));
   if (m === 'POST' && zasob === 'ovh') {
     const rodzaj = Z('domena', 'hosting')(id);
     return json(await odDostawcy(env, 'OVH', rodzaj, await uslugiOvh(env, rodzaj)));
