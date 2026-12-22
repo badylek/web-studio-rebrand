@@ -38,7 +38,7 @@ small .nazwa { font-weight: 400; }
 
 /* karta: treść ma ten sam margines co nagłówek */
 .card { gap: 1rem; padding-block: 1.25rem; --bok: 1.5rem; }
-.card > :not(header, footer, section) { margin-inline: var(--bok); padding-inline: 0; }
+.card > :not(header, footer, section, .badge) { margin-inline: var(--bok); padding-inline: 0; }
 .card > header { display: flex; align-items: center; gap: .5rem; min-height: 2rem; }
 .card > header > .btn { margin-left: auto; }
 .card > header h2 { font-weight: 600; }
@@ -79,6 +79,7 @@ main.z-panelem { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap
 .kol.cel { background: var(--sidebar-accent); }
 .karty { display: grid; gap: .5rem; }
 .szansa { cursor: grab; gap: .5rem; padding-block: 1rem; --bok: 1rem; justify-items: start; overflow-wrap: anywhere; }
+.szansa > .badge { margin-inline: var(--bok); }
 .szansa.ciag { opacity: .4; }
 .szansa .not { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .75rem; color: var(--muted-foreground); }
 .szansa .os { font-size: .75rem; }
