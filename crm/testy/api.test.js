@@ -23,6 +23,7 @@ const hrdZapytania = [];
 let hrdDaty = { 'stara.pl': '2027-05-01 10:00:00', 'nowa.pl': '2027-06-01 10:00:00', 'znikla.pl': null };
 let hrd;
 let ovh;
+let bezHostingu = true;
 let ciastko = '';
 
 const api = async (sciezka, metoda = 'GET', cialo, naglowki = {}) => {
@@ -87,6 +88,7 @@ before(async () => {
     const odp = (kod, o) => res.writeHead(kod).end(JSON.stringify(o));
     if (req.method !== 'GET' || h['x-ovh-signature'] !== podpis || h['x-ovh-application'] !== 'ak' || h['x-ovh-consumer'] !== 'ck') return odp(403, {});
     if (req.url === '/1.0/domain') return odp(200, ['ovh-stara.pl', 'nowa.pl', 'wygasla.pl']);
+    if (req.url === '/1.0/hosting/web' && bezHostingu) return odp(403, { errorCode: 'NOT_GRANTED_CALL', message: 'This call has not been granted' });
     if (req.url === '/1.0/hosting/web') return odp(200, ['abc.cluster029.hosting.ovh.net']);
     if (req.url.includes('wygasla')) return odp(460, {});
     odp(200, { expiration: '2027-07-01' });
@@ -233,6 +235,10 @@ test('OVH: domeny i hostingi, wpis z HRD zostaje bez zmian', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient OVH' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'ovh-stara.pl', termin: '2027-07-01', oplacone: 1 })).d.id;
   assert.deepEqual((await api('ovh/domena', 'POST')).d, { dodane: 1, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
+  const brakPrawa = await api('ovh/hosting', 'POST');
+  assert.equal(brakPrawa.status, 502);
+  assert.match(brakPrawa.d.blad, /nie ma prawa odczytu.*NOT_GRANTED_CALL/);
+  bezHostingu = false;
   assert.deepEqual((await api('ovh/hosting', 'POST')).d, { dodane: 1, zmienione: 0, bez_zmian: 0, nieudane: [] });
   const l = (await api('odnowienia')).d;
   const stara = l.find((x) => x.id === o);

@@ -364,13 +364,22 @@ const odswiezTerminy = () =>
     async (f) => {
       const s = { dodane: 0, zmienione: 0, bez_zmian: 0, nieudane: [] };
       $('#postep', f).textContent = 'Czytam terminy, to potrwa do pół minuty.';
-      try {
-        for (const a of f.elements.skad.value === 'ovh' ? ['ovh/domena', 'ovh/hosting'] : ['hrd']) {
+      const bledy = [];
+      let udane = 0;
+      // Domeny i hostingi osobno: klucz OVH może mieć prawo tylko do jednego z nich
+      for (const a of f.elements.skad.value === 'ovh' ? ['ovh/domena', 'ovh/hosting'] : ['hrd']) {
+        try {
           const w = await api(a, 'POST');
+          udane++;
           for (const k in s) s[k] = s[k].concat ? s[k].concat(w[k]) : s[k] + w[k];
+        } catch (x) {
+          if (!bledy.includes(x.message)) bledy.push(x.message);
         }
-      } finally {
-        $('#postep', f).textContent = '';
+      }
+      $('#postep', f).textContent = '';
+      if (bledy.length) {
+        if (udane) rysuj();
+        throw new Error((udane ? `Część pobrana: dodano ${s.dodane}, zmieniono ${s.zmienione}. ` : '') + bledy.join(' '));
       }
       toast(`Dodano: ${s.dodane}, zmieniono: ${s.zmienione}, bez zmian: ${s.bez_zmian}${s.nieudane.length ? `, bez daty: ${s.nieudane.join(', ')}` : ''}`);
     }

@@ -2,6 +2,13 @@
 // Dokumentacja: https://docs.ovhcloud.com/en/guides/manage-and-operate/api/first-steps
 export class BladOvh extends Error {}
 
+const KOMUNIKATY = {
+  INVALID_KEY: 'OVH nie zna tego Application Key. Sprawdź sekret OVH_APP_KEY.',
+  INVALID_SIGNATURE: 'Podpis się nie zgadza. Sprawdź sekrety OVH_APP_SECRET i OVH_CONSUMER_KEY.',
+  INVALID_CREDENTIAL: 'Consumer Key wygasł albo jest niepoprawny. Sprawdź sekret OVH_CONSUMER_KEY lub wygeneruj nowy komplet kluczy.',
+  NOT_CREDENTIAL: 'Consumer Key wygasł albo jest niepoprawny. Sprawdź sekret OVH_CONSUMER_KEY lub wygeneruj nowy komplet kluczy.',
+  NOT_GRANTED_CALL: 'Klucz OVH działa, ale nie ma prawa odczytu tej części.',
+};
 const RODZAJE = { domena: '/domain', hosting: '/hosting/web' };
 
 async function pobierz(env, sciezka) {
@@ -21,10 +28,11 @@ async function pobierz(env, sciezka) {
   }).catch(() => null);
   const d = await r?.json().catch(() => null);
   if (r?.ok && d) return d;
+  const kod = String(d?.errorCode || '').replace(/[^A-Z_]/g, '');
   const e = new BladOvh(
     r?.status === 401 || r?.status === 403
-      ? 'OVH odrzuciło klucze. Sprawdź trzy sekrety OVH albo wygeneruj nowe, bo klucz mógł wygasnąć lub nie mieć prawa odczytu domen i hostingów.'
-      : 'OVH nie odpowiada. Spróbuj za chwilę.'
+      ? `${KOMUNIKATY[kod] || 'OVH odrzuciło zapytanie.'} (${sciezka.split('/').slice(0, 3).join('/')}, ${r.status}${kod && ' ' + kod})`
+      : `OVH nie odpowiada${r ? ` (błąd ${r.status})` : ''}. Spróbuj za chwilę.`
   );
   e.brak = r?.status === 404 || r?.status === 460; // 460: usługa wygasła
   throw e;
