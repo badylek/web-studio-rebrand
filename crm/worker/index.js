@@ -1,0 +1,434 @@
+// API CRM web-studio.pl (Cloudflare Worker + D1). Panel to statyczne pliki z public/.
+
+import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
+
+const SESJA_DNI = 60;
+const MAX_PROB = 5;
+const BLOKADA_S = 15 * 60;
+const ETAPY = { nowe: 'Nowe zapytanie', rozmowa: 'Rozmowa', wycena: 'Wycena wysłana', wygrane: 'Wygrane', przegrane: 'Przegrane' };
+
+const json = (dane, status = 200, naglowki = {}) =>
+  new Response(JSON.stringify(dane), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...naglowki },
+  });
+const blad = (komunikat, status = 400) => json({ blad: komunikat }, status);
+class Blad extends Error {
+  constructor(komunikat, status = 400) {
+    super(komunikat);
+    this.status = status;
+  }
+}
+
+const teraz = () => Math.floor(Date.now() / 1000);
+// Dzisiejsza data w Polsce (Worker działa w UTC)
+const dzis = (plusDni = 0) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date(Date.now() + plusDni * 86400000));
+const hex = (bufor) => [...new Uint8Array(bufor)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const sha256 = async (t) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+// Porównujemy skróty, żeby czas odpowiedzi nie zdradzał sekretu
+const rowne = async (a, b) => (await sha256(String(a))) === (await sha256(String(b)));
+const tekst = (v, max = 300) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max);
+const cyfry = (t) => {
+  const c = String(t || '').replace(/\D/g, '');
+  return c.length === 11 && c.startsWith('48') ? c.slice(2) : c;
+};
+
+// ---------- logowanie ----------
+
+async function zaloguj(request, env) {
+  if (!env.HASLO) throw new Blad('Ustaw sekret HASLO (instrukcja w README).', 500);
+  const ip = request.headers.get('cf-connecting-ip') || 'lokalnie';
+  const t = teraz();
+  await env.DB.prepare('DELETE FROM logowania WHERE do_kiedy < ?').bind(t).run();
+  // Próbę liczymy przed sprawdzeniem hasła, żeby równoległe żądania nie ominęły limitu
+  const w = await env.DB.prepare(
+    'INSERT INTO logowania (ip, proby, do_kiedy) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET proby = proby + 1 RETURNING proby'
+  )
+    .bind(ip, t + BLOKADA_S)
+    .first();
+  if (w.proby > MAX_PROB) throw new Blad('Za dużo prób. Spróbuj za 15 minut.', 429);
+
+  const { haslo } = await request.json().catch(() => ({}));
+  if (!(await rowne(haslo ?? '', env.HASLO))) throw new Blad('Nieprawidłowe hasło', 401);
+
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM logowania WHERE ip = ?').bind(ip),
+    env.DB.prepare('DELETE FROM sesje WHERE wygasa < ?').bind(t),
+    env.DB.prepare('INSERT INTO sesje (token_hash, wygasa) VALUES (?, ?)').bind(await sha256(token), t + SESJA_DNI * 86400),
+  ]);
+  return json({ ok: true }, 200, { 'set-cookie': ciastko(request, token, SESJA_DNI * 86400) });
+}
+
+const ciastko = (request, wartosc, wiek) =>
+  `crm=${wartosc}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${wiek}${request.url.startsWith('https:') ? '; Secure' : ''}`;
+const token = (request) => (request.headers.get('cookie') || '').match(/(?:^|;\s*)crm=([0-9a-f]{64})/)?.[1];
+
+async function zalogowany(request, env) {
+  const t = token(request);
+  if (!t) return false;
+  return !!(await env.DB.prepare('SELECT 1 FROM sesje WHERE token_hash = ? AND wygasa > ?').bind(await sha256(t), teraz()).first());
+}
+
+// ---------- tabele: jedna definicja pól dla dodawania i edycji ----------
+
+const T = (max = 300) => (v) => tekst(v, max);
+const KWOTA = (v) => {
+  const n = Math.round(Number(v) || 0);
+  if (n < 0 || n > 1e11) throw new Blad('Nieprawidłowa kwota');
+  return n;
+};
+const FLAGA = (v) => (v ? 1 : 0);
+const LICZBA = (min, max) => (v) => {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < min || n > max) throw new Blad(`Podaj liczbę od ${min} do ${max}`);
+  return n;
+};
+const DATA = (v) => {
+  if (!v) return null;
+  const d = new Date(v + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(+d) || d.toISOString().slice(0, 10) !== v) throw new Blad('Nieprawidłowa data');
+  return v;
+};
+const REF = (v) => v || null;
+const Z = (...lista) => (v) => {
+  if (!lista.includes(v)) throw new Blad('Nieprawidłowa wartość: ' + tekst(v, 40));
+  return v;
+};
+
+const TABELE = {
+  kontakty: {
+    wymagane: { nazwa: 'Podaj imię i nazwisko albo nazwę firmy' },
+    pola: { nazwa: T(), firma: T(), email: (v) => tekst(v).toLowerCase(), telefon: T(60), nip: T(20), zrodlo: T(60), typ: Z('lead', 'klient', 'byly'), notatki: T(10000), ostatni_kontakt: DATA, kontakt_co_dni: LICZBA(0, 3650), odloz_do: DATA },
+  },
+  szanse: {
+    wymagane: { tytul: 'Podaj tytuł', kontakt_id: 'Wybierz kontakt' },
+    pola: { kontakt_id: REF, tytul: T(), wartosc: KWOTA, etap: Z(...Object.keys(ETAPY)), notatka: T(10000) },
+  },
+  projekty: {
+    wymagane: { nazwa: 'Podaj nazwę projektu' },
+    pola: { kontakt_id: REF, nazwa: T(), status: Z('w_trakcie', 'materialy', 'zakonczony', 'wstrzymany'), budzet: KWOTA, repo: T(500), staging: T(500), domena: T(), notatka: T(10000) },
+  },
+  odnowienia: {
+    wymagane: { nazwa: 'Podaj nazwę usługi', kontakt_id: 'Wybierz klienta', termin: 'Podaj termin' },
+    pola: { kontakt_id: REF, rodzaj: Z('domena', 'hosting', 'poczta', 'opieka', 'inne'), nazwa: T(), dostawca: T(), termin: DATA, co_miesiecy: LICZBA(1, 120), koszt: KWOTA, cena: KWOTA, oplacone: FLAGA, notatka: T(10000) },
+  },
+  zadania: {
+    wymagane: { tresc: 'Wpisz treść zadania' },
+    pola: { tresc: T(1000), termin: DATA, zrobione: FLAGA, kontakt_id: REF, projekt_id: REF },
+  },
+};
+
+const LISTY = {
+  kontakty: 'SELECT * FROM kontakty ORDER BY nazwa COLLATE NOCASE',
+  szanse: 'SELECT s.*, k.nazwa AS kontakt, k.firma FROM szanse s JOIN kontakty k ON k.id = s.kontakt_id ORDER BY s.zmieniono DESC',
+  projekty: 'SELECT p.*, k.nazwa AS kontakt, k.firma FROM projekty p LEFT JOIN kontakty k ON k.id = p.kontakt_id ORDER BY p.utworzono DESC',
+  odnowienia: 'SELECT o.*, k.nazwa AS kontakt, k.firma FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id ORDER BY o.termin',
+  zadania: `SELECT z.*, k.nazwa AS kontakt, p.nazwa AS projekt FROM zadania z LEFT JOIN kontakty k ON k.id = z.kontakt_id
+            LEFT JOIN projekty p ON p.id = z.projekt_id ORDER BY z.zrobione, z.termin IS NULL, z.termin, z.utworzono DESC`,
+};
+
+function przygotuj(tabela, dane, nowy) {
+  const { pola, wymagane } = TABELE[tabela];
+  const w = {};
+  for (const [pole, czysc] of Object.entries(pola)) if (Object.hasOwn(dane, pole)) w[pole] = czysc(dane[pole]);
+  for (const [pole, komunikat] of Object.entries(wymagane)) if ((nowy || pole in w) && !w[pole]) throw new Blad(komunikat);
+  return w;
+}
+
+const wstaw = (env, tabela, w) => {
+  const k = Object.keys(w);
+  return env.DB.prepare(`INSERT INTO ${tabela} (${k.join(', ')}) VALUES (${k.map(() => '?').join(', ')})`).bind(...Object.values(w));
+};
+const zapisz = (env, tabela, id, w) =>
+  env.DB.prepare(`UPDATE ${tabela} SET ${Object.keys(w).map((k) => k + ' = ?').join(', ')} WHERE id = ?`).bind(...Object.values(w), id);
+const wpis = (env, kontaktId, typ, tresc) =>
+  env.DB.prepare('INSERT INTO aktywnosci (kontakt_id, typ, tresc) VALUES (?, ?, ?)').bind(kontaktId, typ, tekst(tresc, 2000));
+const wiersz = async (env, tabela, id) => {
+  const r = await env.DB.prepare(`SELECT * FROM ${tabela} WHERE id = ?`).bind(id).first();
+  if (!r) throw new Blad('Nie ma takiego wpisu', 404);
+  return r;
+};
+
+async function dodaj(env, tabela, dane) {
+  const id = crypto.randomUUID();
+  const w = { id, ...przygotuj(tabela, dane, true) };
+  const kroki = [wstaw(env, tabela, w)];
+  if (tabela === 'projekty') kroki.push(wpis(env, w.kontakt_id || null, 'projekt', `Nowy projekt: ${w.nazwa}`));
+  if (tabela === 'szanse') kroki.push(wpis(env, w.kontakt_id, 'etap', `${w.tytul}: ${ETAPY[w.etap || 'nowe']}`));
+  if (tabela === 'kontakty') kroki.push(wpis(env, id, 'kontakt', 'Dodano kontakt'));
+  await env.DB.batch(kroki);
+  return { id };
+}
+
+async function zmien(env, tabela, id, dane) {
+  const stary = await wiersz(env, tabela, id);
+  const w = przygotuj(tabela, dane, false);
+  if (!Object.keys(w).length) return { ok: true };
+  const kroki = [];
+  if (tabela === 'szanse' && w.etap && w.etap !== stary.etap) {
+    kroki.push(zapisz(env, tabela, id, w));
+    kroki.push(env.DB.prepare("UPDATE szanse SET zmieniono = datetime('now') WHERE id = ?").bind(id));
+    kroki.push(wpis(env, w.kontakt_id || stary.kontakt_id, 'etap', `${w.tytul || stary.tytul}: ${ETAPY[w.etap]}`));
+    // Wygrana szansa zamienia zapytanie w klienta
+    if (w.etap === 'wygrane') kroki.push(env.DB.prepare("UPDATE kontakty SET typ = 'klient' WHERE id = ?").bind(w.kontakt_id || stary.kontakt_id));
+  } else {
+    kroki.push(zapisz(env, tabela, id, w));
+  }
+  await env.DB.batch(kroki);
+  return { ok: true };
+}
+
+async function usun(env, tabela, id) {
+  if (tabela === 'kontakty') {
+    const r = await env.DB.prepare(
+      'SELECT (SELECT COUNT(*) FROM projekty WHERE kontakt_id = ?1) AS p, (SELECT COUNT(*) FROM odnowienia WHERE kontakt_id = ?1) AS o'
+    )
+      .bind(id)
+      .first();
+    if (r.p || r.o) throw new Blad('Ten kontakt ma projekty lub odnowienia. Najpierw je usuń albo zmień typ na „Były klient”.', 409);
+  }
+  await env.DB.prepare(`DELETE FROM ${tabela} WHERE id = ?`).bind(id).run();
+  return { ok: true };
+}
+
+// ---------- zapytania: formularz ze strony i szybkie dodanie z telefonu ----------
+
+async function przyjmijZapytanie(env, d, zrodlo) {
+  let nazwa = tekst(d.name);
+  const email = tekst(d.email).toLowerCase();
+  const telefon = tekst(d.phone, 60);
+  const wiadomosc = tekst(d.message, 10000);
+  if (!nazwa) nazwa = email || telefon;
+  if (!nazwa) throw new Blad('Podaj nazwę, e-mail albo telefon');
+
+  const nr = cyfry(telefon);
+  let k = email ? await env.DB.prepare('SELECT * FROM kontakty WHERE email = ? LIMIT 1').bind(email).first() : null;
+  if (!k && nr.length >= 9) {
+    const { results } = await env.DB.prepare("SELECT * FROM kontakty WHERE telefon <> ''").all();
+    k = results.find((x) => cyfry(x.telefon) === nr);
+  }
+
+  const kontaktId = k?.id || crypto.randomUUID();
+  const szansaId = crypto.randomUUID();
+  const kroki = [];
+  if (!k) kroki.push(wstaw(env, 'kontakty', { id: kontaktId, nazwa, firma: tekst(d.company), email, telefon, zrodlo }));
+  else {
+    // Znany kontakt: uzupełniamy tylko puste pola
+    const brak = {};
+    if (!k.email && email) brak.email = email;
+    if (!k.telefon && telefon) brak.telefon = telefon;
+    if (Object.keys(brak).length) kroki.push(zapisz(env, 'kontakty', kontaktId, brak));
+  }
+  kroki.push(
+    wstaw(env, 'szanse', {
+      id: szansaId,
+      kontakt_id: kontaktId,
+      tytul: tekst(d.title) || `Zapytanie: ${nazwa}`.slice(0, 300),
+      wartosc: KWOTA(d.value),
+      notatka: wiadomosc,
+      strona: tekst(d.source_page, 500),
+    }),
+    wpis(env, kontaktId, 'lead', `Nowe zapytanie (${zrodlo})${wiadomosc ? ': ' + wiadomosc.slice(0, 200) : ''}`)
+  );
+  await env.DB.batch(kroki);
+  return { ok: true, kontakt_id: kontaktId, szansa_id: szansaId, nowy_kontakt: !k };
+}
+
+async function webhook(request, env) {
+  const klucz = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') || request.headers.get('x-api-key') || '';
+  if (!env.WEBHOOK_KLUCZ || !(await rowne(klucz, env.WEBHOOK_KLUCZ))) return blad('Brak dostępu', 401);
+  const d = await request.json().catch(() => null);
+  if (!d || typeof d !== 'object') return blad('Oczekiwano JSON');
+  return json(await przyjmijZapytanie(env, d, 'strona WWW'), 201);
+}
+
+// ---------- widoki złożone ----------
+
+const DO_ODEZWANIA = `FROM kontakty WHERE typ IN ('klient','byly') AND kontakt_co_dni > 0
+  AND (odloz_do IS NULL OR odloz_do <= ?1)
+  AND (ostatni_kontakt IS NULL OR date(ostatni_kontakt, '+' || kontakt_co_dni || ' days') <= ?1)`;
+
+async function pulpit(env) {
+  const d = dzis();
+  const q = (sql, ...p) => env.DB.prepare(sql).bind(...p);
+  const [starzy, ile, zadania, odnowienia, szanse, aktywnosci] = await env.DB.batch([
+    // Najpierw ci, o których wiemy, że milczymy najdłużej, potem bez daty
+    q(`SELECT id, nazwa, firma, email, telefon, ostatni_kontakt ${DO_ODEZWANIA} ORDER BY ostatni_kontakt IS NULL, ostatni_kontakt, nazwa LIMIT 5`, d),
+    q(`SELECT COUNT(*) AS n ${DO_ODEZWANIA}`, d),
+    q(`SELECT z.*, k.nazwa AS kontakt, p.nazwa AS projekt FROM zadania z LEFT JOIN kontakty k ON k.id = z.kontakt_id
+       LEFT JOIN projekty p ON p.id = z.projekt_id WHERE z.zrobione = 0 AND z.termin <= ? ORDER BY z.termin`, d),
+    q(`SELECT o.*, k.nazwa AS kontakt, k.firma FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id
+       WHERE o.termin <= ? ORDER BY o.termin`, dzis(30)),
+    q(`SELECT etap, COUNT(*) AS ile, SUM(wartosc) AS suma FROM szanse WHERE etap IN ('nowe','rozmowa','wycena') GROUP BY etap`),
+    q(`SELECT a.*, k.nazwa AS kontakt FROM aktywnosci a LEFT JOIN kontakty k ON k.id = a.kontakt_id ORDER BY a.id DESC LIMIT 5`),
+  ]);
+  return {
+    dzis: d,
+    starzy: starzy.results,
+    starzy_ile: ile.results[0].n,
+    zadania: zadania.results,
+    odnowienia: odnowienia.results,
+    szanse: szanse.results,
+    aktywnosci: aktywnosci.results,
+  };
+}
+
+async function kartaKontaktu(env, id) {
+  const kontakt = await wiersz(env, 'kontakty', id);
+  const q = (sql) => env.DB.prepare(sql).bind(id);
+  const [szanse, projekty, odnowienia, zadania, aktywnosci] = await env.DB.batch([
+    q('SELECT * FROM szanse WHERE kontakt_id = ? ORDER BY utworzono DESC'),
+    q('SELECT * FROM projekty WHERE kontakt_id = ? ORDER BY utworzono DESC'),
+    q('SELECT * FROM odnowienia WHERE kontakt_id = ? ORDER BY termin'),
+    q(`SELECT * FROM zadania WHERE kontakt_id = ?1 OR projekt_id IN (SELECT id FROM projekty WHERE kontakt_id = ?1) ORDER BY zrobione, termin IS NULL, termin`),
+    q('SELECT * FROM aktywnosci WHERE kontakt_id = ? ORDER BY id DESC LIMIT 50'),
+  ]);
+  return {
+    kontakt,
+    szanse: szanse.results,
+    projekty: projekty.results,
+    odnowienia: odnowienia.results,
+    zadania: zadania.results,
+    aktywnosci: aktywnosci.results,
+  };
+}
+
+// Dodaje miesiące, pilnując końca miesiąca (31.01 + 1 mies. = 28.02)
+function dodajMiesiace(data, ile) {
+  const [r, m, d] = data.split('-').map(Number);
+  const ostatni = new Date(Date.UTC(r, m - 1 + ile + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(r, m - 1 + ile, Math.min(d, ostatni))).toISOString().slice(0, 10);
+}
+
+async function odnow(env, id) {
+  const o = await wiersz(env, 'odnowienia', id);
+  const termin = dodajMiesiace(o.termin, o.co_miesiecy);
+  // Warunek na stary termin: podwójne kliknięcie nie przesunie daty o dwa okresy
+  const r = await env.DB.prepare('UPDATE odnowienia SET termin = ?, oplacone = 0 WHERE id = ? AND termin = ?').bind(termin, id, o.termin).run();
+  if (r.meta.changes) await wpis(env, o.kontakt_id, 'odnowienie', `Odnowiono ${o.nazwa} do ${termin}`).run();
+  return { termin };
+}
+
+async function importuj(env, wiersze) {
+  if (!Array.isArray(wiersze) || wiersze.length > 1000) throw new Blad('Importuj maksymalnie 1000 wierszy naraz');
+  const { results } = await env.DB.prepare('SELECT nazwa, firma, email, nip FROM kontakty').all();
+  const klucze = (k) =>
+    [k.nip && 'n' + cyfry(k.nip), k.email && 'e' + k.email.toLowerCase(), !k.nip && !k.email && 'f' + `${k.firma}|${k.nazwa}`.toLowerCase()].filter(Boolean);
+  const znane = new Set(results.flatMap(klucze));
+  const kroki = [];
+  let pominiete = 0;
+  for (const x of wiersze) {
+    const firma = tekst(x?.firma);
+    const w = { nazwa: tekst(x?.nazwa) || firma, firma, email: tekst(x?.email).toLowerCase(), telefon: tekst(x?.telefon, 60), nip: tekst(x?.nip, 20), notatki: tekst(x?.notatki, 2000), ostatni_kontakt: DATA(x?.ostatni_kontakt), zrodlo: tekst(x?.zrodlo, 60) || 'import' };
+    if (!w.nazwa || klucze(w).some((k) => znane.has(k))) {
+      pominiete++;
+      continue;
+    }
+    klucze(w).forEach((k) => znane.add(k));
+    kroki.push(wstaw(env, 'kontakty', { id: crypto.randomUUID(), ...w, typ: 'klient' }));
+  }
+  if (kroki.length) await env.DB.batch([...kroki, wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${kroki.length}`)]);
+  return { dodane: kroki.length, pominiete };
+}
+
+async function eksport(env) {
+  const tabele = [...Object.keys(TABELE), 'aktywnosci'];
+  const wyniki = await env.DB.batch(tabele.map((t) => env.DB.prepare(`SELECT * FROM ${t}`)));
+  return json(Object.fromEntries(tabele.map((t, i) => [t, wyniki[i].results])), 200, {
+    'content-disposition': `attachment; filename="crm-kopia-${dzis()}.json"`,
+  });
+}
+
+// ---------- router ----------
+
+async function api(request, env, sciezka) {
+  const m = request.method;
+  if (sciezka === '/api/webhook/lead' && m === 'POST') return webhook(request, env);
+  if (sciezka === '/api/zaloguj' && m === 'POST') return zaloguj(request, env);
+  if (!(await zalogowany(request, env))) return blad('Zaloguj się', 401);
+
+  const [zasob, id, akcja] = sciezka.slice('/api/'.length).split('/');
+  const dane = async () => {
+    const d = await request.json().catch(() => null);
+    if (!d || typeof d !== 'object') throw new Blad('Nieprawidłowe dane');
+    return d;
+  };
+
+  if (m === 'POST' && zasob === 'wyloguj') {
+    await env.DB.prepare('DELETE FROM sesje WHERE token_hash = ?').bind(await sha256(token(request))).run();
+    return json({ ok: true }, 200, { 'set-cookie': ciastko(request, '', 0) });
+  }
+  if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
+  if (m === 'GET' && zasob === 'eksport') return eksport(env);
+  if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
+  if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
+    const p = new URL(request.url).searchParams;
+    return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
+  }
+  if (zasob === 'ifirma' && id === 'klienci' && m === 'POST') {
+    const { lista } = await dane();
+    // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
+    if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
+    // Znanych nie odpytujemy drugi raz, dzięki temu przerwane pobieranie szybko rusza dalej
+    const { results } = await env.DB.prepare('SELECT firma, nip FROM kontakty').all();
+    const nipy = new Set(results.map((k) => cyfry(k.nip)).filter(Boolean));
+    const firmy = new Set(results.map((k) => k.firma.toLowerCase()).filter(Boolean));
+    const nowi = lista.filter((k) => !(cyfry(k?.nip) ? nipy.has(cyfry(k.nip)) : firmy.has(tekst(k?.nazwa).toLowerCase())));
+    const { wynik, nieudane } = await kontrahenci(env, nowi);
+    const { dodane } = await importuj(env, wynik);
+    return json({ dodane, pominiete: lista.length - dodane - nieudane.length, nieudane });
+  }
+  if (m === 'POST' && zasob === 'szybkie') {
+    const d = await dane();
+    return json(await przyjmijZapytanie(env, d, tekst(d.zrodlo, 60) || 'telefon'), 201);
+  }
+
+  if (Object.hasOwn(TABELE, zasob)) {
+    if (!id) {
+      if (m === 'GET') return json((await env.DB.prepare(LISTY[zasob]).all()).results);
+      if (m === 'POST') return json(await dodaj(env, zasob, await dane()), 201);
+    } else if (!akcja) {
+      if (m === 'GET' && zasob === 'kontakty') return json(await kartaKontaktu(env, id));
+      if (m === 'PUT') return json(await zmien(env, zasob, id, await dane()));
+      if (m === 'DELETE') return json(await usun(env, zasob, id));
+    } else if (m === 'POST' && zasob === 'kontakty' && akcja === 'odezwalem') {
+      await wiersz(env, 'kontakty', id);
+      const notatka = tekst((await dane()).notatka, 2000);
+      await env.DB.batch([
+        env.DB.prepare('UPDATE kontakty SET ostatni_kontakt = ?, odloz_do = NULL WHERE id = ?').bind(dzis(), id),
+        wpis(env, id, 'kontakt', notatka || 'Kontakt z klientem'),
+      ]);
+      return json({ ok: true });
+    } else if (m === 'POST' && zasob === 'kontakty' && akcja === 'odloz') {
+      await env.DB.prepare('UPDATE kontakty SET odloz_do = ? WHERE id = ?').bind(dzis(30), id).run();
+      return json({ ok: true });
+    } else if (m === 'POST' && zasob === 'kontakty' && akcja === 'notatka') {
+      const { tresc } = await dane();
+      if (!tekst(tresc)) throw new Blad('Wpisz notatkę');
+      await wiersz(env, 'kontakty', id);
+      await wpis(env, id, 'notatka', tresc).run();
+      return json({ ok: true }, 201);
+    } else if (m === 'POST' && zasob === 'odnowienia' && akcja === 'odnow') {
+      return json(await odnow(env, id));
+    }
+  }
+  return blad('Nie ma takiego adresu', 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    try {
+      return await api(request, env, pathname);
+    } catch (e) {
+      if (e instanceof Blad) return blad(e.message, e.status);
+      if (e instanceof BladIfirma) return blad(e.message, 502);
+      if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
+      console.error(e);
+      return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);
+    }
+  },
+};

@@ -1,0 +1,729 @@
+// Panel CRM web-studio.pl. Bez frameworka: adres po # wybiera widok, dane zawsze z API.
+
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const okno = $('#okno');
+
+// ---------- drobne ----------
+
+// Szablon HTML, który sam zabezpiecza wstawiane teksty (zapytania z formularza piszą obcy ludzie)
+class Html extends String {}
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const wstaw = (v) => (Array.isArray(v) ? v.map(wstaw).join('') : v instanceof Html ? v : v === false || v == null ? '' : esc(v));
+const h = (cz, ...w) => new Html(cz.reduce((s, c, i) => s + wstaw(w[i - 1]) + c));
+
+const IKONY = {
+  dom: 'M3 11 12 3l9 8v10h-6v-6H9v6H3z',
+  ludzie: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  tablica: 'M3 3h18v18H3zM9 3v18M15 3v18M3 8h18',
+  projekt: 'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  odnow: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
+  zadanie: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10',
+  lupa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5',
+  plus: 'M12 5v14M5 12h14',
+  x: 'M6 6l12 12M18 6 6 18',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  tel: 'M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.7a2 2 0 0 1 1.7 2z',
+  edytuj: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  ok: 'M20 6 9 17l-5-5',
+  wyjdz: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  pobierz: 'M12 3v12M7 10l5 5 5-5M4 21h16',
+};
+const ik = (n) => new Html(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONY[n]}"/></svg>`);
+const LOGO = new Html(`<svg viewBox="0 0 120 96" role="img" aria-label="web-studio.pl"><path fill="#151a52" d="M27.1 90.4 6.1 29.2h17.3l14.8 44.2-6-.1 16.4-44.1h14.6l14 35.5.9 25.7H70L53 43.1h5.8L41.7 90.4z"/><path fill="#d02424" d="M76.4 64.7 96.2 5.6h17.7L84.6 90.4h-7.3z"/></svg>`);
+
+const zl = (gr) => (gr / 100).toLocaleString('pl-PL', { minimumFractionDigits: gr % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' zł';
+const grosze = (t) => Math.round(parseFloat(String(t).replace(/[^\d.,-]/g, '').replace(',', '.') || 0) * 100);
+const dzis = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
+const dni = (d) => Math.round((Date.parse(d) - Date.parse(dzis())) / 86400000);
+const data = (d) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '');
+const kiedy = (d) => {
+  const n = dni(d);
+  return n === 0 ? 'dziś' : n === 1 ? 'jutro' : n === -1 ? 'wczoraj' : n < 0 ? `${-n} dni po terminie` : `za ${n} dni`;
+};
+const temu = (d) => {
+  if (!d) return 'Brak daty ostatniego kontaktu';
+  const n = -dni(d);
+  return n <= 0 ? 'Kontakt dzisiaj' : n < 60 ? `Ostatni kontakt ${n} ${n === 1 ? 'dzień' : 'dni'} temu` : `Ostatni kontakt ${Math.round(n / 30.4)} mies. temu`;
+};
+const czas = (utc) => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const osoba = (k) => (k.firma && k.firma !== k.nazwa ? `${k.nazwa}, ${k.firma}` : k.nazwa);
+const BARWY = ['--indygo', '--zielony', '--blekit', '--pomarancz', '--fiolet', '--mieta', '--cyjan'];
+const awatar = (t) => {
+  const s = [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const lit = t.split(/\s+/).filter((x) => /^\p{L}|\d/u.test(x)).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+  return h`<span class="awatar" style="background:var(${BARWY[s % BARWY.length]})" aria-hidden="true">${lit}</span>`;
+};
+const chip = ([nazwa, kolor]) => h`<span class="st ${kolor}">${nazwa}</span>`;
+const tag = (nazwa) => h`<span class="tag">${nazwa}</span>`;
+// Link tylko http(s): adres wpisany bez protokołu dostaje https
+const adres = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^[a-z]+:\/*/i, ''));
+
+let toastT;
+function toast(t) {
+  const el = $('#toast');
+  el.textContent = t;
+  el.classList.add('wid');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('wid'), 3200);
+}
+
+async function api(sciezka, metoda = 'GET', cialo) {
+  const r = await fetch('/api/' + sciezka, {
+    method: metoda,
+    headers: cialo ? { 'content-type': 'application/json' } : {},
+    body: cialo && JSON.stringify(cialo),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && sciezka !== 'zaloguj') {
+    logowanie();
+    throw new Error('Zaloguj się ponownie');
+  }
+  if (!r.ok) throw new Error(d.blad || 'Brak połączenia');
+  return d;
+}
+
+// ---------- słowniki ----------
+
+const TYPY = { lead: ['Zapytanie', 'nieb'], klient: ['Klient', 'ziel'], byly: ['Były klient', ''] };
+const ETAPY = { nowe: ['Nowe zapytanie', 'nieb'], rozmowa: ['Rozmowa', 'zolt'], wycena: ['Wycena wysłana', 'roz'], wygrane: ['Wygrane', 'ziel'], przegrane: ['Przegrane', ''] };
+const STATUSY = { w_trakcie: ['W trakcie', 'nieb'], materialy: ['Oczekiwanie na materiały', 'zolt'], zakonczony: ['Zakończony', 'ziel'], wstrzymany: ['Wstrzymany', ''] };
+const RODZAJE = { domena: ['Domena'], hosting: ['Hosting'], poczta: ['Poczta'], opieka: ['Opieka'], inne: ['Inne'] };
+const ZRODLA = ['e-mail', 'telefon', 'strona WWW', 'polecenie', 'Facebook', 'wizytówka Google', 'inne'];
+const opcje = (slownik) => Object.entries(slownik).map(([k, [n]]) => [k, n]);
+
+// ---------- formularze ----------
+
+const F = {
+  kontakty: {
+    nazwa: 'kontakt',
+    pola: [
+      ['nazwa', 'Imię i nazwisko', { wym: 1 }],
+      ['firma', 'Firma'],
+      ['email', 'E-mail', { typ: 'email', pol: 1 }],
+      ['telefon', 'Telefon', { typ: 'tel', pol: 1 }],
+      ['typ', 'Typ', { opcje: opcje(TYPY), pol: 1, dom: 'klient' }],
+      ['zrodlo', 'Źródło', { opcje: [['', 'Nie wiem'], ...ZRODLA.map((z) => [z, z])], pol: 1 }],
+      ['nip', 'NIP', { pol: 1 }],
+      ['ostatni_kontakt', 'Ostatni kontakt', { typ: 'date', pol: 1 }],
+      ['kontakt_co_dni', 'Przypominaj o kontakcie', { opcje: [['90', 'co 3 miesiące'], ['180', 'co pół roku'], ['365', 'co rok'], ['0', 'nie przypominaj']], dom: '180', liczba: 1 }],
+      ['notatki', 'Notatki', { typ: 'dlugi' }],
+    ],
+  },
+  szanse: {
+    nazwa: 'szansa',
+    pola: [
+      ['tytul', 'Tytuł', { wym: 1 }],
+      ['kontakt_id', 'Kontakt', { ref: 'kontakty', wym: 1 }],
+      ['wartosc', 'Szacowana wartość (zł)', { typ: 'kwota', pol: 1 }],
+      ['etap', 'Etap', { opcje: opcje(ETAPY), pol: 1 }],
+      ['notatka', 'Notatka', { typ: 'dlugi' }],
+    ],
+  },
+  projekty: {
+    nazwa: 'projekt',
+    pola: [
+      ['nazwa', 'Nazwa projektu', { wym: 1 }],
+      ['kontakt_id', 'Klient', { ref: 'kontakty' }],
+      ['status', 'Status', { opcje: opcje(STATUSY), pol: 1 }],
+      ['budzet', 'Budżet (zł)', { typ: 'kwota', pol: 1 }],
+      ['domena', 'Adres domeny'],
+      ['staging', 'Wersja testowa'],
+      ['repo', 'Repozytorium GitHub'],
+      ['notatka', 'Notatka', { typ: 'dlugi' }],
+    ],
+  },
+  odnowienia: {
+    nazwa: 'odnowienie',
+    pola: [
+      ['kontakt_id', 'Klient', { ref: 'kontakty', wym: 1 }],
+      ['nazwa', 'Usługa (np. adres domeny, pakiet)', { wym: 1 }],
+      ['rodzaj', 'Rodzaj', { opcje: opcje(RODZAJE), pol: 1 }],
+      ['dostawca', 'Dostawca', { pol: 1 }],
+      ['termin', 'Termin odnowienia', { typ: 'date', wym: 1, pol: 1 }],
+      ['co_miesiecy', 'Okres', { opcje: [['12', '1 rok'], ['24', '2 lata'], ['36', '3 lata'], ['6', '6 miesięcy'], ['3', 'kwartał'], ['1', 'miesiąc']], pol: 1, liczba: 1 }],
+      ['koszt', 'Mój koszt netto (zł)', { typ: 'kwota', pol: 1 }],
+      ['cena', 'Cena dla klienta netto (zł)', { typ: 'kwota', pol: 1 }],
+      ['oplacone', 'Klient zapłacił za nowy okres', { typ: 'zazn' }],
+      ['notatka', 'Notatka', { typ: 'dlugi' }],
+    ],
+  },
+  zadania: {
+    nazwa: 'zadanie',
+    pola: [
+      ['tresc', 'Co jest do zrobienia?', { wym: 1 }],
+      ['termin', 'Termin', { typ: 'date' }],
+      ['kontakt_id', 'Kontakt', { ref: 'kontakty' }],
+      ['projekt_id', 'Projekt', { ref: 'projekty' }],
+    ],
+  },
+};
+
+function pole([klucz, etykieta, o = {}], w, listy) {
+  const v = w[klucz] ?? o.dom ?? '';
+  const wym = o.wym ? 'required' : '';
+  if (o.typ === 'zazn') return h`<label class="zazn"><input class="haczyk" type="checkbox" name="${klucz}" ${v ? 'checked' : ''}>${etykieta}</label>`;
+  let el;
+  if (o.typ === 'dlugi') el = h`<textarea name="${klucz}">${v}</textarea>`;
+  else if (o.opcje || o.ref) {
+    const lista = o.ref ? [['', 'Wybierz'], ...listy[o.ref].map((x) => [x.id, osoba(x)])] : [...o.opcje];
+    if (v !== '' && !lista.some(([k]) => k === String(v))) lista.push([String(v), String(v)]);
+    el = h`<select name="${klucz}" ${wym}>${lista.map(([k, n]) => h`<option value="${k}" ${k === String(v) ? 'selected' : ''}>${n}</option>`)}</select>`;
+  } else if (o.typ === 'kwota') el = h`<input name="${klucz}" inputmode="decimal" autocomplete="off" value="${v ? String(v / 100).replace('.', ',') : ''}">`;
+  else el = h`<input name="${klucz}" type="${o.typ || 'text'}" autocomplete="off" value="${v}" ${wym}>`;
+  return h`<label class="${o.pol ? 'pol' : ''}">${etykieta}${el}</label>`;
+}
+
+function pokazOkno(tytul, srodek, stopka, wyslij) {
+  okno.innerHTML = h`<form><header><h2>${tytul}</h2><button class="btn ikona" type="button" data-zamknij aria-label="Zamknij">${ik('x')}</button></header>
+    <div class="pola">${srodek}<p class="blad" role="alert"></p></div><footer>${stopka}</footer></form>`;
+  const form = $('form', okno);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $('[type=submit]', form);
+    b.disabled = true;
+    try {
+      await wyslij(form);
+      okno.close();
+      rysuj();
+    } catch (x) {
+      $('.blad', form).textContent = x.message;
+    }
+    b.disabled = false;
+  };
+  if (!okno.open) okno.showModal();
+  return form;
+}
+okno.addEventListener('click', (e) => (e.target === okno || e.target.closest('[data-zamknij]')) && okno.close());
+
+async function formularz(tabela, w = {}) {
+  const def = F[tabela];
+  const listy = {};
+  await Promise.all([...new Set(def.pola.map((p) => p[2]?.ref).filter(Boolean))].map(async (r) => (listy[r] = await api(r))));
+  const form = pokazOkno(
+    (w.id ? 'Edytuj: ' : 'Dodaj: ') + def.nazwa,
+    def.pola.map((p) => pole(p, w, listy)),
+    h`<button class="btn czarny" type="submit">Zapisz</button><button class="btn" type="button" data-zamknij>Anuluj</button>
+      ${w.id && h`<button class="btn usun" type="button">Usuń</button>`}`,
+    async (f) => {
+      const d = {};
+      for (const [k, , o = {}] of def.pola) {
+        const el = f.elements[k];
+        d[k] = o.typ === 'zazn' ? el.checked : o.typ === 'kwota' ? grosze(el.value) : o.liczba || k === 'co_miesiecy' ? Number(el.value) : el.value;
+      }
+      await api(tabela + (w.id ? '/' + w.id : ''), w.id ? 'PUT' : 'POST', d);
+      toast('Zapisano');
+    }
+  );
+  const u = $('.usun', form);
+  // Usunięcie wymaga drugiego kliknięcia w ten sam przycisk
+  if (u)
+    u.onclick = async () => {
+      if (!u.dataset.pewne) {
+        u.dataset.pewne = 1;
+        u.textContent = 'Na pewno usunąć?';
+        return;
+      }
+      try {
+        await api(`${tabela}/${w.id}`, 'DELETE');
+        okno.close();
+        toast('Usunięto');
+        if (tabela === 'kontakty') location.hash = '#/kontakty';
+        rysuj();
+      } catch (x) {
+        $('.blad', form).textContent = x.message;
+      }
+    };
+}
+
+// Zapytanie z telefonu lub maila: jeden ekran tworzy kontakt i szansę
+const szybkie = () =>
+  pokazOkno(
+    'Nowe zapytanie',
+    [
+      ['name', 'Kto?', { wym: 1 }],
+      ['company', 'Firma'],
+      ['phone', 'Telefon', { typ: 'tel', pol: 1 }],
+      ['email', 'E-mail', { typ: 'email', pol: 1 }],
+      ['title', 'Czego potrzebuje? (np. nowa strona)'],
+      ['value', 'Szacowana wartość (zł)', { typ: 'kwota', pol: 1 }],
+      ['zrodlo', 'Skąd przyszło', { opcje: ZRODLA.map((z) => [z, z]), pol: 1, dom: 'telefon' }],
+      ['message', 'Notatka z rozmowy', { typ: 'dlugi' }],
+    ].map((p) => pole(p, {}, {})),
+    h`<button class="btn czarny" type="submit">Dodaj zapytanie</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      const d = Object.fromEntries(new FormData(f));
+      const r = await api('szybkie', 'POST', { ...d, value: grosze(d.value) });
+      toast(r.nowy_kontakt ? 'Dodano zapytanie' : 'Dodano zapytanie do istniejącego kontaktu');
+    }
+  );
+
+const odezwalem = (id, nazwa) =>
+  pokazOkno(
+    'Kontakt: ' + nazwa,
+    pole(['notatka', 'O czym rozmawialiście? (opcjonalnie)', { typ: 'dlugi' }], {}, {}),
+    h`<button class="btn czarny" type="submit">Zapisz kontakt</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      await api(`kontakty/${id}/odezwalem`, 'POST', { notatka: f.elements.notatka.value });
+      toast('Zapisano dzisiejszy kontakt');
+    }
+  );
+
+// ---------- import CSV ----------
+
+function czytajCsv(t) {
+  t = t.replace(/^\uFEFF/, '');
+  const pierwsza = t.slice(0, t.indexOf('\n') + 1 || undefined);
+  const sep = [';', '\t', ','].sort((a, b) => pierwsza.split(b).length - pierwsza.split(a).length)[0];
+  const w = [[]];
+  let p = '';
+  let cud = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (cud) {
+      if (c === '"' && t[i + 1] === '"') p += t[++i];
+      else if (c === '"') cud = false;
+      else p += c;
+    } else if (c === '"' && !p) cud = true;
+    else if (c === sep || c === '\n') {
+      w.at(-1).push(p.trim());
+      p = '';
+      if (c === '\n') w.push([]);
+    } else if (c !== '\r') p += c;
+  }
+  w.at(-1).push(p.trim());
+  return w.filter((x) => x.some(Boolean));
+}
+const KOLUMNY = [
+  ['firma', 'Firma', /nazwa|firma|kontrahent|company/i],
+  ['nazwa', 'Imię i nazwisko', /imi[eę]|osoba|nazwisko/i],
+  ['email', 'E-mail', /mail/i],
+  ['telefon', 'Telefon', /tel|kom[oó]r|phone/i],
+  ['nip', 'NIP', /nip/i],
+  ['notatki', 'Notatki', /uwagi|notat|opis/i],
+];
+// Lista faktur daje klientów i datę ostatniej faktury, potem dociągamy ich e-mail i telefon
+const zIfirmy = () => {
+  const rok = new Date().getFullYear();
+  return pokazOkno(
+    'Pobierz klientów z iFirmy',
+    h`${pole(['od', 'Faktury od roku', { opcje: Array.from({ length: 12 }, (_, i) => [String(rok - i), String(rok - i)]), dom: String(rok - 3) }], {}, {})}
+      <p class="szary">Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci. Data ostatniej faktury wpisze się jako ostatni kontakt. W iFirmie nic się nie zmieni.</p>
+      <p class="szary" id="postep" role="status"></p>`,
+    h`<button class="btn czarny" type="submit">Pobierz</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      const postep = (t) => ($('#postep', f).textContent = t);
+      const klienci = new Map();
+      for (let r = Number(f.elements.od.value); r <= rok; r++) {
+        for (let strona = 1, dalej = true; dalej; strona++) {
+          postep(`Czytam faktury z ${r} r.`);
+          const w = await api(`ifirma/faktury?rok=${r}&strona=${strona}`);
+          for (const k of w.faktury) if (!(klienci.get(k.id)?.data > k.data)) klienci.set(k.id, k);
+          dalej = w.dalej;
+        }
+      }
+      let lista = [...klienci.values()];
+      const razem = lista.length;
+      let dodane = 0;
+      let pominiete = 0;
+      // Małe porcje zapisują się od razu. Kogo nie udało się pobrać, próbujemy jeszcze dwa razy.
+      for (let proba = 1; proba <= 3 && lista.length; proba++) {
+        if (proba > 1) {
+          postep(`iFirma nie oddała danych ${lista.length} klientów. Próbuję ponownie za chwilę.`);
+          await new Promise((ok) => setTimeout(ok, 10000));
+        }
+        const nieudane = [];
+        for (let i = 0; i < lista.length; i += 5) {
+          postep(`Pobieram dane klientów: ${dodane + pominiete} z ${razem}`);
+          const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 5) });
+          dodane += w.dodane;
+          pominiete += w.pominiete;
+          nieudane.push(...w.nieudane);
+        }
+        lista = nieudane;
+      }
+      if (lista.length) {
+        postep(`Dodano: ${dodane}, pominięto: ${pominiete}.`);
+        throw new Error(`iFirma nie oddała danych ${lista.length} klientów. Kliknij „Pobierz” ponownie za kilka minut, pobrani już się zapisali.`);
+      }
+      toast(`Dodano: ${dodane}, pominięto: ${pominiete}`);
+    }
+  );
+};
+function importuj() {
+  let wiersze = [];
+  const form = pokazOkno(
+    'Importuj klientów z pliku',
+    h`<label>Plik CSV<input type="file" name="plik" accept=".csv,.txt,text/csv" required></label>
+      <p class="szary">Pierwszy wiersz pliku powinien zawierać nazwy kolumn. Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci.</p>
+      <div id="mapa"></div>`,
+    h`<button class="btn czarny" type="submit">Importuj</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      const mapa = KOLUMNY.map(([k]) => [k, f.elements['kol_' + k]?.value]).filter(([, v]) => v);
+      if (!mapa.length) throw new Error('Wybierz plik i kolumny');
+      const lista = wiersze.slice(1).map((w) => Object.fromEntries(mapa.map(([k, i]) => [k, w[i]])));
+      let dodane = 0;
+      let pominiete = 0;
+      for (let i = 0; i < lista.length; i += 500) {
+        const r = await api('import', 'POST', { wiersze: lista.slice(i, i + 500) });
+        dodane += r.dodane;
+        pominiete += r.pominiete;
+      }
+      toast(`Dodano: ${dodane}, pominięto: ${pominiete}`);
+    }
+  );
+  form.elements.plik.onchange = async (e) => {
+    const plik = e.target.files[0];
+    if (!plik) return;
+    const b = await plik.arrayBuffer();
+    let t;
+    try {
+      t = new TextDecoder('utf-8', { fatal: true }).decode(b);
+    } catch {
+      t = new TextDecoder('windows-1250').decode(b); // polskie programy często zapisują tak CSV
+    }
+    wiersze = czytajCsv(t);
+    const nagl = wiersze[0] || [];
+    const zajete = new Set();
+    const trafienia = Object.fromEntries(
+      [...KOLUMNY].reverse().map(([k, , re]) => {
+        const i = nagl.findIndex((n, j) => !zajete.has(j) && re.test(n));
+        if (i >= 0) zajete.add(i);
+        return [k, i];
+      })
+    );
+    $('#mapa', form).innerHTML = h`<b>Znaleziono wierszy: ${Math.max(0, wiersze.length - 1)}. Sprawdź kolumny:</b>
+      ${KOLUMNY.map(([k, n]) => h`<label class="pol">${n}<select name="kol_${k}"><option value="">Pomiń</option>
+        ${nagl.map((x, i) => h`<option value="${i}" ${i === trafienia[k] ? 'selected' : ''}>${x || 'Kolumna ' + (i + 1)}${wiersze[1]?.[i] ? ` (np. ${wiersze[1][i].slice(0, 30)})` : ''}</option>`)}</select></label>`)}`;
+  };
+}
+
+// ---------- widoki ----------
+
+const stan = { szukaj: '', tab: {} };
+const pasuje = (...pola) => {
+  const s = stan.szukaj.toLowerCase();
+  return !s || pola.some((p) => String(p || '').toLowerCase().includes(s));
+};
+let dane = {}; // wiersze bieżącego widoku, po id
+
+const zapamietaj = (tabela, lista) => {
+  dane[tabela] = new Map(lista.map((x) => [x.id, x]));
+  return lista;
+};
+const linkKontakt = (id, nazwa) => id && h`<a class="nazwa" href="#/kontakt/${id}">${nazwa}</a>`;
+const edytuj = (tabela, id, nazwa) => h`<button class="nazwa" data-edytuj="${tabela}" data-id="${id}">${nazwa}</button>`;
+const pusto = (t) => h`<p class="pusto">${t}</p>`;
+const dodajBtn = (tabela, t = 'Dodaj') => h`<button class="btn czarny" data-dodaj="${tabela}">${ik('plus')}${t}</button>`;
+const termin = (d, zamkniete) => d && h`<span class="${!zamkniete && dni(d) < 0 ? 'po' : ''}">${data(d)}${!zamkniete && Math.abs(dni(d)) < 60 ? h` <span class="szary">(${kiedy(d)})</span>` : ''}</span>`;
+
+const zadanie = (z) => h`<div class="poz"><input class="haczyk" type="checkbox" data-zrobione="${z.id}" ${z.zrobione ? 'checked' : ''} aria-label="Zrobione: ${z.tresc}">
+  <div class="tresc"><button class="nazwa ${z.zrobione ? 'zrobione' : ''}" data-edytuj="zadania" data-id="${z.id}">${z.tresc}</button>
+  <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
+
+const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])}
+  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}</small></div>
+  <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}
+  <button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
+
+const skroc = (t) => (t.length > 90 ? t.slice(0, 90).trimEnd() + '…' : t);
+const wpisy = (lista, zKontaktem) =>
+  lista.length
+    ? lista.map((a) => h`<div class="poz">${zKontaktem && a.kontakt && awatar(a.kontakt)}<div class="tresc">${zKontaktem && a.kontakt && h`${linkKontakt(a.kontakt_id, a.kontakt)}<br>`}<span style="white-space:pre-line">${zKontaktem ? skroc(a.tresc) : a.tresc}</span><small>${czas(a.utworzono)}</small></div></div>`)
+    : pusto('Tu pojawią się zapytania, notatki i zmiany etapów.');
+
+const zakladki = (widok, lista, akcje) => {
+  const akt = stan.tab[widok] ?? lista[0][0];
+  return h`<div class="zakl"><div class="tabs" role="tablist">${lista.map(([k, n, ile]) => h`<button class="tab ${k === akt ? 'akt' : ''}" role="tab" aria-selected="${k === akt}" data-tab="${widok}" data-k="${k}">${n} ${ile != null && h`<span class="licznik">(${ile})</span>`}</button>`)}</div>${akcje}</div>`;
+};
+const szukajka = (t) => h`<div class="szukaj"><input type="search" id="filtr" placeholder="${t}" aria-label="${t}" value="${stan.szukaj}">${ik('lupa')}</div>`;
+const tabela = (kolumny, wiersze, brak) =>
+  wiersze.length
+    ? h`<div class="tab-wrap"><table><thead><tr>${kolumny.map((k) => h`<th>${k}</th>`)}</tr></thead>
+        <tbody>${wiersze.map((w) => h`<tr>${w.map((c, i) => h`<td ${i ? new Html(`data-n="${esc(kolumny[i])}"`) : ''}>${c}</td>`)}</tr>`)}</tbody></table></div>`
+    : pusto(brak);
+
+const WIDOKI = {
+  async pulpit() {
+    const p = await api('pulpit');
+    dane = {};
+    zapamietaj('zadania', p.zadania);
+    zapamietaj('odnowienia', p.odnowienia);
+    const suma = p.szanse.reduce((s, x) => s + x.suma, 0);
+    const dzien = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+    const ile = (e) => p.szanse.find((s) => s.etap === e)?.ile || 0;
+    const kafel = (adr, n, w, op) => h`<a class="kafel" href="#/${adr}"><span>${n}</span><strong>${w}</strong><small>${op}</small></a>`;
+    return h`<div class="stos"><div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
+        <button class="btn" data-dodaj="zadania">${ik('plus')}Zadanie</button><button class="btn czarny" data-szybkie>${ik('plus')}Nowe zapytanie</button></div>
+        <div class="kafle">${kafel('szanse', 'Otwarte szanse', zl(suma), `wycen wysłanych: ${ile('wycena')}`)}
+          ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź')}
+          ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`)}
+          ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu')}</div>
+        <section class="karta"><header><h2>Odezwij się do klientów</h2></header>
+          ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz z-akcjami">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
+            <div class="akcje">${k.telefon && h`<a class="btn ikona" href="tel:${k.telefon.replace(/[^\d+]/g, '')}" aria-label="Zadzwoń: ${k.nazwa}" title="Zadzwoń">${ik('tel')}</a>`}
+            ${k.email && h`<a class="btn ikona" href="mailto:${k.email}" aria-label="Napisz: ${k.nazwa}" title="Napisz">${ik('mail')}</a>`}
+            <button class="btn" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">Był kontakt</button>
+            <button class="btn" data-odloz="${k.id}" title="Przypomnij za 30 dni">Później</button></div></div>`) : pusto('Ze wszystkimi klientami jesteś na bieżąco.')}</section>
+        <section class="karta"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn ikona" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
+          ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
+      <aside class="panel"><section><header><h2>Zadania na dziś</h2><button class="btn ikona" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
+          ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section>
+        <section><header><h2>Ostatnie aktywności</h2></header>${wpisy(p.aktywnosci, true)}</section></aside>`;
+  },
+
+  async kontakty() {
+    const l = zapamietaj('kontakty', await api('kontakty'));
+    const tab = stan.tab.kontakty ?? '';
+    const ile = (t) => l.filter((k) => k.typ === t).length;
+    const w = l.filter((k) => (!tab || k.typ === tab) && pasuje(k.nazwa, k.firma, k.email, k.telefon, k.nip));
+    return h`${zakladki('kontakty', [['', 'Wszystkie', l.length], ['klient', 'Klienci', ile('klient')], ['lead', 'Zapytania', ile('lead')], ['byly', 'Byli klienci', ile('byly')]],
+      h`<button class="btn" data-ifirma>Z iFirmy</button><button class="btn" data-import>Z pliku</button>${dodajBtn('kontakty', 'Dodaj kontakt')}`)}
+      <section><div class="narz">${szukajka('Szukaj kontaktu')}</div>
+      ${tabela(['Nazwa', 'Status', 'Telefon', 'E-mail', 'Źródło', 'Ostatni kontakt'],
+        w.map((k) => [h`<div class="os">${awatar(k.nazwa)}<div>${linkKontakt(k.id, k.nazwa)}${k.firma && k.firma !== k.nazwa && h`<small>${k.firma}</small>`}</div></div>`,
+          chip(TYPY[k.typ]), k.telefon, k.email, k.zrodlo, data(k.ostatni_kontakt)]),
+        l.length ? 'Nic nie pasuje do wyszukiwania.' : 'Dodaj pierwszy kontakt albo zaimportuj listę klientów z pliku.')}</section>`;
+  },
+
+  async szanse() {
+    const l = zapamietaj('szanse', await api('szanse')).filter((s) => pasuje(s.tytul, s.kontakt, s.firma, s.notatka));
+    const otwarte = l.filter((s) => !['wygrane', 'przegrane'].includes(s.etap));
+    return h`<div class="zakl"><h1 style="margin-right:auto">Szanse sprzedaży</h1>
+      ${dodajBtn('szanse', 'Dodaj szansę')}</div>
+      <section><div class="narz">${szukajka('Szukaj szansy')}<span class="suma">Otwarte: <b>${zl(otwarte.reduce((s, x) => s + x.wartosc, 0))}</b></span></div>
+      <div class="tablica">${Object.entries(ETAPY).map(([e, etap]) => {
+        const k = l.filter((s) => s.etap === e);
+        const zamk = e === 'wygrane' || e === 'przegrane';
+        return h`<div class="kol" data-etap="${e}"><header>${chip(etap)}<span class="szary">${k.length}</span><span>${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span></header>
+          <div class="karty">${(zamk ? k.slice(0, 20) : k).map((s) => h`<article class="szansa" draggable="true" data-szansa="${s.id}">${s.wartosc > 0 && tag(zl(s.wartosc))}${edytuj('szanse', s.id, s.tytul)}
+            ${s.notatka && h`<p class="not">${s.notatka}</p>`}<div class="os">${awatar(s.kontakt)}${linkKontakt(s.kontakt_id, s.kontakt)}</div>
+            <footer><select data-przesun="${s.id}" aria-label="Etap">${opcje(ETAPY).map(([k2, n2]) => h`<option value="${k2}" ${k2 === e ? 'selected' : ''}>${n2}</option>`)}</select>
+            ${e === 'wygrane' && h`<button class="btn" data-projekt-z="${s.id}">Projekt</button>`}</footer></article>`)}</div></div>`;
+      })}</div></section>`;
+  },
+
+  async projekty() {
+    const l = zapamietaj('projekty', await api('projekty'));
+    const tab = stan.tab.projekty ?? 'otwarte';
+    const otw = (p) => p.status !== 'zakonczony';
+    const w = l.filter((p) => (tab === 'otwarte' ? otw(p) : !otw(p)) && pasuje(p.nazwa, p.kontakt, p.firma, p.domena));
+    const link = (u, t) => u && h`<a class="nazwa" href="${adres(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+    return h`${zakladki('projekty', [['otwarte', 'W toku', l.filter(otw).length], ['zakonczone', 'Zakończone', l.filter((p) => !otw(p)).length]], dodajBtn('projekty', 'Dodaj projekt'))}
+      <section><div class="narz">${szukajka('Szukaj projektu')}</div>
+      ${tabela(['Projekt', 'Klient', 'Status', 'Budżet', 'Domena', 'Linki'],
+        w.map((p) => [edytuj('projekty', p.id, p.nazwa), linkKontakt(p.kontakt_id, p.kontakt), chip(STATUSY[p.status]), p.budzet ? zl(p.budzet) : '', link(p.domena, p.domena),
+          (p.staging || p.repo) ? h`<span>${link(p.staging, 'Wersja testowa')} ${link(p.repo, 'GitHub')}</span>` : '']),
+        'Brak projektów w tej zakładce.')}</section>`;
+  },
+
+  async odnowienia() {
+    const l = zapamietaj('odnowienia', await api('odnowienia'));
+    const tab = stan.tab.odnowienia ?? '';
+    const w = l.filter((o) => (!tab || (tab === '30' ? dni(o.termin) <= 30 : !o.oplacone && dni(o.termin) <= 30)) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca));
+    const rok = (f) => w.reduce((s, o) => s + (f(o) * 12) / o.co_miesiecy, 0);
+    return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter((o) => dni(o.termin) <= 30).length], ['nie', 'Nieopłacone', l.filter((o) => !o.oplacone && dni(o.termin) <= 30).length]], dodajBtn('odnowienia', 'Dodaj odnowienie'))}
+      <section><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
+      ${tabela(['Usługa', 'Rodzaj', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
+        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
+          o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>` : '',
+          h`<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button>`]),
+        'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
+  },
+
+  async zadania() {
+    const l = zapamietaj('zadania', await api('zadania'));
+    const tab = stan.tab.zadania ?? 'otwarte';
+    const w = l.filter((z) => (tab === 'otwarte' ? !z.zrobione : z.zrobione) && pasuje(z.tresc, z.kontakt, z.projekt));
+    return h`${zakladki('zadania', [['otwarte', 'Do zrobienia', l.filter((z) => !z.zrobione).length], ['zrobione', 'Zrobione', l.filter((z) => z.zrobione).length]], dodajBtn('zadania', 'Dodaj zadanie'))}
+      <section><div class="narz">${szukajka('Szukaj zadania')}</div>${w.length ? w.map(zadanie) : pusto('Nic tu nie ma.')}</section>`;
+  },
+
+  async kontakt(id) {
+    const r = await api('kontakty/' + id);
+    const k = r.kontakt;
+    dane = {};
+    zapamietaj('kontakty', [k]);
+    for (const t of ['szanse', 'projekty', 'odnowienia', 'zadania']) zapamietaj(t, r[t]);
+    const rocznie = r.odnowienia.reduce((s, o) => s + (o.cena * 12) / o.co_miesiecy, 0);
+    const sekcja = (t, tab, lista) => h`<section class="karta"><header><h2>${t} <span class="licznik">${r[tab].length || ''}</span></h2><button class="btn ikona" data-dodaj="${tab}" data-kontakt="${k.id}" aria-label="Dodaj: ${t}">${ik('plus')}</button></header>${lista}</section>`;
+    return h`<div class="stos"><section class="karta"><div class="kto">${awatar(k.nazwa)}<div><h1>${k.nazwa}</h1>${chip(TYPY[k.typ])}</div>
+        <div class="akcje"><button class="btn" data-edytuj="kontakty" data-id="${k.id}">${ik('edytuj')}Edytuj</button>
+          <button class="btn czarny" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">${ik('ok')}Był kontakt</button></div></div>
+        <div class="meta">${k.firma && h`<span>${ik('projekt')}${k.firma}</span>`}${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}
+          ${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}${k.zrodlo && h`<span>Źródło: ${k.zrodlo}</span>`}</div>
+        <div class="licz"><div>Ostatni kontakt<strong>${k.ostatni_kontakt ? data(k.ostatni_kontakt) : 'brak'}</strong></div><div>Odnowienia rocznie<strong>${zl(Math.round(rocznie))}</strong></div>
+          <div>Szanse<strong>${r.szanse.length}</strong></div><div>Projekty<strong>${r.projekty.length}</strong></div></div>
+        ${k.notatki && h`<p class="uwagi">${k.notatki}</p>`}</section>
+      <div class="rekord"><section class="karta"><header><h2>Historia</h2></header>
+        <form class="notuj" data-notatka="${k.id}"><textarea name="tresc" placeholder="Dodaj notatkę" aria-label="Notatka" required></textarea><button class="btn czarny">Zapisz notatkę</button></form>${wpisy(r.aktywnosci)}</section>
+      <div class="stos">
+        ${sekcja('Odnowienia', 'odnowienia', r.odnowienia.map(odnowienie))}
+        ${sekcja('Szanse', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
+        ${sekcja('Projekty', 'projekty', r.projekty.map((p) => h`<div class="poz"><div class="tresc">${edytuj('projekty', p.id, p.nazwa)}<small>${p.domena}</small></div>${chip(STATUSY[p.status])}</div>`))}
+        ${sekcja('Zadania', 'zadania', r.zadania.map(zadanie))}</div></div></div>`;
+  },
+};
+
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Szanse', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
+
+function rama() {
+  const poz = ([k, n, i]) => h`<a class="poz-m" href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`;
+  app.innerHTML = h`<nav aria-label="Główne menu"><a class="logo" href="#/pulpit">${LOGO}web-studio.pl</a>
+      <small>Klienci</small>${MENU.slice(0, 3).map(poz)}<small>Praca</small>${MENU.slice(3).map(poz)}
+      <div class="dol"><a class="poz-m" href="/api/eksport">${ik('pobierz')}Kopia danych</a><button class="poz-m" data-wyloguj>${ik('wyjdz')}Wyloguj</button></div></nav>
+    <div class="gora"><a class="logo" href="#/pulpit">${LOGO}</a><div class="okruszki"><span>CRM</span><span>/</span><b id="gdzie"></b></div>
+      <form id="szukajka" class="szukaj"><input type="search" placeholder="Szukaj kontaktu" aria-label="Szukaj kontaktu">${ik('lupa')}</form>
+      <button class="btn ikona" data-szybkie aria-label="Nowe zapytanie" title="Nowe zapytanie">${ik('plus')}</button></div><main></main>`;
+}
+
+let nr = 0;
+async function rysuj() {
+  const [widok = 'pulpit', id] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const moj = ++nr;
+  const w = Object.hasOwn(WIDOKI, widok) ? widok : 'pulpit';
+  try {
+    const html = await WIDOKI[w](id);
+    if (moj !== nr) return; // w międzyczasie otwarto inny widok
+    if (!$('main')) rama();
+    const tab = $('.tablica')?.scrollLeft;
+    $('main').innerHTML = html;
+    $('main').className = w === 'pulpit' ? 'z-panelem' : '';
+    const m = w === 'kontakt' ? 'kontakty' : w;
+    $('#gdzie').textContent = MENU.find(([k]) => k === m)[1];
+    if (tab && $('.tablica')) $('.tablica').scrollLeft = tab;
+    document.querySelectorAll('nav [data-m]').forEach((a) => a.classList.toggle('akt', a.dataset.m === m));
+  } catch (e) {
+    if ($('main')) toast(e.message);
+    else if (!$('.login')) app.innerHTML = h`<div class="login"><form><p>${e.message}</p><button class="btn">Spróbuj ponownie</button></form></div>`;
+  }
+}
+
+function logowanie() {
+  if (okno.open) okno.close();
+  if ($('#haslo')) return;
+  app.innerHTML = h`<div class="login"><form>${LOGO}<h1>Zaloguj się</h1><p class="szary">CRM web-studio.pl</p><label><input id="haslo" placeholder="Hasło" aria-label="Hasło" name="haslo" type="password" autocomplete="current-password" required></label>
+    <p class="blad" role="alert"></p><button class="btn czarny">Zaloguj</button></form></div>`;
+  $('#haslo').focus();
+  $('.login form').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('zaloguj', 'POST', { haslo: f.elements.haslo.value });
+      app.innerHTML = '';
+      rysuj();
+    } catch (x) {
+      $('.blad', f).textContent = x.message;
+    }
+  };
+}
+
+// ---------- zdarzenia ----------
+
+const akcja = async (f, komunikat) => {
+  try {
+    const r = await f();
+    if (komunikat) toast(typeof komunikat === 'function' ? komunikat(r) : komunikat);
+  } catch (e) {
+    toast(e.message);
+  }
+  rysuj();
+};
+const przesun = (id, etap) => akcja(() => api('szanse/' + id, 'PUT', { etap }), 'Przeniesiono: ' + ETAPY[etap][0]);
+const otworz = (...a) => formularz(...a).catch((e) => toast(e.message));
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('button, a');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.tab) {
+    stan.tab[d.tab] = d.k;
+    rysuj();
+  } else if (d.dodaj) otworz(d.dodaj, d.kontakt ? { kontakt_id: d.kontakt } : d.dodaj === 'zadania' ? { termin: dzis() } : {});
+  else if (d.edytuj) otworz(d.edytuj, dane[d.edytuj].get(d.id));
+  else if ('szybkie' in d) szybkie();
+  else if ('import' in d) importuj();
+  else if ('ifirma' in d) zIfirmy();
+  else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
+  else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
+  else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');
+  else if (d.odnow) {
+    el.disabled = true;
+    akcja(() => api(`odnowienia/${d.odnow}/odnow`, 'POST'), (r) => 'Następny termin: ' + data(r.termin));
+  } else if (d.projektZ) {
+    const s = dane.szanse.get(d.projektZ);
+    otworz('projekty', { nazwa: s.tytul, kontakt_id: s.kontakt_id, budzet: s.wartosc });
+  } else if ('wyloguj' in d) api('wyloguj', 'POST').finally(logowanie);
+});
+app.addEventListener('change', (e) => {
+  const d = e.target.dataset;
+  if (d.zrobione) akcja(() => api('zadania/' + d.zrobione, 'PUT', { zrobione: e.target.checked }), e.target.checked ? 'Zrobione' : 'Przywrócono');
+  if (d.przesun) przesun(d.przesun, e.target.value);
+});
+app.addEventListener('submit', (e) => {
+  const f = e.target;
+  if (f.id === 'szukajka') {
+    e.preventDefault();
+    stan.szukaj = f.elements[0].value;
+    stan.tab.kontakty = '';
+    f.reset();
+    if (location.hash === '#/kontakty') rysuj();
+    else {
+      zostawFiltr = true;
+      location.hash = '#/kontakty';
+    }
+  } else if (f.dataset.notatka) {
+    e.preventDefault();
+    akcja(() => api(`kontakty/${f.dataset.notatka}/notatka`, 'POST', { tresc: f.elements.tresc.value }), 'Zapisano notatkę');
+  }
+});
+let filtrT;
+app.addEventListener('input', (e) => {
+  if (e.target.id !== 'filtr') return;
+  stan.szukaj = e.target.value;
+  clearTimeout(filtrT);
+  filtrT = setTimeout(async () => {
+    await rysuj();
+    const f = $('#filtr');
+    f?.focus();
+    f?.setSelectionRange(f.value.length, f.value.length);
+  }, 250);
+});
+
+// przeciąganie kart (na telefonie służy do tego lista „Etap” na karcie)
+let ciagnieta;
+app.addEventListener('dragstart', (e) => {
+  const k = e.target.closest?.('.szansa');
+  if (!k) return;
+  ciagnieta = k.dataset.szansa;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', '');
+  k.classList.add('ciag');
+});
+app.addEventListener('dragover', (e) => {
+  const kol = e.target.closest('.kol');
+  document.querySelectorAll('.kol.cel').forEach((x) => x !== kol && x.classList.remove('cel'));
+  if (!kol || !ciagnieta) return;
+  e.preventDefault();
+  kol.classList.add('cel');
+});
+app.addEventListener('drop', (e) => {
+  const kol = e.target.closest('.kol');
+  if (!kol || !ciagnieta) return;
+  e.preventDefault();
+  const id = ciagnieta;
+  if (dane.szanse.get(id).etap !== kol.dataset.etap) przesun(id, kol.dataset.etap);
+});
+app.addEventListener('dragend', () => {
+  ciagnieta = null;
+  document.querySelectorAll('.cel, .ciag').forEach((x) => x.classList.remove('cel', 'ciag'));
+});
+
+let zostawFiltr = false;
+addEventListener('hashchange', () => {
+  if (!zostawFiltr) stan.szukaj = '';
+  zostawFiltr = false;
+  scrollTo(0, 0);
+  rysuj();
+});
+rysuj();

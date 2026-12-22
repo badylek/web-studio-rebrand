@@ -4,6 +4,7 @@
 //   RESEND_API_KEY  (sekret)          klucz API z Resend
 //   KONTAKT_TO      np. mb@web-studio.pl
 //   KONTAKT_FROM    np. "Formularz web-studio.pl <formularz@web-studio.pl>" (domena zweryfikowana w Resend)
+//   CRM_URL, CRM_KLUCZ (sekret)       opcjonalnie: zapytanie trafia też do CRM (folder crm/)
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
@@ -29,7 +30,27 @@ const kontaktOk = (k) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k) || (k.match(/\d/g)
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export async function onRequestPost({ request, env }) {
+// Zapytanie do CRM. Błąd CRM nie może zatrzymać maila, dlatego tylko go logujemy.
+const doCrm = async (env, { imie, kontakt, wiadomosc, temat, strona }) => {
+  const mail = kontakt.match(/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/)?.[0] || '';
+  const telefon = kontakt.replace(mail, '').match(/\+?\d[\d\s()-]{7,}\d/)?.[0] || '';
+  // Pole formularza to „imię i firma”, np. „Anna, gabinet stomatologiczny”
+  const [name, ...firma] = imie.split(',');
+  try {
+    const res = await fetch(new URL('/api/webhook/lead', env.CRM_URL), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.CRM_KLUCZ}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name.trim() || imie, company: firma.join(',').trim(), email: mail, phone: telefon, title: temat, message: wiadomosc, source_page: strona }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error('CRM', res.status);
+  } catch (e) {
+    console.error('CRM', e.message);
+  }
+};
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   const back = (ok) => (wantsJson ? json({ ok }, ok ? 200 : 400) : Response.redirect(new URL(ok ? '/kontakt?wyslano=1' : '/kontakt?blad=1', request.url), 303));
 
@@ -54,12 +75,14 @@ export async function onRequestPost({ request, env }) {
     return back(true);
   }
 
+  const strona = request.headers.get('referer') || '';
+  if (env.CRM_URL && env.CRM_KLUCZ) context.waitUntil(doCrm(env, { imie, kontakt, wiadomosc, temat, strona }));
+
   if (!env.RESEND_API_KEY || !env.KONTAKT_TO || !env.KONTAKT_FROM) {
     console.error('Brak konfiguracji RESEND_API_KEY / KONTAKT_TO / KONTAKT_FROM');
     return wantsJson ? json({ ok: false }, 500) : back(false);
   }
 
-  const strona = request.headers.get('referer') || '';
   const text = `Temat: ${temat || '-'}\nImię i firma: ${imie}\nKontakt: ${kontakt}\n\n${wiadomosc}\n\nWysłano ze strony: ${strona}`;
   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontakt) ? kontakt : undefined;
 
