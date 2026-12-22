@@ -353,6 +353,28 @@ const zIfirmy = () => {
     }
   );
 };
+// Terminy z HRD i OVH. Tylko odczyt, u dostawcy nic się nie zmienia
+const odswiezTerminy = () =>
+  pokazOkno(
+    'Odśwież terminy',
+    h`${pole(['skad', 'Skąd', { opcje: [['ovh', 'OVH: domeny i hostingi'], ['hrd', 'HRD: domeny']] }], {}, {})}
+      <p class="szary">Terminy usług, które są w CRM, zaktualizują się. Nowe trafią pod kontakt „Do przypisania”, gdzie wybierzesz klienta. U dostawcy nic się nie zmieni.</p>
+      <p class="szary" id="postep" role="status"></p>`,
+    h`<button class="btn czarny" type="submit">Odśwież</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      const s = { dodane: 0, zmienione: 0, bez_zmian: 0, nieudane: [] };
+      $('#postep', f).textContent = 'Czytam terminy, to potrwa do pół minuty.';
+      try {
+        for (const a of f.elements.skad.value === 'ovh' ? ['ovh/domena', 'ovh/hosting'] : ['hrd']) {
+          const w = await api(a, 'POST');
+          for (const k in s) s[k] = s[k].concat ? s[k].concat(w[k]) : s[k] + w[k];
+        }
+      } finally {
+        $('#postep', f).textContent = '';
+      }
+      toast(`Dodano: ${s.dodane}, zmieniono: ${s.zmienione}, bez zmian: ${s.bez_zmian}${s.nieudane.length ? `, bez daty: ${s.nieudane.join(', ')}` : ''}`);
+    }
+  );
 function importuj() {
   let wiersze = [];
   const form = pokazOkno(
@@ -527,7 +549,7 @@ const WIDOKI = {
     const gdzie = [...new Set(l.map((o) => o.dostawca).filter(Boolean))].sort();
     const w = l.filter((o) => (filtry[tab] || ((x) => x.dostawca === tab))(o) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca));
     const rok = (f) => w.reduce((s, o) => s + (f(o) * 12) / o.co_miesiecy, 0);
-    return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...gdzie.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], dodajBtn('odnowienia', 'Dodaj odnowienie'))}
+    return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...gdzie.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
       <section><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
       ${tabela(['Usługa', 'Rodzaj', 'Gdzie', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
         w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), o.dostawca, linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
@@ -649,6 +671,7 @@ app.addEventListener('click', (e) => {
   else if ('szybkie' in d) szybkie();
   else if ('import' in d) importuj();
   else if ('ifirma' in d) zIfirmy();
+  else if ('terminy' in d) odswiezTerminy();
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');

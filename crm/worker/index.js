@@ -1,6 +1,8 @@
 // API CRM web-studio.pl (Cloudflare Worker + D1). Panel to statyczne pliki z public/.
 
+import { BladHrd, domenyHrd } from './hrd.js';
 import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
+import { BladOvh, uslugiOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
 const MAX_PROB = 5;
@@ -361,6 +363,41 @@ async function importuj(env, wiersze) {
   return { dodane: nowi.size, uzupelnione: zmiany.size, pominiete };
 }
 
+// Terminy usług prosto od dostawcy. Nowe usługi czekają pod kontaktem „Do przypisania”, aż wybierzesz klienta.
+const DO_PRZYPISANIA = 'Do przypisania';
+async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }) {
+  const { results: znane } = await env.DB.prepare('SELECT id, kontakt_id, nazwa, dostawca, termin FROM odnowienia WHERE rodzaj = ?').bind(rodzaj).all();
+  const kroki = [];
+  const nowe = [];
+  let zmienione = 0;
+  for (const d of uslugi) {
+    // Ta sama domena bywa podczas przenosin u dwóch dostawców, więc najpierw szukamy wpisu tego dostawcy
+    const pasujace = znane.filter((z) => z.nazwa.trim().toLowerCase() === d.nazwa);
+    const o = pasujace.find((z) => z.dostawca === dostawca) || pasujace.find((z) => !z.dostawca);
+    if (!o) nowe.push(d);
+    else if (o.termin !== d.termin || !o.dostawca) {
+      zmienione++;
+      const w = { termin: d.termin, dostawca };
+      // Późniejszy termin to odnowiona usługa, więc wpłata dotyczy już kolejnego okresu
+      if (d.termin > o.termin) {
+        w.oplacone = 0;
+        kroki.push(wpis(env, o.kontakt_id, 'odnowienie', `Odnowiono ${o.nazwa} do ${d.termin}`));
+      }
+      kroki.push(zapisz(env, 'odnowienia', o.id, w));
+    }
+  }
+  if (nowe.length) {
+    let k = await env.DB.prepare('SELECT id FROM kontakty WHERE nazwa = ?').bind(DO_PRZYPISANIA).first();
+    if (!k) {
+      k = { id: crypto.randomUUID() };
+      kroki.push(wstaw(env, 'kontakty', { id: k.id, nazwa: DO_PRZYPISANIA, typ: 'klient', kontakt_co_dni: 0 }));
+    }
+    for (const d of nowe) kroki.push(wstaw(env, 'odnowienia', { id: crypto.randomUUID(), kontakt_id: k.id, rodzaj, dostawca, ...d }));
+  }
+  if (kroki.length) await env.DB.batch(kroki);
+  return { dodane: nowe.length, zmienione, bez_zmian: uslugi.length - nowe.length - zmienione, nieudane };
+}
+
 async function eksport(env) {
   const tabele = [...Object.keys(TABELE), 'aktywnosci'];
   const wyniki = await env.DB.batch(tabele.map((t) => env.DB.prepare(`SELECT * FROM ${t}`)));
@@ -391,6 +428,11 @@ async function api(request, env, sciezka) {
   if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
   if (m === 'GET' && zasob === 'eksport') return eksport(env);
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
+  if (m === 'POST' && zasob === 'hrd') return json(await odDostawcy(env, 'HRD', 'domena', await domenyHrd(env)));
+  if (m === 'POST' && zasob === 'ovh') {
+    const rodzaj = Z('domena', 'hosting')(id);
+    return json(await odDostawcy(env, 'OVH', rodzaj, await uslugiOvh(env, rodzaj)));
+  }
   if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
     const p = new URL(request.url).searchParams;
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
@@ -454,7 +496,7 @@ export default {
       return await api(request, env, pathname);
     } catch (e) {
       if (e instanceof Blad) return blad(e.message, e.status);
-      if (e instanceof BladIfirma) return blad(e.message, 502);
+      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh) return blad(e.message, 502);
       if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
       console.error(e);
       return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);

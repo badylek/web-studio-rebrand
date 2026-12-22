@@ -38,6 +38,15 @@ Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. N
 1. W iFirmie, w konfiguracji konta, otwórz zakładkę „API”, wybierz dostęp podstawowy i wygeneruj klucz „faktura”.
 2. W Cloudflare: Workers i Pages, `web-studio-crm`, Settings, Variables and Secrets. Dodaj dwa sekrety: `IFIRMA_LOGIN` (login do iFirmy) i `IFIRMA_KLUCZ` (klucz „faktura”).
 
+## Terminy z OVH i HRD
+
+Przycisk „Odśwież terminy” w Odnowieniach czyta daty wygaśnięcia. Niczego nie zamawia ani nie odnawia. Nowe usługi trafiają pod kontakt „Do przypisania”. Hostido wpisuje się ręcznie.
+
+Sekrety dodaj w tym samym miejscu co iFirmę:
+
+- OVH: `OVH_APP_KEY`, `OVH_APP_SECRET`, `OVH_CONSUMER_KEY`. Nowy klucz: https://api.eu.ovhcloud.com/createToken/, tylko prawa GET dla `/domain`, `/domain/*`, `/hosting/web`, `/hosting/web/*`.
+- HRD: `HRD_LOGIN`, `HRD_HASLO_API`, `HRD_KLUCZ_API` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
+
 ## Bezpieczeństwo i kopie
 
 - Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
@@ -47,7 +56,7 @@ Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. N
 ## Pliki
 
 - `schema.sql`: tabele. Kwoty w groszach.
-- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Snow Dashboard UI Kit). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.

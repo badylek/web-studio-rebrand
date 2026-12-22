@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { createHmac } from 'node:crypto';
+import { createServer as createTcp } from 'node:net';
+import { createHash, createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { onRequestPost } from '../../strona/functions/api/kontakt.js';
@@ -17,6 +18,11 @@ const cwd = join(import.meta.dirname, '..');
 let serwer;
 const IFIRMA_KLUCZ = 'EAB0D8ACF3308F3B';
 let ifirma;
+const HRD_KLUCZ = 'deadbeef';
+const hrdZapytania = [];
+let hrdDaty = { 'stara.pl': '2027-05-01 10:00:00', 'nowa.pl': '2027-06-01 10:00:00', 'znikla.pl': null };
+let hrd;
+let ovh;
 let ciastko = '';
 
 const api = async (sciezka, metoda = 'GET', cialo, naglowki = {}) => {
@@ -47,7 +53,46 @@ before(async () => {
     return odp({ Kod: 208, Informacja: 'Brak' });
   });
   await new Promise((r) => ifirma.listen(0, '127.0.0.1', r));
-  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`], { cwd, stdio: 'ignore' });
+  // Atrapa HRD: sprawdza podpis i oddaje odpowiedź w kawałkach
+  hrd = createTcp((s) => {
+    let b = Buffer.alloc(0);
+    s.on('error', () => {});
+    s.on('data', (d) => {
+      b = Buffer.concat([b, d]);
+      while (b.length >= 4 && b.length >= 4 + b.readUInt32BE(0)) {
+        const n = b.readUInt32BE(0);
+        const skrot = b.subarray(4, 68);
+        const x = b.subarray(68, 4 + n);
+        b = b.subarray(4 + n);
+        const t = x.toString();
+        hrdZapytania.push(t);
+        const nazwa = t.match(/<name>(.*?)<\/name>/)?.[1];
+        let odp = '<status>ok</status>';
+        if (!createHash('sha512').update(x).update(Buffer.from(HRD_KLUCZ, 'hex')).digest().equals(skrot)) odp = '<status>error</status><message>Zły podpis</message>';
+        else if (t.includes('<login>')) odp += t.includes('<pass>a&amp;b</pass>') ? '<token>t</token>' : '<message>Złe hasło</message>';
+        else if (t.includes('<list>')) odp += `<domain><list>${t.includes('lastName') ? '' : Object.keys(hrdDaty).map((d) => `<name>${d}</name>`).join('')}</list></domain>`;
+        else odp += hrdDaty[nazwa] ? `<domain><info><name>${nazwa}</name><exDate>${hrdDaty[nazwa]}</exDate></info></domain>` : '<message>Brak domeny</message>';
+        const o = Buffer.from(`<api xmlns="http://api.hrd.pl/api/">${odp}</api>`);
+        const dl = Buffer.alloc(4);
+        dl.writeUInt32BE(o.length);
+        s.write(Buffer.concat([dl, o.subarray(0, 9)]));
+        setTimeout(() => s.write(o.subarray(9)), 5);
+      }
+    });
+  });
+  await new Promise((r) => hrd.listen(0, '127.0.0.1', r));
+  ovh = createServer((req, res) => {
+    const h = req.headers;
+    const podpis = '$1$' + createHash('sha1').update(['as', 'ck', 'GET', `http://${h.host}${req.url}`, '', h['x-ovh-timestamp']].join('+')).digest('hex');
+    const odp = (kod, o) => res.writeHead(kod).end(JSON.stringify(o));
+    if (req.method !== 'GET' || h['x-ovh-signature'] !== podpis || h['x-ovh-application'] !== 'ak' || h['x-ovh-consumer'] !== 'ck') return odp(403, {});
+    if (req.url === '/1.0/domain') return odp(200, ['ovh-stara.pl', 'nowa.pl', 'wygasla.pl']);
+    if (req.url === '/1.0/hosting/web') return odp(200, ['abc.cluster029.hosting.ovh.net']);
+    if (req.url.includes('wygasla')) return odp(460, {});
+    odp(200, { expiration: '2027-07-01' });
+  });
+  await new Promise((r) => ovh.listen(0, '127.0.0.1', r));
+  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_LOGIN:jan', '--var', 'HRD_HASLO_API:a&b', '--var', `HRD_KLUCZ_API:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {
     if (await fetch(URL_ + '/api/pulpit').catch(() => null)) return;
     await new Promise((r) => setTimeout(r, 500));
@@ -57,6 +102,8 @@ before(async () => {
 after(async () => {
   const koniec = new Promise((r) => serwer.once('exit', r));
   ifirma.close();
+  hrd.close();
+  ovh.close();
   serwer.kill();
   await koniec;
   rmSync(katalog, { recursive: true, force: true, maxRetries: 5 });
@@ -168,6 +215,32 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');
   assert.equal(zuk.zrodlo, 'iFirma');
+});
+
+test('HRD: aktualizuje terminy, nowe domeny do przypisania, tylko odczyt', async () => {
+  const k = (await api('kontakty', 'POST', { nazwa: 'Klient domeny' })).d.id;
+  const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'Stara.pl', termin: '2026-05-01', cena: 10000, oplacone: 1 })).d.id;
+  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 1, zmienione: 1, bez_zmian: 0, nieudane: ['znikla.pl'] });
+  const l = (await api('odnowienia')).d;
+  const stara = l.find((x) => x.id === o);
+  assert.deepEqual([stara.termin, stara.dostawca, stara.oplacone, stara.cena, stara.kontakt_id], ['2027-05-01', 'HRD', 0, 10000, k]);
+  assert.equal(l.find((x) => x.nazwa === 'nowa.pl').kontakt, 'Do przypisania');
+  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, zmienione: 0, bez_zmian: 2, nieudane: ['znikla.pl'] });
+  assert.ok(hrdZapytania.every((t) => /<(login|list|info)>/.test(t) && !/<(renew|create|update|delete|transfer)/.test(t)));
+});
+
+test('OVH: domeny i hostingi, wpis z HRD zostaje bez zmian', async () => {
+  const k = (await api('kontakty', 'POST', { nazwa: 'Klient OVH' })).d.id;
+  const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'ovh-stara.pl', termin: '2027-07-01', oplacone: 1 })).d.id;
+  assert.deepEqual((await api('ovh/domena', 'POST')).d, { dodane: 1, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
+  assert.deepEqual((await api('ovh/hosting', 'POST')).d, { dodane: 1, zmienione: 0, bez_zmian: 0, nieudane: [] });
+  const l = (await api('odnowienia')).d;
+  const stara = l.find((x) => x.id === o);
+  assert.deepEqual([stara.dostawca, stara.oplacone, stara.kontakt_id], ['OVH', 1, k]);
+  assert.deepEqual(l.filter((x) => x.nazwa === 'nowa.pl').map((x) => [x.dostawca, x.termin]), [['HRD', '2027-06-01'], ['OVH', '2027-07-01']]);
+  assert.equal(l.find((x) => x.rodzaj === 'hosting').kontakt, 'Do przypisania');
+  assert.equal((await api('kontakty')).d.filter((x) => x.nazwa === 'Do przypisania').length, 1);
+  assert.equal((await api('ovh/poczta', 'POST')).status, 400);
 });
 
 test('import: łączy tego samego klienta, nie skleja różnych', async () => {
