@@ -357,29 +357,18 @@ const zIfirmy = () => {
 const odswiezTerminy = () =>
   pokazOkno(
     'Odśwież terminy',
-    h`${pole(['skad', 'Skąd', { opcje: [['ovh', 'OVH: domeny i hostingi'], ['hrd', 'HRD: tylko domeny, które są w CRM']] }], {}, {})}
+    h`${pole(['skad', 'Skąd', { opcje: [['ovh', 'OVH: domeny'], ['hrd', 'HRD: tylko domeny, które są w CRM']] }], {}, {})}
       <p class="szary">Terminy usług, które są w CRM, zaktualizują się. Nowe z OVH trafią pod kontakt „Do przypisania”, gdzie wybierzesz klienta. Z HRD nowe się nie dodają, bo to wspólne konto. U dostawcy nic się nie zmieni.</p>
       <p class="szary" id="postep" role="status"></p>`,
     h`<button class="btn czarny" type="submit">Odśwież</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {
-      const s = { dodane: 0, zmienione: 0, bez_zmian: 0, obce: 0, nieudane: [] };
       $('#postep', f).textContent = 'Czytam terminy, to potrwa do pół minuty.';
-      const bledy = [];
-      let udane = 0;
-      // Domeny i hostingi osobno: klucz OVH może mieć prawo tylko do jednego z nich
-      for (const a of f.elements.skad.value === 'ovh' ? ['ovh/domena', 'ovh/hosting'] : ['hrd']) {
-        try {
-          const w = await api(a, 'POST');
-          udane++;
-          for (const k in s) s[k] = s[k].concat ? s[k].concat(w[k]) : s[k] + w[k];
-        } catch (x) {
-          if (!bledy.includes(x.message)) bledy.push(x.message);
-        }
-      }
-      $('#postep', f).textContent = '';
-      if (bledy.length) {
-        if (udane) rysuj();
-        throw new Error((udane ? `Część pobrana: dodano ${s.dodane}, zmieniono ${s.zmienione}. ` : '') + bledy.join(' '));
+      let s;
+      try {
+        // Hostingów OVH nie czytamy: to darmowe dodatki do domen
+        s = await api(f.elements.skad.value === 'ovh' ? 'ovh' : 'hrd', 'POST');
+      } finally {
+        $('#postep', f).textContent = '';
       }
       toast(`Dodano: ${s.dodane}, zmieniono: ${s.zmienione}, bez zmian: ${s.bez_zmian}${s.obce ? `, spoza CRM: ${s.obce}` : ''}${s.nieudane.length ? `, bez daty: ${s.nieudane.join(', ')}` : ''}`);
     }

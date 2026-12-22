@@ -1,4 +1,4 @@
-// Odczyt domen i hostingów z OVH. Tylko zapytania GET, wystarczy klucz z prawem odczytu.
+// Odczyt domen z OVH. Hostingi pomijamy, bo to darmowe dodatki do domen. Tylko zapytania GET, wystarczy klucz z prawem odczytu.
 // Dokumentacja: https://docs.ovhcloud.com/en/guides/manage-and-operate/api/first-steps
 export class BladOvh extends Error {}
 
@@ -9,7 +9,6 @@ const KOMUNIKATY = {
   NOT_CREDENTIAL: 'Consumer Key wygasł albo jest niepoprawny. Sprawdź sekret OVH_CONSUMER_KEY lub wygeneruj nowy komplet kluczy.',
   NOT_GRANTED_CALL: 'Klucz OVH działa, ale nie ma prawa odczytu tej części.',
 };
-const RODZAJE = { domena: '/domain', hosting: '/hosting/web' };
 
 async function pobierz(env, sciezka) {
   const [app, sekret, klient] = ['OVH_APP_KEY', 'OVH_APP_SECRET', 'OVH_CONSUMER_KEY'].map((n) => (env[n] || '').trim());
@@ -38,15 +37,15 @@ async function pobierz(env, sciezka) {
   throw e;
 }
 
-export async function uslugiOvh(env, rodzaj) {
-  const nazwy = await pobierz(env, RODZAJE[rodzaj]);
+export async function domenyOvh(env) {
+  const nazwy = await pobierz(env, '/domain');
   const uslugi = [];
   const nieudane = [];
   for (let i = 0; i < nazwy.length; i += 5) {
     await Promise.all(
       nazwy.slice(i, i + 5).map(async (nazwa) => {
         try {
-          const d = await pobierz(env, `${RODZAJE[rodzaj]}/${encodeURIComponent(nazwa)}/serviceInfos`);
+          const d = await pobierz(env, `/domain/${encodeURIComponent(nazwa)}/serviceInfos`);
           const termin = String(d.expiration || '').slice(0, 10);
           if (/^\d{4}-\d{2}-\d{2}$/.test(termin)) uslugi.push({ nazwa: nazwa.toLowerCase(), termin });
           else nieudane.push(nazwa);

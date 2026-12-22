@@ -2,7 +2,7 @@
 
 import { BladHrd, domenyHrd } from './hrd.js';
 import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
-import { BladOvh, uslugiOvh } from './ovh.js';
+import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
 const MAX_PROB = 5;
@@ -430,10 +430,7 @@ async function api(request, env, sciezka) {
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
   // Konto HRD jest wspólne z drugą osobą, więc nieznanych domen nie dodajemy
   if (m === 'POST' && zasob === 'hrd') return json(await odDostawcy(env, 'HRD', 'domena', await domenyHrd(env), false));
-  if (m === 'POST' && zasob === 'ovh') {
-    const rodzaj = Z('domena', 'hosting')(id);
-    return json(await odDostawcy(env, 'OVH', rodzaj, await uslugiOvh(env, rodzaj)));
-  }
+  if (m === 'POST' && zasob === 'ovh') return json(await odDostawcy(env, 'OVH', 'domena', await domenyOvh(env)));
   if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
     const p = new URL(request.url).searchParams;
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
