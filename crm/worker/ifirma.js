@@ -61,7 +61,8 @@ export async function faktury(env, rok, strona) {
 
 // Pełne dane klientów. Gdy iFirma nie zna identyfikatora, zostają nazwa i NIP z faktury.
 // Gdy chwilowo nie odpowiada, klient trafia do „nieudane” i panel spróbuje ponownie.
-export async function kontrahenci(env, lista) {
+// Przy ostatniej próbie (zFaktury) nikogo nie gubimy: zapisujemy to, co jest na fakturze.
+export async function kontrahenci(env, lista, zFaktury = false) {
   const wynik = [];
   const nieudane = [];
   for (const k of lista) {
@@ -70,7 +71,7 @@ export async function kontrahenci(env, lista) {
       d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
     } catch (e) {
       if (!(e instanceof BladIfirma) || e.dostep) throw e;
-      if (e.chwilowy) {
+      if (e.chwilowy && !zFaktury) {
         nieudane.push(k);
         continue;
       }

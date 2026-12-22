@@ -266,12 +266,12 @@ const szybkie = () =>
 
 const odezwalem = (id, nazwa) =>
   pokazOkno(
-    'Kontakt: ' + nazwa,
+    'Rozmowa: ' + nazwa,
     pole(['notatka', 'O czym rozmawialiście? (opcjonalnie)', { typ: 'dlugi' }], {}, {}),
-    h`<button class="btn czarny" type="submit">Zapisz kontakt</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    h`<button class="btn czarny" type="submit">Zapisz</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {
       await api(`kontakty/${id}/odezwalem`, 'POST', { notatka: f.elements.notatka.value });
-      toast('Zapisano dzisiejszy kontakt');
+      toast('Zapisano dzisiejszą rozmowę');
     }
   );
 
@@ -333,7 +333,7 @@ const zIfirmy = () => {
       let uzupelnione = 0;
       let dodane = 0;
       let pominiete = 0;
-      // Małe porcje zapisują się od razu. Kogo nie udało się pobrać, próbujemy jeszcze dwa razy.
+      // Małe porcje zapisują się od razu. Kogo nie udało się pobrać, próbujemy ponownie, a za trzecim razem wystarczą dane z faktury.
       for (let proba = 1; proba <= 3 && lista.length; proba++) {
         if (proba > 1) {
           postep(`iFirma nie oddała danych ${lista.length} klientów. Próbuję ponownie za chwilę.`);
@@ -342,7 +342,7 @@ const zIfirmy = () => {
         const nieudane = [];
         for (let i = 0; i < lista.length; i += 5) {
           postep(`Pobieram dane klientów: ${dodane + uzupelnione + pominiete} z ${razem}`);
-          const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 5) });
+          const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 5), zFaktury: proba === 3 });
           dodane += w.dodane;
           uzupelnione += w.uzupelnione;
           pominiete += w.pominiete;
@@ -494,7 +494,7 @@ const WIDOKI = {
           ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz z-akcjami">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
             <div class="akcje">${k.telefon && h`<a class="btn ikona" href="tel:${k.telefon.replace(/[^\d+]/g, '')}" aria-label="Zadzwoń: ${k.nazwa}" title="Zadzwoń">${ik('tel')}</a>`}
             ${k.email && h`<a class="btn ikona" href="mailto:${k.email}" aria-label="Napisz: ${k.nazwa}" title="Napisz">${ik('mail')}</a>`}
-            <button class="btn" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">Był kontakt</button>
+            <button class="btn" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}" title="Zapisz, że dziś rozmawialiście">Zapisz rozmowę</button>
             <button class="btn" data-odloz="${k.id}" title="Przypomnij za 30 dni">Później</button></div></div>`) : pusto('Ze wszystkimi klientami jesteś na bieżąco.')}</section>
         <section class="karta"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn ikona" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
           ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
@@ -570,7 +570,8 @@ const WIDOKI = {
     if (!o) return pusto(h`Tej domeny już nie ma. <a href="#/domeny">Zobacz wszystkie domeny</a>`);
     const bez = o.kontakt === DO_PRZYPISANIA;
     const k = bez ? null : (await api('kontakty/' + o.kontakt_id)).kontakt;
-    const kontakty = bez ? (await api('kontakty')).filter((x) => x.id !== o.kontakt_id) : [];
+    const kontakty = await api('kontakty');
+    const wybor = h`<select data-przypisz="${o.id}" aria-label="Wybierz klienta"><option value="">Wybierz klienta…</option>${kontakty.filter((x) => x.id !== o.kontakt_id).map((x) => h`<option value="${x.id}">${x.nazwa === DO_PRZYPISANIA ? 'Bez klienta' : osoba(x)}</option>`)}</select>`;
     const reszta = bez ? [] : l.filter((x) => x.kontakt_id === o.kontakt_id && x.id !== o.id);
     return h`<div class="stos"><section class="karta"><div class="kto"><div><h1>${o.nazwa}</h1>${k ? linkKontakt(k.id, osoba(k)) : h`<span class="szary">Bez klienta</span>`}</div>${tag(RODZAJE[o.rodzaj][0])}
         <div class="akcje"><a class="btn" href="${adres(o.nazwa)}" target="_blank" rel="noopener">Otwórz stronę</a><button class="btn" data-edytuj="odnowienia" data-id="${o.id}">${ik('edytuj')}Edytuj</button></div></div>
@@ -580,8 +581,9 @@ const WIDOKI = {
         <div class="akcje dane">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></section>
       <div class="rekord"><section class="karta"><header><h2>Do kogo należy</h2></header>
         ${k ? h`<div class="kto">${awatar(k.nazwa)}<div>${linkKontakt(k.id, osoba(k))} ${chip(TYPY[k.typ])}</div></div>
-          <div class="meta">${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}</div>`
-          : h`<select data-przypisz="${o.id}" aria-label="Wybierz klienta"><option value="">Wybierz klienta…</option>${kontakty.map((x) => h`<option value="${x.id}">${osoba(x)}</option>`)}</select>
+          <div class="meta">${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}</div>
+          <details><summary>Zmień klienta</summary>${wybor}</details>`
+          : h`${wybor}
           <p class="szary uwaga">Nie ma go na liście? <button class="nazwa" data-dodaj="kontakty">Dodaj kontakt</button></p>`}</section>
       <section class="karta"><header><h2>Inne usługi tego klienta <span class="licznik">${reszta.length || ''}</span></h2></header>
         ${reszta.length ? reszta.map((x) => h`<div class="poz"><div class="tresc">${usluga(x)}<small>${RODZAJE[x.rodzaj][0]}${x.serwer && h` · ${linkSerwer(x.serwer)}`} · do ${data(x.termin)}</small></div></div>`) : pusto(bez ? 'Pokażą się po wybraniu klienta.' : 'To jedyna usługa tego klienta.')}</section></div></div>`;
@@ -643,7 +645,7 @@ const WIDOKI = {
     const sekcja = (t, tab, lista) => h`<section class="karta"><header><h2>${t} <span class="licznik">${r[tab].length || ''}</span></h2><button class="btn ikona" data-dodaj="${tab}" data-kontakt="${k.id}" aria-label="Dodaj: ${t}">${ik('plus')}</button></header>${lista}</section>`;
     return h`<div class="stos"><section class="karta"><div class="kto">${awatar(k.nazwa)}<div><h1>${k.nazwa}</h1>${chip(TYPY[k.typ])}</div>
         <div class="akcje"><button class="btn" data-edytuj="kontakty" data-id="${k.id}">${ik('edytuj')}Edytuj</button>
-          <button class="btn czarny" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">${ik('ok')}Był kontakt</button></div></div>
+          <button class="btn czarny" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}" title="Zapisz, że dziś rozmawialiście">${ik('ok')}Zapisz rozmowę</button></div></div>
         <div class="meta">${k.firma && h`<span>${ik('projekt')}${k.firma}</span>`}${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}
           ${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}${k.zrodlo && h`<span>Źródło: ${k.zrodlo}</span>`}</div>
         <div class="licz"><div>Ostatni kontakt<strong>${k.ostatni_kontakt ? data(k.ostatni_kontakt) : 'brak'}</strong></div><div>Odnowienia rocznie<strong>${zl(Math.round(rocznie))}</strong></div>
@@ -754,7 +756,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const d = e.target.dataset;
   if (d.zrobione) akcja(() => api('zadania/' + d.zrobione, 'PUT', { zrobione: e.target.checked }), e.target.checked ? 'Zrobione' : 'Przywrócono');
-  if (d.przypisz && e.target.value) akcja(() => api('odnowienia/' + d.przypisz, 'PUT', { kontakt_id: e.target.value }), 'Przypisano do klienta');
+  if (d.przypisz && e.target.value) akcja(() => api('odnowienia/' + d.przypisz, 'PUT', { kontakt_id: e.target.value }), 'Zmieniono klienta');
   if (d.przesun) przesun(d.przesun, e.target.value);
 });
 app.addEventListener('submit', (e) => {

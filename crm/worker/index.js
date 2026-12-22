@@ -436,7 +436,7 @@ async function api(request, env, sciezka) {
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
   }
   if (zasob === 'ifirma' && id === 'klienci' && m === 'POST') {
-    const { lista } = await dane();
+    const { lista, zFaktury } = await dane();
     // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
     if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
     // Klientów z kompletem danych nie odpytujemy drugi raz, więc przerwane pobieranie szybko rusza dalej
@@ -445,7 +445,7 @@ async function api(request, env, sciezka) {
       const f = { nazwa: tekst(k?.nazwa), nip: k?.nip };
       return !results.some((z) => tenSam(z, f) && (z.ostatni_kontakt || '') >= tekst(k?.data));
     });
-    const { wynik, nieudane } = await kontrahenci(env, doPobrania);
+    const { wynik, nieudane } = await kontrahenci(env, doPobrania, zFaktury === true);
     const r = await importuj(env, wynik);
     return json({ ...r, pominiete: r.pominiete + lista.length - doPobrania.length, nieudane });
   }

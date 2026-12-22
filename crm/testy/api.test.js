@@ -213,6 +213,8 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   const nieudane = [lista[2]];
   assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, uzupelnione: 0, pominiete: 0, nieudane });
   assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, uzupelnione: 0, pominiete: 2, nieudane });
+  // Ostatnia próba: klient, którego danych iFirma nie oddaje, zostaje z nazwą z faktury
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista: nieudane, zFaktury: true })).d, { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
   const zuk = (await api('kontakty')).d.find((k) => k.nip === '1111111111');
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');
