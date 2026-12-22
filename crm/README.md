@@ -1,0 +1,49 @@
+# CRM web-studio.pl
+
+Prosty CRM dla jednej osoby: pulpit, kontakty, szanse sprzedaży (tablica), projekty, odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
+
+## Uruchomienie lokalnie
+
+```
+cd crm
+npm install
+cp .dev.vars.example .dev.vars    # tu ustaw hasło (Windows: copy)
+npm run baza                      # tworzy lokalną bazę
+npm run przyklad                  # opcjonalnie: zmyślone dane do obejrzenia
+npm start                         # http://localhost:8788
+```
+
+`npm test` sprawdza główne ścieżki na osobnej, tymczasowej bazie. Uruchom przed każdym wdrożeniem.
+
+## Wdrożenie na Cloudflare
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create crm` i wklej otrzymane `database_id` do `wrangler.jsonc`.
+3. `npm run baza:prod`
+4. `npx wrangler secret put HASLO` (długie, unikalne) oraz `npx wrangler secret put WEBHOOK_KLUCZ` (losowy ciąg, min. 32 znaki).
+5. `npm run wdroz`
+
+Nie uruchamiaj `dane/przyklad.sql` na produkcji.
+
+## Zapytania z formularza strony
+
+W projekcie Pages (web-studio.pl) dodaj zmienne `CRM_URL` (adres Workera) i `CRM_KLUCZ` (to samo co `WEBHOOK_KLUCZ`), a potem wdróż stronę ponownie. Wysyła je `strona/functions/api/kontakt.js`, dopiero po filtrze spamu. Mail działa niezależnie. Bez tych zmiennych formularz działa jak dotąd.
+
+Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową szansę.
+
+## Bezpieczeństwo i kopie
+
+- Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
+- Przycisk „Kopia danych” pobiera całą bazę jako JSON. Cloudflare D1 ma też własne przywracanie do punktu w czasie (Time Travel).
+- `wrangler dev` używa bazy lokalnej, produkcyjna zmienia się tylko przez skrypty z dopiskiem `:prod` i samą wdrożoną aplikację.
+
+## Pliki
+
+- `schema.sql`: tabele. Kwoty w groszach.
+- `worker/index.js`: API, logowanie, webhook.
+- `public/app.js`, `public/style.css`: panel. Układ wzorowany na HubSpocie, font Lexend (licencja OFL).
+- `testy/api.test.js`: testy.
+
+## Na później
+
+Poranny mail z przypomnieniami, import odnowień z pliku, logowanie przez Cloudflare Access.

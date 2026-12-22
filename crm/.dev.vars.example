@@ -1,0 +1,3 @@
+# Skopiuj jako .dev.vars (nie trafia do repo)
+HASLO=zmien-to-haslo
+WEBHOOK_KLUCZ=lokalny-klucz-testowy

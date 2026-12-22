@@ -1,0 +1,16 @@
+{
+  "name": "web-studio-crm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "baza": "wrangler d1 execute crm --local --file=schema.sql",
+    "przyklad": "wrangler d1 execute crm --local --file=dane/przyklad.sql",
+    "test": "node --test testy/api.test.js",
+    "start": "wrangler dev --port 8788",
+    "baza:prod": "wrangler d1 execute crm --remote --file=schema.sql",
+    "wdroz": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
