@@ -7,7 +7,7 @@ import { BladOvh, domenyOvh } from './ovh.js';
 const SESJA_DNI = 60;
 const MAX_PROB = 5;
 const BLOKADA_S = 15 * 60;
-const ETAPY = { nowe: 'Nowe zapytanie', rozmowa: 'Rozmowa', wycena: 'Wycena wysłana', wygrane: 'Wygrane', przegrane: 'Przegrane' };
+const ETAPY = { nowe: 'Nowe zapytanie', rozmowa: 'Rozmowa', wycena: 'Wycena wysłana', wygrane: 'Zlecone', przegrane: 'Rezygnacja' };
 
 const json = (dane, status = 200, naglowki = {}) =>
   new Response(JSON.stringify(dane), {

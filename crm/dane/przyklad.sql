@@ -25,5 +25,5 @@ INSERT INTO zadania (id, tresc, termin, kontakt_id, projekt_id) VALUES
  ('z3','Zaktualizować wtyczki',date('now','+5 days'),'k1',NULL);
 INSERT INTO aktywnosci (kontakt_id, typ, tresc, utworzono) VALUES
  ('k2','etap','Odświeżenie strony firmowej: Wycena wysłana',datetime('now','-3 days')),
- ('k3','etap','Sklep z bukietami: Wygrane',datetime('now','-1 day')),
+ ('k3','etap','Sklep z bukietami: Zlecone',datetime('now','-1 day')),
  ('k5','lead','Nowe zapytanie (strona WWW): Potrzebuję nowej strony dla biura, obecna nie działa na telefonie.',datetime('now','-2 hours'));

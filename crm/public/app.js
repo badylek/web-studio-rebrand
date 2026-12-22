@@ -81,7 +81,7 @@ async function api(sciezka, metoda = 'GET', cialo) {
 // ---------- słowniki ----------
 
 const TYPY = { lead: ['Zapytanie', 'nieb'], klient: ['Klient', 'ziel'], byly: ['Były klient', ''] };
-const ETAPY = { nowe: ['Nowe zapytanie', 'nieb'], rozmowa: ['Rozmowa', 'zolt'], wycena: ['Wycena wysłana', 'roz'], wygrane: ['Wygrane', 'ziel'], przegrane: ['Przegrane', ''] };
+const ETAPY = { nowe: ['Nowe zapytanie', 'nieb'], rozmowa: ['Rozmowa', 'zolt'], wycena: ['Wycena wysłana', 'roz'], wygrane: ['Zlecone', 'ziel'], przegrane: ['Rezygnacja', ''] };
 const STATUSY = { w_trakcie: ['W trakcie', 'nieb'], materialy: ['Oczekiwanie na materiały', 'zolt'], zakonczony: ['Zakończony', 'ziel'], wstrzymany: ['Wstrzymany', ''] };
 const RODZAJE = { domena: ['Domena'], hosting: ['Hosting'], poczta: ['Poczta'], opieka: ['Opieka'], inne: ['Inne'] };
 const DO_PRZYPISANIA = 'Do przypisania'; // taka sama nazwa jak w worker/index.js
@@ -529,7 +529,7 @@ const WIDOKI = {
       <div class="tablica">${Object.entries(ETAPY).map(([e, etap]) => {
         const k = l.filter((s) => s.etap === e);
         const zamk = e === 'wygrane' || e === 'przegrane';
-        return h`<div class="kol" data-etap="${e}"><header>${chip(etap)}<span class="szary">${k.length}</span><span>${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span></header>
+        return h`<div class="kol" data-etap="${e}"><header>${chip(etap)}${k.length > 0 && h`<span class="szary">${k.length}</span>`}${k.some((x) => x.wartosc) && h`<span class="razem">${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span>`}</header>
           <div class="karty">${(zamk ? k.slice(0, 20) : k).map((s) => h`<article class="card szansa" draggable="true" data-szansa="${s.id}">${s.wartosc > 0 && tag(zl(s.wartosc))}${edytuj('szanse', s.id, s.tytul)}
             ${s.notatka && h`<p class="not">${s.notatka}</p>`}<div class="os">${awatar(s.kontakt)}${linkKontakt(s.kontakt_id, s.kontakt)}</div>
             <footer><select class="select" data-przesun="${s.id}" aria-label="Etap">${opcje(ETAPY).map(([k2, n2]) => h`<option value="${k2}" ${k2 === e ? 'selected' : ''}>${n2}</option>`)}</select>
