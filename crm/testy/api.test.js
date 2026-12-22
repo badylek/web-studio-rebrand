@@ -166,10 +166,11 @@ test('wygrana szansa zamienia zapytanie w klienta', async () => {
 
 test('odnowienie przesuwa termin o okres i czeka na nową płatność', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient Domena', typ: 'klient' })).d.id;
-  const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'example.pl', termin: '2028-02-29', cena: 10000, koszt: 5099, oplacone: true })).d.id;
+  const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'example.pl', serwer: 'Serwer A', termin: '2028-02-29', cena: 10000, koszt: 5099, oplacone: true })).d.id;
   assert.equal((await api(`odnowienia/${o}/odnow`, 'POST')).d.termin, '2029-02-28');
   const w = (await api('odnowienia')).d.find((x) => x.id === o);
   assert.equal(w.oplacone, 0);
+  assert.equal(w.serwer, 'Serwer A');
   assert.equal((await api('odnowienia/' + o, 'PUT', { termin: '2027-02-31' })).status, 400);
   // kontaktu z odnowieniami nie da się skasować przez pomyłkę
   assert.equal((await api('kontakty/' + k, 'DELETE')).status, 409);

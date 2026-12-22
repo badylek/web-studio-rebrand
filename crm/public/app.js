@@ -141,7 +141,8 @@ const F = {
       ['kontakt_id', 'Klient', { ref: 'kontakty', wym: 1 }],
       ['nazwa', 'Usługa (np. adres domeny, pakiet)', { wym: 1 }],
       ['rodzaj', 'Rodzaj', { opcje: opcje(RODZAJE), pol: 1 }],
-      ['dostawca', 'Gdzie jest', { opcje: [['', 'Nie wiem'], ...DOSTAWCY.map((d) => [d, d]), ['Inne', 'Inne']], pol: 1 }],
+      ['dostawca', 'Gdzie jest kupione', { opcje: [['', 'Nie wiem'], ...DOSTAWCY.map((d) => [d, d]), ['Inne', 'Inne']], pol: 1 }],
+      ['serwer', 'Serwer, na którym stoi strona'],
       ['termin', 'Termin odnowienia', { typ: 'date', wym: 1, pol: 1 }],
       ['co_miesiecy', 'Okres', { opcje: [['12', '1 rok'], ['24', '2 lata'], ['36', '3 lata'], ['6', '6 miesięcy'], ['3', 'kwartał'], ['1', 'miesiąc']], pol: 1, liczba: 1 }],
       ['koszt', 'Mój koszt netto (zł)', { typ: 'kwota', pol: 1 }],
@@ -446,7 +447,7 @@ const zadanie = (z) => h`<div class="poz"><input class="haczyk" type="checkbox" 
   <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
 
 const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])} ${gdzie(o.dostawca)}
-  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}</small></div>
+  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}${o.serwer && ` · serwer: ${o.serwer}`}</small></div>
   <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}
   <button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
 
@@ -546,12 +547,12 @@ const WIDOKI = {
     const tab = stan.tab.odnowienia ?? '';
     const filtry = { '': () => true, 30: (o) => dni(o.termin) <= 30, nie: (o) => !o.oplacone && dni(o.termin) <= 30 };
     const miejsca = [...new Set(l.map((o) => o.dostawca).filter(Boolean))].sort();
-    const w = l.filter((o) => (filtry[tab] || ((x) => x.dostawca === tab))(o) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca));
+    const w = l.filter((o) => (filtry[tab] || ((x) => x.dostawca === tab))(o) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca, o.serwer));
     const rok = (f) => w.reduce((s, o) => s + (f(o) * 12) / o.co_miesiecy, 0);
     return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
-      <section><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
-      ${tabela(['Usługa', 'Rodzaj', 'Gdzie', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
-        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), gdzie(o.dostawca), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
+      <section><div class="narz">${szukajka('Szukaj usługi, klienta lub serwera')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
+      ${tabela(['Usługa', 'Rodzaj', 'Gdzie', 'Serwer', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
+        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), gdzie(o.dostawca), o.serwer, linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
           o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>` : '',
           h`<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button>`]),
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;

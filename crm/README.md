@@ -64,3 +64,6 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 ## Na później
 
 Poranny mail z przypomnieniami, import odnowień z pliku, logowanie przez Cloudflare Access.
+
+Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
+`npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`

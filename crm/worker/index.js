@@ -114,7 +114,7 @@ const TABELE = {
   },
   odnowienia: {
     wymagane: { nazwa: 'Podaj nazwę usługi', kontakt_id: 'Wybierz klienta', termin: 'Podaj termin' },
-    pola: { kontakt_id: REF, rodzaj: Z('domena', 'hosting', 'poczta', 'opieka', 'inne'), nazwa: T(), dostawca: T(), termin: DATA, co_miesiecy: LICZBA(1, 120), koszt: KWOTA, cena: KWOTA, oplacone: FLAGA, notatka: T(10000) },
+    pola: { kontakt_id: REF, rodzaj: Z('domena', 'hosting', 'poczta', 'opieka', 'inne'), nazwa: T(), dostawca: T(), serwer: T(), termin: DATA, co_miesiecy: LICZBA(1, 120), koszt: KWOTA, cena: KWOTA, oplacone: FLAGA, notatka: T(10000) },
   },
   zadania: {
     wymagane: { tresc: 'Wpisz treść zadania' },
