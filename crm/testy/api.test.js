@@ -3,6 +3,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { onRequestPost } from '../../strona/functions/api/kontakt.js';
@@ -13,6 +15,8 @@ const katalog = mkdtempSync(join(tmpdir(), 'crm-test-'));
 const wrangler = join(import.meta.dirname, '../node_modules/wrangler/bin/wrangler.js');
 const cwd = join(import.meta.dirname, '..');
 let serwer;
+const IFIRMA_KLUCZ = 'EAB0D8ACF3308F3B';
+let ifirma;
 let ciastko = '';
 
 const api = async (sciezka, metoda = 'GET', cialo, naglowki = {}) => {
@@ -28,7 +32,21 @@ const klucz = { authorization: 'Bearer test-klucz' };
 
 before(async () => {
   execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'crm', '--local', '--persist-to', katalog, '--file=schema.sql'], { cwd, stdio: 'pipe' });
-  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz'], { cwd, stdio: 'ignore' });
+  // Atrapa iFirmy: sprawdza podpis i oddaje zmyślone dane
+  ifirma = createServer((req, res) => {
+    const u = new URL(req.url, `http://${req.headers.host}`);
+    const hash = createHmac('sha1', Buffer.from(IFIRMA_KLUCZ, 'hex')).update(u.origin + u.pathname + 'jan' + 'faktura').digest('hex');
+    const odp = (o) => res.end(JSON.stringify({ response: { Kod: 0, Informacja: '', ...o } }));
+    if (req.headers.authentication !== `IAPIS user=jan, hmac-sha1=${hash}`) return odp({ Kod: 403 });
+    if (u.pathname.endsWith('/faktury.json')) {
+      const f = (id, data) => ({ IdentyfikatorKontrahenta: id, KontrahentNazwa: id, NIPKontrahenta: null, DataWystawienia: data });
+      return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01')] });
+    }
+    if (decodeURIComponent(u.pathname).endsWith('/kontrahenci/id/ŻUK 1.json')) return odp({ Wynik: [{ Nazwa: 'Żuk Testowy', NIP: '1111111111', Email: 'zuk@example.com', Telefon: '600' }] });
+    return odp({ Kod: 208, Informacja: 'Brak' });
+  });
+  await new Promise((r) => ifirma.listen(0, '127.0.0.1', r));
+  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`], { cwd, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {
     if (await fetch(URL_ + '/api/pulpit').catch(() => null)) return;
     await new Promise((r) => setTimeout(r, 500));
@@ -37,6 +55,7 @@ before(async () => {
 });
 after(async () => {
   const koniec = new Promise((r) => serwer.once('exit', r));
+  ifirma.close();
   serwer.kill();
   await koniec;
   rmSync(katalog, { recursive: true, force: true, maxRetries: 5 });
@@ -132,6 +151,21 @@ test('import pomija duplikaty, eksport zawiera wszystko', async () => {
   const { d } = await api('eksport');
   assert.ok(d.kontakty.some((k) => k.firma === 'Firma A'));
   assert.ok(!('sesje' in d));
+});
+
+test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
+  const a = await api('ifirma/faktury?rok=2026&strona=1');
+  assert.equal(a.d.faktury.length, 20);
+  assert.equal(a.d.dalej, true);
+  const b = await api('ifirma/faktury?rok=2026&strona=2');
+  assert.equal(b.d.dalej, false);
+  const lista = [a.d.faktury[0], b.d.faktury[0]];
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, pominiete: 0 });
+  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, pominiete: 2 });
+  const zuk = (await api('kontakty')).d.find((k) => k.nip === '1111111111');
+  assert.equal(zuk.email, 'zuk@example.com');
+  assert.equal(zuk.ostatni_kontakt, '2026-02-01');
+  assert.equal(zuk.zrodlo, 'iFirma');
 });
 
 test('po 5 błędnych hasłach logowanie jest zablokowane', async () => {

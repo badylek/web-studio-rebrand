@@ -31,6 +31,13 @@ W projekcie Pages (web-studio.pl) dodaj zmienne `CRM_URL` (adres Workera) i `CRM
 
 Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową szansę.
 
+## Klienci z iFirmy
+
+Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. Niczego w iFirmie nie zmienia.
+
+1. W iFirmie, w konfiguracji konta, otwórz zakładkę „API”, wybierz dostęp podstawowy i wygeneruj klucz „faktura”.
+2. W Cloudflare: Workers i Pages, `web-studio-crm`, Settings, Variables and Secrets. Dodaj dwa sekrety: `IFIRMA_LOGIN` (login do iFirmy) i `IFIRMA_KLUCZ` (klucz „faktura”).
+
 ## Bezpieczeństwo i kopie
 
 - Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
@@ -40,7 +47,7 @@ Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authoriz
 ## Pliki
 
 - `schema.sql`: tabele. Kwoty w groszach.
-- `worker/index.js`: API, logowanie, webhook.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Snow Dashboard UI Kit). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.

@@ -302,6 +302,39 @@ const KOLUMNY = [
   ['nip', 'NIP', /nip/i],
   ['notatki', 'Notatki', /uwagi|notat|opis/i],
 ];
+// Lista faktur daje klientów i datę ostatniej faktury, potem dociągamy ich e-mail i telefon
+const zIfirmy = () => {
+  const rok = new Date().getFullYear();
+  return pokazOkno(
+    'Pobierz klientów z iFirmy',
+    h`${pole(['od', 'Faktury od roku', { opcje: Array.from({ length: 12 }, (_, i) => [String(rok - i), String(rok - i)]), dom: String(rok - 3) }], {}, {})}
+      <p class="szary">Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci. Data ostatniej faktury wpisze się jako ostatni kontakt. W iFirmie nic się nie zmieni.</p>
+      <p class="szary" id="postep" role="status"></p>`,
+    h`<button class="btn czarny" type="submit">Pobierz</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
+    async (f) => {
+      const postep = (t) => ($('#postep', f).textContent = t);
+      const klienci = new Map();
+      for (let r = Number(f.elements.od.value); r <= rok; r++) {
+        for (let strona = 1, dalej = true; dalej; strona++) {
+          postep(`Czytam faktury z ${r} r.`);
+          const w = await api(`ifirma/faktury?rok=${r}&strona=${strona}`);
+          for (const k of w.faktury) if (!(klienci.get(k.id)?.data > k.data)) klienci.set(k.id, k);
+          dalej = w.dalej;
+        }
+      }
+      const lista = [...klienci.values()];
+      let dodane = 0;
+      let pominiete = 0;
+      for (let i = 0; i < lista.length; i += 20) {
+        postep(`Pobieram dane klientów: ${i} z ${lista.length}`);
+        const w = await api('ifirma/klienci', 'POST', { lista: lista.slice(i, i + 20) });
+        dodane += w.dodane;
+        pominiete += w.pominiete;
+      }
+      toast(`Dodano: ${dodane}, pominięto: ${pominiete}`);
+    }
+  );
+};
 function importuj() {
   let wiersze = [];
   const form = pokazOkno(
@@ -430,7 +463,7 @@ const WIDOKI = {
     const ile = (t) => l.filter((k) => k.typ === t).length;
     const w = l.filter((k) => (!tab || k.typ === tab) && pasuje(k.nazwa, k.firma, k.email, k.telefon, k.nip));
     return h`${zakladki('kontakty', [['', 'Wszystkie', l.length], ['klient', 'Klienci', ile('klient')], ['lead', 'Zapytania', ile('lead')], ['byly', 'Byli klienci', ile('byly')]],
-      h`<button class="btn" data-import>Importuj</button>${dodajBtn('kontakty', 'Dodaj kontakt')}`)}
+      h`<button class="btn" data-ifirma>Z iFirmy</button><button class="btn" data-import>Z pliku</button>${dodajBtn('kontakty', 'Dodaj kontakt')}`)}
       <section><div class="narz">${szukajka('Szukaj kontaktu')}</div>
       ${tabela(['Nazwa', 'Status', 'Telefon', 'E-mail', 'Źródło', 'Ostatni kontakt'],
         w.map((k) => [h`<div class="os">${awatar(k.nazwa)}<div>${linkKontakt(k.id, k.nazwa)}${k.firma && k.firma !== k.nazwa && h`<small>${k.firma}</small>`}</div></div>`,
@@ -595,6 +628,7 @@ app.addEventListener('click', (e) => {
   else if (d.edytuj) otworz(d.edytuj, dane[d.edytuj].get(d.id));
   else if ('szybkie' in d) szybkie();
   else if ('import' in d) importuj();
+  else if ('ifirma' in d) zIfirmy();
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');

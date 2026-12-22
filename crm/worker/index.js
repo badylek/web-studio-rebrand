@@ -1,5 +1,7 @@
 // API CRM web-studio.pl (Cloudflare Worker + D1). Panel to statyczne pliki z public/.
 
+import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
+
 const SESJA_DNI = 60;
 const MAX_PROB = 5;
 const BLOKADA_S = 15 * 60;
@@ -319,13 +321,13 @@ async function importuj(env, wiersze) {
   let pominiete = 0;
   for (const x of wiersze) {
     const firma = tekst(x?.firma);
-    const w = { nazwa: tekst(x?.nazwa) || firma, firma, email: tekst(x?.email).toLowerCase(), telefon: tekst(x?.telefon, 60), nip: tekst(x?.nip, 20), notatki: tekst(x?.notatki, 2000) };
+    const w = { nazwa: tekst(x?.nazwa) || firma, firma, email: tekst(x?.email).toLowerCase(), telefon: tekst(x?.telefon, 60), nip: tekst(x?.nip, 20), notatki: tekst(x?.notatki, 2000), ostatni_kontakt: DATA(x?.ostatni_kontakt), zrodlo: tekst(x?.zrodlo, 60) || 'import' };
     if (!w.nazwa || klucze(w).some((k) => znane.has(k))) {
       pominiete++;
       continue;
     }
     klucze(w).forEach((k) => znane.add(k));
-    kroki.push(wstaw(env, 'kontakty', { id: crypto.randomUUID(), ...w, zrodlo: 'import', typ: 'klient' }));
+    kroki.push(wstaw(env, 'kontakty', { id: crypto.randomUUID(), ...w, typ: 'klient' }));
   }
   if (kroki.length) await env.DB.batch([...kroki, wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${kroki.length}`)]);
   return { dodane: kroki.length, pominiete };
@@ -361,6 +363,16 @@ async function api(request, env, sciezka) {
   if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
   if (m === 'GET' && zasob === 'eksport') return eksport(env);
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
+  if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
+    const p = new URL(request.url).searchParams;
+    return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
+  }
+  if (zasob === 'ifirma' && id === 'klienci' && m === 'POST') {
+    const { lista } = await dane();
+    // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
+    if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
+    return json(await importuj(env, await kontrahenci(env, lista)));
+  }
   if (m === 'POST' && zasob === 'szybkie') {
     const d = await dane();
     return json(await przyjmijZapytanie(env, d, tekst(d.zrodlo, 60) || 'telefon'), 201);
@@ -406,6 +418,7 @@ export default {
       return await api(request, env, pathname);
     } catch (e) {
       if (e instanceof Blad) return blad(e.message, e.status);
+      if (e instanceof BladIfirma) return blad(e.message, 502);
       if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
       console.error(e);
       return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);

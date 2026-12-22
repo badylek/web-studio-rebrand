@@ -1,0 +1,77 @@
+// Odczyt klientów z iFirmy. Tylko zapytania GET, więc nic nie zmieniamy na koncie.
+// Dokumentacja: https://api.ifirma.pl/naglowek-autoryzacji/, /lista-faktur/, /pobieranie-danych-kontrahenta/
+
+export class BladIfirma extends Error {}
+
+const NA_STRONIE = 20;
+const KOMUNIKATY = {
+  400: 'iFirma odrzuciła nagłówek autoryzacji.',
+  401: 'iFirma nie zna tego loginu. Sprawdź sekret IFIRMA_LOGIN.',
+  402: 'W iFirmie nie ma wygenerowanego klucza „faktura”.',
+  403: 'Klucz iFirmy się nie zgadza. Sprawdź sekret IFIRMA_KLUCZ.',
+  500: 'To konto iFirmy nie ma uprawnień do API.',
+};
+
+// Podpis: HMAC-SHA1 z adresu bez parametrów, loginu, nazwy klucza i treści (przy GET pustej)
+async function podpis(kluczHex, wiadomosc) {
+  const bajty = Uint8Array.from(kluczHex.match(/../g), (b) => parseInt(b, 16));
+  const klucz = await crypto.subtle.importKey('raw', bajty, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const wynik = await crypto.subtle.sign('HMAC', klucz, new TextEncoder().encode(wiadomosc));
+  return [...new Uint8Array(wynik)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function pobierz(env, sciezka, parametry) {
+  const login = (env.IFIRMA_LOGIN || '').trim();
+  const klucz = (env.IFIRMA_KLUCZ || '').trim();
+  if (!login || !klucz) throw new BladIfirma('Połączenie z iFirmą nie jest jeszcze ustawione. Dodaj sekrety IFIRMA_LOGIN i IFIRMA_KLUCZ (instrukcja w README).');
+  if (!/^([0-9a-f]{2})+$/i.test(klucz)) throw new BladIfirma('Sekret IFIRMA_KLUCZ ma zły format. Skopiuj z iFirmy klucz „faktura”.');
+  const adres = `${env.IFIRMA_URL || 'https://www.ifirma.pl/iapi'}/${sciezka}.json`;
+  const r = await fetch(parametry ? `${adres}?${new URLSearchParams(parametry)}` : adres, {
+    headers: {
+      accept: 'application/json',
+      authentication: `IAPIS user=${login}, hmac-sha1=${await podpis(klucz, adres + login + 'faktura')}`,
+    },
+    signal: AbortSignal.timeout(20000),
+  }).catch(() => null);
+  const odp = (await r?.json().catch(() => null))?.response;
+  if (!odp) throw new BladIfirma('iFirma nie odpowiada. Spróbuj za chwilę.');
+  if (Number(odp.Kod) !== 0) {
+    const e = new BladIfirma(KOMUNIKATY[odp.Kod] || `iFirma: ${odp.Informacja || 'błąd ' + odp.Kod}`);
+    e.dostep = Number(odp.Kod) in KOMUNIKATY;
+    throw e;
+  }
+  return odp.Wynik || [];
+}
+
+// Jedna strona listy faktur: kto i kiedy dostał fakturę
+export async function faktury(env, rok, strona) {
+  const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: NA_STRONIE });
+  return {
+    faktury: lista
+      .filter((f) => f.IdentyfikatorKontrahenta && !f.CzySzkic)
+      .map((f) => ({ id: f.IdentyfikatorKontrahenta, nazwa: f.KontrahentNazwa, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
+    dalej: lista.length >= NA_STRONIE,
+  };
+}
+
+// Pełne dane klientów. Gdy pojedynczego nie da się pobrać, zostają nazwa i NIP z faktury.
+export async function kontrahenci(env, lista) {
+  const wynik = [];
+  for (const k of lista) {
+    let d = {};
+    try {
+      d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
+    } catch (e) {
+      if (!(e instanceof BladIfirma) || e.dostep) throw e;
+    }
+    wynik.push({
+      firma: d.Nazwa || k.nazwa,
+      nip: d.NIP || k.nip,
+      email: d.Email,
+      telefon: d.Telefon,
+      ostatni_kontakt: k.data,
+      zrodlo: 'iFirma',
+    });
+  }
+  return wynik;
+}
