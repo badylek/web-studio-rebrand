@@ -464,7 +464,7 @@ const wpisy = (lista, zKontaktem) =>
     : pusto('Tu pojawią się zapytania, notatki i zmiany etapów.');
 
 const zakladki = (widok, lista, akcje) => {
-  const akt = stan.tab[widok] ?? lista[0][0];
+  const akt = lista.length === 1 ? lista[0][0] : stan.tab[widok] ?? lista[0][0];
   return h`<div class="zakl"><div class="tabs" role="tablist">${lista.map(([k, n, ile]) => h`<button class="tab ${k === akt ? 'akt' : ''}" role="tab" aria-selected="${k === akt}" data-tab="${widok}" data-k="${k}">${n} ${ile != null && h`<span class="licznik">(${ile})</span>`}</button>`)}</div>${akcje}</div>`;
 };
 const szukajka = (t) => h`<div class="szukaj"><input type="search" id="filtr" placeholder="${t}" aria-label="${t}" value="${stan.szukaj}">${ik('lupa')}</div>`;
@@ -601,7 +601,7 @@ const WIDOKI = {
     const moje = wszystkie.filter((g) => g.hosting);
     const inne = wszystkie.filter((g) => !g.hosting);
     const w = jeden ? wszystkie.filter((g) => g.nazwa === jeden) : (tab === 'moje' ? moje : inne).filter((g) => pasuje(g.nazwa, g.hosting?.nazwa, g.hosting?.dostawca, g.hosting?.notatka, ...g.domeny.flatMap((o) => [o.nazwa, o.kontakt, o.firma])));
-    return h`${zakladki('serwery', [['moje', 'Moje serwery', moje.length], ['inne', 'Poza moimi serwerami', inne.length]], h`<button class="btn czarny" data-dodaj="odnowienia" data-rodzaj="hosting">${ik('plus')}Dodaj serwer</button>`)}
+    return h`${zakladki('serwery', jeden ? [['', jeden]] : [['moje', 'Moje serwery', moje.length], ['inne', 'Poza moimi serwerami', inne.length]], h`<button class="btn czarny" data-dodaj="odnowienia" data-rodzaj="hosting">${ik('plus')}Dodaj serwer</button>`)}
       <section><div class="narz">${jeden ? h`<a class="btn" href="#/serwery">Pokaż wszystkie serwery</a>` : szukajka('Serwer, domena lub klient')}<span class="suma">Koszt rocznie: <b>${zl(Math.round(w.reduce((s, g) => s + (g.hosting ? (g.hosting.koszt * 12) / g.hosting.co_miesiecy : 0), 0)))}</b></span></div>
       ${w.length ? h`<div class="serwery">${w.map(({ nazwa, hosting: o, domeny }) => h`<section class="karta"><header><h2>${linkSerwer(nazwa)}</h2>${o && gdzie(o.dostawca)}<span class="licznik">domen: ${domeny.length}</span>${o && h`<button class="btn ikona" data-edytuj="odnowienia" data-id="${o.id}" aria-label="Edytuj serwer">${ik('edytuj')}</button>`}</header>
         ${o && h`<p class="szary">Do ${termin(o.termin)}${o.koszt ? ` · ${zl(o.koszt)} netto co ${o.co_miesiecy === 12 ? 'rok' : `${o.co_miesiecy} mies.`}` : ''}</p>`}
@@ -730,6 +730,7 @@ app.addEventListener('click', (e) => {
   const el = e.target.closest('button, a');
   if (!el) return;
   const d = el.dataset;
+  if (d.tab && el.classList.contains('akt')) return;
   if (d.tab) {
     stan.tab[d.tab] = d.k;
     rysuj();
