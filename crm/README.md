@@ -41,7 +41,8 @@ Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authoriz
 
 - `schema.sql`: tabele. Kwoty w groszach.
 - `worker/index.js`: API, logowanie, webhook.
-- `public/app.js`, `public/style.css`: panel. Układ wzorowany na HubSpocie, font Lexend (licencja OFL).
+- `public/app.js`, `public/style.css`: panel.
+- `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Snow Dashboard UI Kit). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.
 
 ## Na później

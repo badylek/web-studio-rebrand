@@ -30,7 +30,7 @@ const IKONY = {
   pobierz: 'M12 3v12M7 10l5 5 5-5M4 21h16',
 };
 const ik = (n) => new Html(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONY[n]}"/></svg>`);
-const LOGO = (kolor) => new Html(`<svg viewBox="0 0 120 96" role="img" aria-label="web-studio.pl"><path fill="${kolor}" d="M27.1 90.4 6.1 29.2h17.3l14.8 44.2-6-.1 16.4-44.1h14.6l14 35.5.9 25.7H70L53 43.1h5.8L41.7 90.4z"/><path fill="#ff4800" d="M76.4 64.7 96.2 5.6h17.7L84.6 90.4h-7.3z"/></svg>`);
+const LOGO = new Html(`<svg viewBox="0 0 120 96" role="img" aria-label="web-studio.pl"><path fill="#151a52" d="M27.1 90.4 6.1 29.2h17.3l14.8 44.2-6-.1 16.4-44.1h14.6l14 35.5.9 25.7H70L53 43.1h5.8L41.7 90.4z"/><path fill="#d02424" d="M76.4 64.7 96.2 5.6h17.7L84.6 90.4h-7.3z"/></svg>`);
 
 const zl = (gr) => (gr / 100).toLocaleString('pl-PL', { minimumFractionDigits: gr % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' zł';
 const grosze = (t) => Math.round(parseFloat(String(t).replace(/[^\d.,-]/g, '').replace(',', '.') || 0) * 100);
@@ -48,14 +48,14 @@ const temu = (d) => {
 };
 const czas = (utc) => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const osoba = (k) => (k.firma && k.firma !== k.nazwa ? `${k.nazwa}, ${k.firma}` : k.nazwa);
-const BARWY = [['#ffd9c7', '#7a2500'], ['#dcd3f7', '#3d2a80'], ['#ffe9ad', '#5e4600'], ['#cfeedd', '#0d5230'], ['#f9d3e6', '#7a0f4e'], ['#d1e8fa', '#0c4470']];
+const BARWY = ['--indygo', '--zielony', '--blekit', '--pomarancz', '--fiolet', '--mieta', '--cyjan'];
 const awatar = (t) => {
   const s = [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const [tlo, kolor] = BARWY[s % BARWY.length];
   const lit = t.split(/\s+/).filter((x) => /^\p{L}|\d/u.test(x)).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
-  return h`<span class="awatar" style="background:${tlo};color:${kolor}" aria-hidden="true">${lit}</span>`;
+  return h`<span class="awatar" style="background:var(${BARWY[s % BARWY.length]})" aria-hidden="true">${lit}</span>`;
 };
-const chip = ([nazwa, kolor]) => h`<span class="chip ${kolor}">${nazwa}</span>`;
+const chip = ([nazwa, kolor]) => h`<span class="st ${kolor}">${nazwa}</span>`;
+const tag = (nazwa) => h`<span class="tag">${nazwa}</span>`;
 // Link tylko http(s): adres wpisany bez protokołu dostaje https
 const adres = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^[a-z]+:\/*/i, ''));
 
@@ -88,7 +88,7 @@ async function api(sciezka, metoda = 'GET', cialo) {
 const TYPY = { lead: ['Zapytanie', 'nieb'], klient: ['Klient', 'ziel'], byly: ['Były klient', ''] };
 const ETAPY = { nowe: ['Nowe zapytanie', 'nieb'], rozmowa: ['Rozmowa', 'zolt'], wycena: ['Wycena wysłana', 'roz'], wygrane: ['Wygrane', 'ziel'], przegrane: ['Przegrane', ''] };
 const STATUSY = { w_trakcie: ['W trakcie', 'nieb'], materialy: ['Oczekiwanie na materiały', 'zolt'], zakonczony: ['Zakończony', 'ziel'], wstrzymany: ['Wstrzymany', ''] };
-const RODZAJE = { domena: ['Domena', 'nieb'], hosting: ['Hosting', 'roz'], poczta: ['Poczta', 'zolt'], opieka: ['Opieka', 'ziel'], inne: ['Inne', ''] };
+const RODZAJE = { domena: ['Domena'], hosting: ['Hosting'], poczta: ['Poczta'], opieka: ['Opieka'], inne: ['Inne'] };
 const ZRODLA = ['e-mail', 'telefon', 'strona WWW', 'polecenie', 'Facebook', 'wizytówka Google', 'inne'];
 const opcje = (slownik) => Object.entries(slownik).map(([k, [n]]) => [k, n]);
 
@@ -175,8 +175,8 @@ function pole([klucz, etykieta, o = {}], w, listy) {
 }
 
 function pokazOkno(tytul, srodek, stopka, wyslij) {
-  okno.innerHTML = h`<form><header><h2>${tytul}</h2><button type="button" data-zamknij aria-label="Zamknij">${ik('x')}</button></header>
-    <div class="pola">${srodek}<p class="blad caly" role="alert"></p></div><footer>${stopka}</footer></form>`;
+  okno.innerHTML = h`<form><header><h2>${tytul}</h2><button class="btn ikona" type="button" data-zamknij aria-label="Zamknij">${ik('x')}</button></header>
+    <div class="pola">${srodek}<p class="blad" role="alert"></p></div><footer>${stopka}</footer></form>`;
   const form = $('form', okno);
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -307,8 +307,8 @@ function importuj() {
   const form = pokazOkno(
     'Importuj klientów z pliku',
     h`<label>Plik CSV<input type="file" name="plik" accept=".csv,.txt,text/csv" required></label>
-      <p class="caly szary">Pierwszy wiersz pliku powinien zawierać nazwy kolumn. Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci.</p>
-      <div class="caly" id="mapa"></div>`,
+      <p class="szary">Pierwszy wiersz pliku powinien zawierać nazwy kolumn. Klienci, którzy już są w CRM (ten sam NIP lub e-mail), zostaną pominięci.</p>
+      <div id="mapa"></div>`,
     h`<button class="btn czarny" type="submit">Importuj</button><button class="btn" type="button" data-zamknij>Anuluj</button>`,
     async (f) => {
       const mapa = KOLUMNY.map(([k]) => [k, f.elements['kol_' + k]?.value]).filter(([, v]) => v);
@@ -373,14 +373,15 @@ const zadanie = (z) => h`<div class="poz"><input class="haczyk" type="checkbox" 
   <div class="tresc"><button class="nazwa ${z.zrobione ? 'zrobione' : ''}" data-edytuj="zadania" data-id="${z.id}">${z.tresc}</button>
   <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
 
-const odnowienie = (o) => h`<div class="poz"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${chip(RODZAJE[o.rodzaj])}
+const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])}
   <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}</small></div>
   <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}
   <button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
 
+const skroc = (t) => (t.length > 90 ? t.slice(0, 90).trimEnd() + '…' : t);
 const wpisy = (lista, zKontaktem) =>
   lista.length
-    ? lista.map((a) => h`<div class="poz"><div class="tresc">${zKontaktem && a.kontakt && h`${linkKontakt(a.kontakt_id, a.kontakt)}<br>`}<span style="white-space:pre-line">${a.tresc}</span><small>${czas(a.utworzono)}</small></div></div>`)
+    ? lista.map((a) => h`<div class="poz">${zKontaktem && a.kontakt && awatar(a.kontakt)}<div class="tresc">${zKontaktem && a.kontakt && h`${linkKontakt(a.kontakt_id, a.kontakt)}<br>`}<span style="white-space:pre-line">${zKontaktem ? skroc(a.tresc) : a.tresc}</span><small>${czas(a.utworzono)}</small></div></div>`)
     : pusto('Tu pojawią się zapytania, notatki i zmiany etapów.');
 
 const zakladki = (widok, lista, akcje) => {
@@ -402,27 +403,25 @@ const WIDOKI = {
     zapamietaj('odnowienia', p.odnowienia);
     const suma = p.szanse.reduce((s, x) => s + x.suma, 0);
     const dzien = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
-    return h`<div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
+    const ile = (e) => p.szanse.find((s) => s.etap === e)?.ile || 0;
+    const kafel = (adr, n, w, op) => h`<a class="kafel" href="#/${adr}"><span>${n}</span><strong>${w}</strong><small>${op}</small></a>`;
+    return h`<div class="stos"><div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
         <button class="btn" data-dodaj="zadania">${ik('plus')}Zadanie</button><button class="btn czarny" data-szybkie>${ik('plus')}Nowe zapytanie</button></div>
-      <div class="siatka"><div class="stos">
-        <section class="karta"><header><h2>Odezwij się do klientów <span class="licznik">${p.starzy_ile || ''}</span></h2></header>
-          ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
+        <div class="kafle">${kafel('szanse', 'Otwarte szanse', zl(suma), `wycen wysłanych: ${ile('wycena')}`)}
+          ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź')}
+          ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`)}
+          ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu')}</div>
+        <section class="karta"><header><h2>Odezwij się do klientów</h2></header>
+          ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz z-akcjami">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
             <div class="akcje">${k.telefon && h`<a class="btn ikona" href="tel:${k.telefon.replace(/[^\d+]/g, '')}" aria-label="Zadzwoń: ${k.nazwa}" title="Zadzwoń">${ik('tel')}</a>`}
             ${k.email && h`<a class="btn ikona" href="mailto:${k.email}" aria-label="Napisz: ${k.nazwa}" title="Napisz">${ik('mail')}</a>`}
             <button class="btn" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">Był kontakt</button>
             <button class="btn" data-odloz="${k.id}" title="Przypomnij za 30 dni">Później</button></div></div>`) : pusto('Ze wszystkimi klientami jesteś na bieżąco.')}</section>
-        <section class="karta"><header><h2>Odnowienia w ciągu 30 dni <span class="licznik">${p.odnowienia.length || ''}</span></h2><button class="btn ikona" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
-          ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section>
-      </div><div class="stos">
-        <section class="karta"><header><h2>Zadania na dziś <span class="licznik">${p.zadania.length || ''}</span></h2><button class="btn ikona" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
+        <section class="karta"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn ikona" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
+          ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
+      <aside class="panel"><section><header><h2>Zadania na dziś</h2><button class="btn ikona" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
           ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section>
-        <section class="karta wartosc"><span class="szary">Otwarte szanse</span><strong>${zl(suma)}</strong>
-          <div class="etapy">${['nowe', 'rozmowa', 'wycena'].map((e) => {
-            const x = p.szanse.find((s) => s.etap === e) || { ile: 0, suma: 0 };
-            return h`<div><span>${ETAPY[e][0]} <span class="szary">${x.ile}</span></span><b>${zl(x.suma)}</b></div>`;
-          })}</div></section>
-        <section class="karta"><header><h2>Ostatnie aktywności</h2></header>${wpisy(p.aktywnosci, true)}</section>
-      </div></div>`;
+        <section><header><h2>Ostatnie aktywności</h2></header>${wpisy(p.aktywnosci, true)}</section></aside>`;
   },
 
   async kontakty() {
@@ -432,7 +431,7 @@ const WIDOKI = {
     const w = l.filter((k) => (!tab || k.typ === tab) && pasuje(k.nazwa, k.firma, k.email, k.telefon, k.nip));
     return h`${zakladki('kontakty', [['', 'Wszystkie', l.length], ['klient', 'Klienci', ile('klient')], ['lead', 'Zapytania', ile('lead')], ['byly', 'Byli klienci', ile('byly')]],
       h`<button class="btn" data-import>Importuj</button>${dodajBtn('kontakty', 'Dodaj kontakt')}`)}
-      <section class="karta"><div class="narz">${szukajka('Szukaj kontaktu')}</div>
+      <section><div class="narz">${szukajka('Szukaj kontaktu')}</div>
       ${tabela(['Nazwa', 'Status', 'Telefon', 'E-mail', 'Źródło', 'Ostatni kontakt'],
         w.map((k) => [h`<div class="os">${awatar(k.nazwa)}<div>${linkKontakt(k.id, k.nazwa)}${k.firma && k.firma !== k.nazwa && h`<small>${k.firma}</small>`}</div></div>`,
           chip(TYPY[k.typ]), k.telefon, k.email, k.zrodlo, data(k.ostatni_kontakt)]),
@@ -442,16 +441,15 @@ const WIDOKI = {
   async szanse() {
     const l = zapamietaj('szanse', await api('szanse')).filter((s) => pasuje(s.tytul, s.kontakt, s.firma, s.notatka));
     const otwarte = l.filter((s) => !['wygrane', 'przegrane'].includes(s.etap));
-    return h`<div class="zakl"><div class="tabs"><span class="tab akt" style="display:grid;place-items:center">Szanse sprzedaży</span></div>
+    return h`<div class="zakl"><h1 style="margin-right:auto">Szanse sprzedaży</h1>
       ${dodajBtn('szanse', 'Dodaj szansę')}</div>
-      <section class="karta"><div class="narz">${szukajka('Szukaj szansy')}<span class="suma">Otwarte: <b>${zl(otwarte.reduce((s, x) => s + x.wartosc, 0))}</b></span></div>
-      <div class="tablica">${Object.entries(ETAPY).map(([e, [n]]) => {
+      <section><div class="narz">${szukajka('Szukaj szansy')}<span class="suma">Otwarte: <b>${zl(otwarte.reduce((s, x) => s + x.wartosc, 0))}</b></span></div>
+      <div class="tablica">${Object.entries(ETAPY).map(([e, etap]) => {
         const k = l.filter((s) => s.etap === e);
         const zamk = e === 'wygrane' || e === 'przegrane';
-        return h`<div class="kol" data-etap="${e}"><header><b>${n}</b><span>${k.length}</span><span>${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span></header>
-          <div class="karty">${(zamk ? k.slice(0, 20) : k).map((s) => h`<article class="szansa" draggable="true" data-szansa="${s.id}">${edytuj('szanse', s.id, s.tytul)}
-            <p>${linkKontakt(s.kontakt_id, osoba({ nazwa: s.kontakt, firma: s.firma }))}</p>${s.wartosc > 0 && h`<p><b>${zl(s.wartosc)}</b></p>`}
-            ${s.notatka && h`<p class="not">${s.notatka}</p>`}
+        return h`<div class="kol" data-etap="${e}"><header>${chip(etap)}<span class="szary">${k.length}</span><span>${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span></header>
+          <div class="karty">${(zamk ? k.slice(0, 20) : k).map((s) => h`<article class="szansa" draggable="true" data-szansa="${s.id}">${s.wartosc > 0 && tag(zl(s.wartosc))}${edytuj('szanse', s.id, s.tytul)}
+            ${s.notatka && h`<p class="not">${s.notatka}</p>`}<div class="os">${awatar(s.kontakt)}${linkKontakt(s.kontakt_id, s.kontakt)}</div>
             <footer><select data-przesun="${s.id}" aria-label="Etap">${opcje(ETAPY).map(([k2, n2]) => h`<option value="${k2}" ${k2 === e ? 'selected' : ''}>${n2}</option>`)}</select>
             ${e === 'wygrane' && h`<button class="btn" data-projekt-z="${s.id}">Projekt</button>`}</footer></article>`)}</div></div>`;
       })}</div></section>`;
@@ -464,7 +462,7 @@ const WIDOKI = {
     const w = l.filter((p) => (tab === 'otwarte' ? otw(p) : !otw(p)) && pasuje(p.nazwa, p.kontakt, p.firma, p.domena));
     const link = (u, t) => u && h`<a class="nazwa" href="${adres(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
     return h`${zakladki('projekty', [['otwarte', 'W toku', l.filter(otw).length], ['zakonczone', 'Zakończone', l.filter((p) => !otw(p)).length]], dodajBtn('projekty', 'Dodaj projekt'))}
-      <section class="karta"><div class="narz">${szukajka('Szukaj projektu')}</div>
+      <section><div class="narz">${szukajka('Szukaj projektu')}</div>
       ${tabela(['Projekt', 'Klient', 'Status', 'Budżet', 'Domena', 'Linki'],
         w.map((p) => [edytuj('projekty', p.id, p.nazwa), linkKontakt(p.kontakt_id, p.kontakt), chip(STATUSY[p.status]), p.budzet ? zl(p.budzet) : '', link(p.domena, p.domena),
           (p.staging || p.repo) ? h`<span>${link(p.staging, 'Wersja testowa')} ${link(p.repo, 'GitHub')}</span>` : '']),
@@ -477,9 +475,9 @@ const WIDOKI = {
     const w = l.filter((o) => (!tab || (tab === '30' ? dni(o.termin) <= 30 : !o.oplacone && dni(o.termin) <= 30)) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca));
     const rok = (f) => w.reduce((s, o) => s + (f(o) * 12) / o.co_miesiecy, 0);
     return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter((o) => dni(o.termin) <= 30).length], ['nie', 'Nieopłacone', l.filter((o) => !o.oplacone && dni(o.termin) <= 30).length]], dodajBtn('odnowienia', 'Dodaj odnowienie'))}
-      <section class="karta"><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
+      <section><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
       ${tabela(['Usługa', 'Rodzaj', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
-        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), chip(RODZAJE[o.rodzaj]), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
+        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
           o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>` : '',
           h`<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button>`]),
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
@@ -490,7 +488,7 @@ const WIDOKI = {
     const tab = stan.tab.zadania ?? 'otwarte';
     const w = l.filter((z) => (tab === 'otwarte' ? !z.zrobione : z.zrobione) && pasuje(z.tresc, z.kontakt, z.projekt));
     return h`${zakladki('zadania', [['otwarte', 'Do zrobienia', l.filter((z) => !z.zrobione).length], ['zrobione', 'Zrobione', l.filter((z) => z.zrobione).length]], dodajBtn('zadania', 'Dodaj zadanie'))}
-      <section class="karta" style="padding:0"><div class="narz" style="margin:16px">${szukajka('Szukaj zadania')}</div>${w.length ? w.map(zadanie) : pusto('Nic tu nie ma.')}</section>`;
+      <section><div class="narz">${szukajka('Szukaj zadania')}</div>${w.length ? w.map(zadanie) : pusto('Nic tu nie ma.')}</section>`;
   },
 
   async kontakt(id) {
@@ -499,33 +497,36 @@ const WIDOKI = {
     dane = {};
     zapamietaj('kontakty', [k]);
     for (const t of ['szanse', 'projekty', 'odnowienia', 'zadania']) zapamietaj(t, r[t]);
-    const pary = [['Firma', k.firma], ['E-mail', k.email], ['Telefon', k.telefon], ['NIP', k.nip], ['Źródło', k.zrodlo], ['Notatki', k.notatki]].filter((x) => x[1]);
+    const rocznie = r.odnowienia.reduce((s, o) => s + (o.cena * 12) / o.co_miesiecy, 0);
     const sekcja = (t, tab, lista) => h`<section class="karta"><header><h2>${t} <span class="licznik">${r[tab].length || ''}</span></h2><button class="btn ikona" data-dodaj="${tab}" data-kontakt="${k.id}" aria-label="Dodaj: ${t}">${ik('plus')}</button></header>${lista}</section>`;
-    return h`<div class="rekord"><div class="stos"><section class="karta"><div class="kto">${awatar(k.nazwa)}<div><h1>${k.nazwa}</h1>${chip(TYPY[k.typ])}</div></div>
-        <div class="skroty">${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}"><span class="okragly">${ik('tel')}</span>Zadzwoń</a>`}
-          ${k.email && h`<a href="mailto:${k.email}"><span class="okragly">${ik('mail')}</span>Napisz</a>`}
-          <button data-odezwalem="${k.id}" data-nazwa="${k.nazwa}"><span class="okragly">${ik('ok')}</span>Był kontakt</button>
-          <button data-edytuj="kontakty" data-id="${k.id}"><span class="okragly">${ik('edytuj')}</span>Edytuj</button></div></section>
-        <section class="karta"><header><h2>Informacje</h2></header><dl class="dane" style="margin:0"><div><dt>Ostatni kontakt</dt><dd>${k.ostatni_kontakt ? data(k.ostatni_kontakt) : 'brak daty'}</dd></div>${pary.map(([n, v]) => h`<div><dt>${n}</dt><dd>${v}</dd></div>`)}</dl></section></div>
-      <section class="karta"><header><h2>Historia</h2></header>
+    return h`<div class="stos"><section class="karta"><div class="kto">${awatar(k.nazwa)}<div><h1>${k.nazwa}</h1>${chip(TYPY[k.typ])}</div>
+        <div class="akcje"><button class="btn" data-edytuj="kontakty" data-id="${k.id}">${ik('edytuj')}Edytuj</button>
+          <button class="btn czarny" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}">${ik('ok')}Był kontakt</button></div></div>
+        <div class="meta">${k.firma && h`<span>${ik('projekt')}${k.firma}</span>`}${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}
+          ${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}${k.zrodlo && h`<span>Źródło: ${k.zrodlo}</span>`}</div>
+        <div class="licz"><div>Ostatni kontakt<strong>${k.ostatni_kontakt ? data(k.ostatni_kontakt) : 'brak'}</strong></div><div>Odnowienia rocznie<strong>${zl(Math.round(rocznie))}</strong></div>
+          <div>Szanse<strong>${r.szanse.length}</strong></div><div>Projekty<strong>${r.projekty.length}</strong></div></div>
+        ${k.notatki && h`<p class="uwagi">${k.notatki}</p>`}</section>
+      <div class="rekord"><section class="karta"><header><h2>Historia</h2></header>
         <form class="notuj" data-notatka="${k.id}"><textarea name="tresc" placeholder="Dodaj notatkę" aria-label="Notatka" required></textarea><button class="btn czarny">Zapisz notatkę</button></form>${wpisy(r.aktywnosci)}</section>
       <div class="stos">
         ${sekcja('Odnowienia', 'odnowienia', r.odnowienia.map(odnowienie))}
         ${sekcja('Szanse', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
         ${sekcja('Projekty', 'projekty', r.projekty.map((p) => h`<div class="poz"><div class="tresc">${edytuj('projekty', p.id, p.nazwa)}<small>${p.domena}</small></div>${chip(STATUSY[p.status])}</div>`))}
-        ${sekcja('Zadania', 'zadania', r.zadania.map(zadanie))}</div></div>`;
+        ${sekcja('Zadania', 'zadania', r.zadania.map(zadanie))}</div></div></div>`;
   },
 };
 
 const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Szanse', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
-  app.innerHTML = h`<div class="gora"><a class="logo" href="#/pulpit">${LOGO('#fff')}</a>
-    <form id="szukajka"><input type="search" placeholder="Szukaj kontaktu" aria-label="Szukaj kontaktu">${ik('lupa')}</form>
-    <button class="okragly" data-szybkie aria-label="Nowe zapytanie" title="Nowe zapytanie">${ik('plus')}</button>
-    <div class="koniec"><a href="/api/eksport" title="Pobierz kopię danych" aria-label="Pobierz kopię danych">${ik('pobierz')}<span>Kopia danych</span></a>
-    <button data-wyloguj title="Wyloguj" aria-label="Wyloguj">${ik('wyjdz')}</button></div></div>
-    <nav aria-label="Główne menu">${MENU.map(([k, n, i]) => h`<a href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`)}</nav><main></main>`;
+  const poz = ([k, n, i]) => h`<a class="poz-m" href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`;
+  app.innerHTML = h`<nav aria-label="Główne menu"><a class="logo" href="#/pulpit">${LOGO}web-studio.pl</a>
+      <small>Klienci</small>${MENU.slice(0, 3).map(poz)}<small>Praca</small>${MENU.slice(3).map(poz)}
+      <div class="dol"><a class="poz-m" href="/api/eksport">${ik('pobierz')}Kopia danych</a><button class="poz-m" data-wyloguj>${ik('wyjdz')}Wyloguj</button></div></nav>
+    <div class="gora"><a class="logo" href="#/pulpit">${LOGO}</a><div class="okruszki"><span>CRM</span><span>/</span><b id="gdzie"></b></div>
+      <form id="szukajka" class="szukaj"><input type="search" placeholder="Szukaj kontaktu" aria-label="Szukaj kontaktu">${ik('lupa')}</form>
+      <button class="btn ikona" data-szybkie aria-label="Nowe zapytanie" title="Nowe zapytanie">${ik('plus')}</button></div><main></main>`;
 }
 
 let nr = 0;
@@ -539,8 +540,11 @@ async function rysuj() {
     if (!$('main')) rama();
     const tab = $('.tablica')?.scrollLeft;
     $('main').innerHTML = html;
+    $('main').className = w === 'pulpit' ? 'z-panelem' : '';
+    const m = w === 'kontakt' ? 'kontakty' : w;
+    $('#gdzie').textContent = MENU.find(([k]) => k === m)[1];
     if (tab && $('.tablica')) $('.tablica').scrollLeft = tab;
-    document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('akt', a.dataset.m === (w === 'kontakt' ? 'kontakty' : w)));
+    document.querySelectorAll('nav [data-m]').forEach((a) => a.classList.toggle('akt', a.dataset.m === m));
   } catch (e) {
     if ($('main')) toast(e.message);
     else if (!$('.login')) app.innerHTML = h`<div class="login"><form><p>${e.message}</p><button class="btn">Spróbuj ponownie</button></form></div>`;
@@ -550,7 +554,7 @@ async function rysuj() {
 function logowanie() {
   if (okno.open) okno.close();
   if ($('#haslo')) return;
-  app.innerHTML = h`<div class="login"><form>${LOGO('#46062b')}<h1>Zaloguj się</h1><label>Hasło<input id="haslo" name="haslo" type="password" autocomplete="current-password" required></label>
+  app.innerHTML = h`<div class="login"><form>${LOGO}<h1>Zaloguj się</h1><p class="szary">CRM web-studio.pl</p><label><input id="haslo" placeholder="Hasło" aria-label="Hasło" name="haslo" type="password" autocomplete="current-password" required></label>
     <p class="blad" role="alert"></p><button class="btn czarny">Zaloguj</button></form></div>`;
   $('#haslo').focus();
   $('.login form').onsubmit = async (e) => {
