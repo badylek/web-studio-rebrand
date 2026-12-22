@@ -80,10 +80,11 @@ li i{flex:none;font-style:normal}li i,.pin{width:32px;height:32px;min-height:32p
     e.preventDefault(); e.stopPropagation();
     if (e.type !== 'click') return;
     const el = e.target, k = el.getBoundingClientRect();
-    const s = el.closest('section,header,footer,.hero,article') || el;
+    let s = el; // najbliższy blok, w którym jest nagłówek
+    while (s.parentElement && !s.matches('h1,h2,h3') && !s.querySelector('h1,h2,h3')) s = s.parentElement;
     szkic = {
       sel: sciezkaDo(el), x: k.width ? (e.clientX - k.left) / k.width : 0, y: k.height ? (e.clientY - k.top) / k.height : 0,
-      naglowek: krotko((s.querySelector('h1,h2,h3') || document.querySelector('h1'))?.textContent, 120),
+      naglowek: krotko((s.matches('h1,h2,h3') ? s : s.querySelector('h1,h2,h3'))?.textContent, 120),
       element: el.matches('img') ? `zdjęcie ${el.alt || el.getAttribute('src')}` : `${el.tagName.toLowerCase()}: ${krotko(el.textContent, 150)}`,
     };
     koniecWskazywania(); pinezki(); widokForm();
