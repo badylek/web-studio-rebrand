@@ -50,6 +50,7 @@ td .nazwa { overflow-wrap: break-word; }
 .st.zolt { color: var(--pomarancz-t); } .st.zolt::before { background: var(--pomarancz); }
 .st.roz { color: var(--indygo-t); } .st.roz::before { background: var(--indygo); }
 .tag { display: inline-block; padding: 1px 8px; border-radius: var(--r8); background: var(--kafel-2); color: var(--tekst-2); font: 400 var(--t12) Inter, sans-serif; white-space: nowrap; }
+.tag.gdzie { background: var(--kafel-1); }
 .awatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 10px/1 Inter, sans-serif; flex: none; }
 
 /* karty */

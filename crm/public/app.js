@@ -56,6 +56,7 @@ const awatar = (t) => {
 };
 const chip = ([nazwa, kolor]) => h`<span class="st ${kolor}">${nazwa}</span>`;
 const tag = (nazwa) => h`<span class="tag">${nazwa}</span>`;
+const gdzie = (d) => d && h`<span class="tag gdzie" title="Gdzie jest usługa">${d}</span>`;
 // Link tylko http(s): adres wpisany bez protokołu dostaje https
 const adres = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^[a-z]+:\/*/i, ''));
 
@@ -112,7 +113,7 @@ const F = {
     ],
   },
   szanse: {
-    nazwa: 'szansa',
+    nazwa: 'oferta',
     pola: [
       ['tytul', 'Tytuł', { wym: 1 }],
       ['kontakt_id', 'Kontakt', { ref: 'kontakty', wym: 1 }],
@@ -444,7 +445,7 @@ const zadanie = (z) => h`<div class="poz"><input class="haczyk" type="checkbox" 
   <div class="tresc"><button class="nazwa ${z.zrobione ? 'zrobione' : ''}" data-edytuj="zadania" data-id="${z.id}">${z.tresc}</button>
   <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
 
-const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])}
+const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${edytuj('odnowienia', o.id, o.nazwa)} ${tag(RODZAJE[o.rodzaj][0])} ${gdzie(o.dostawca)}
   <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}</small></div>
   <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>`}
   <button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
@@ -478,7 +479,7 @@ const WIDOKI = {
     const kafel = (adr, n, w, op) => h`<a class="kafel" href="#/${adr}"><span>${n}</span><strong>${w}</strong><small>${op}</small></a>`;
     return h`<div class="stos"><div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
         <button class="btn" data-dodaj="zadania">${ik('plus')}Zadanie</button><button class="btn czarny" data-szybkie>${ik('plus')}Nowe zapytanie</button></div>
-        <div class="kafle">${kafel('szanse', 'Otwarte szanse', zl(suma), `wycen wysłanych: ${ile('wycena')}`)}
+        <div class="kafle">${kafel('szanse', 'Otwarte oferty', zl(suma), `wycen wysłanych: ${ile('wycena')}`)}
           ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź')}
           ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`)}
           ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu')}</div>
@@ -512,9 +513,9 @@ const WIDOKI = {
   async szanse() {
     const l = zapamietaj('szanse', await api('szanse')).filter((s) => pasuje(s.tytul, s.kontakt, s.firma, s.notatka));
     const otwarte = l.filter((s) => !['wygrane', 'przegrane'].includes(s.etap));
-    return h`<div class="zakl"><h1 style="margin-right:auto">Szanse sprzedaży</h1>
-      ${dodajBtn('szanse', 'Dodaj szansę')}</div>
-      <section><div class="narz">${szukajka('Szukaj szansy')}<span class="suma">Otwarte: <b>${zl(otwarte.reduce((s, x) => s + x.wartosc, 0))}</b></span></div>
+    return h`<div class="zakl"><h1 style="margin-right:auto">Oferty</h1>
+      ${dodajBtn('szanse', 'Dodaj ofertę')}</div>
+      <section><div class="narz">${szukajka('Szukaj oferty')}<span class="suma">Otwarte: <b>${zl(otwarte.reduce((s, x) => s + x.wartosc, 0))}</b></span></div>
       <div class="tablica">${Object.entries(ETAPY).map(([e, etap]) => {
         const k = l.filter((s) => s.etap === e);
         const zamk = e === 'wygrane' || e === 'przegrane';
@@ -544,13 +545,13 @@ const WIDOKI = {
     const l = zapamietaj('odnowienia', await api('odnowienia'));
     const tab = stan.tab.odnowienia ?? '';
     const filtry = { '': () => true, 30: (o) => dni(o.termin) <= 30, nie: (o) => !o.oplacone && dni(o.termin) <= 30 };
-    const gdzie = [...new Set(l.map((o) => o.dostawca).filter(Boolean))].sort();
+    const miejsca = [...new Set(l.map((o) => o.dostawca).filter(Boolean))].sort();
     const w = l.filter((o) => (filtry[tab] || ((x) => x.dostawca === tab))(o) && pasuje(o.nazwa, o.kontakt, o.firma, o.dostawca));
     const rok = (f) => w.reduce((s, o) => s + (f(o) * 12) / o.co_miesiecy, 0);
-    return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...gdzie.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
+    return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
       <section><div class="narz">${szukajka('Szukaj usługi lub klienta')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
       ${tabela(['Usługa', 'Rodzaj', 'Gdzie', 'Klient', 'Termin', 'Koszt', 'Cena', 'Płatność', ''],
-        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), o.dostawca, linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
+        w.map((o) => [edytuj('odnowienia', o.id, o.nazwa), tag(RODZAJE[o.rodzaj][0]), gdzie(o.dostawca), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), termin(o.termin), zl(o.koszt), zl(o.cena),
           o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-oplacone="${o.id}">Jest wpłata</button>` : '',
           h`<button class="btn" data-odnow="${o.id}">${ik('odnow')}Odnowione</button>`]),
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
@@ -578,19 +579,19 @@ const WIDOKI = {
         <div class="meta">${k.firma && h`<span>${ik('projekt')}${k.firma}</span>`}${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}
           ${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}${k.zrodlo && h`<span>Źródło: ${k.zrodlo}</span>`}</div>
         <div class="licz"><div>Ostatni kontakt<strong>${k.ostatni_kontakt ? data(k.ostatni_kontakt) : 'brak'}</strong></div><div>Odnowienia rocznie<strong>${zl(Math.round(rocznie))}</strong></div>
-          <div>Szanse<strong>${r.szanse.length}</strong></div><div>Projekty<strong>${r.projekty.length}</strong></div></div>
+          <div>Oferty<strong>${r.szanse.length}</strong></div><div>Projekty<strong>${r.projekty.length}</strong></div></div>
         ${k.notatki && h`<p class="uwagi">${k.notatki}</p>`}</section>
       <div class="rekord"><section class="karta"><header><h2>Historia</h2></header>
         <form class="notuj" data-notatka="${k.id}"><textarea name="tresc" placeholder="Dodaj notatkę" aria-label="Notatka" required></textarea><button class="btn czarny">Zapisz notatkę</button></form>${wpisy(r.aktywnosci)}</section>
       <div class="stos">
         ${sekcja('Odnowienia', 'odnowienia', r.odnowienia.map(odnowienie))}
-        ${sekcja('Szanse', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
+        ${sekcja('Oferty', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
         ${sekcja('Projekty', 'projekty', r.projekty.map((p) => h`<div class="poz"><div class="tresc">${edytuj('projekty', p.id, p.nazwa)}<small>${p.domena}</small></div>${chip(STATUSY[p.status])}</div>`))}
         ${sekcja('Zadania', 'zadania', r.zadania.map(zadanie))}</div></div></div>`;
   },
 };
 
-const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Szanse', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
   const poz = ([k, n, i]) => h`<a class="poz-m" href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`;

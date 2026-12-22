@@ -31,7 +31,7 @@ Biel, dużo powietrza, czarny tekst i czarny przycisk główny. Karty odróżnia
 |---|---|
 | Pulpit | Overview (kafle, karty, prawy panel) |
 | Kontakty, Projekty, Odnowienia | Order List A i B |
-| Szanse | My Projects - Targets |
+| Oferty | My Projects - Targets |
 | Karta klienta | Contacts, My Projects - Overview |
 | Okna dodawania i edycji | Add data, My Projects - Settings |
 | Logowanie | Authentication - Sign In A |
@@ -50,6 +50,6 @@ Biel, dużo powietrza, czarny tekst i czarny przycisk główny. Karty odróżnia
 ## Świadome odstępstwa od zestawu
 
 - Tekst drugorzędny i teksty statusów są ciemniejsze niż w Snow, żeby dało się je czytać.
-- Kolumny szans mają kropkę zamiast grubego kolorowego paska. Marcin nie chce kolorowych pasków przy kartach.
+- Kolumny ofert mają kropkę zamiast grubego kolorowego paska. Marcin nie chce kolorowych pasków przy kartach.
 - Nie ma trybu ciemnego.
 - Awatary to inicjały na kolorach z zestawu, logo jest web-studio.pl.

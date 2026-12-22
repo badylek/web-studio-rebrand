@@ -1,6 +1,6 @@
 # CRM web-studio.pl
 
-Prosty CRM dla jednej osoby: pulpit, kontakty, szanse sprzedaży (tablica), projekty, odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
+Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
 
 ## Uruchomienie lokalnie
 
@@ -29,7 +29,7 @@ Nie uruchamiaj `dane/przyklad.sql` na produkcji.
 
 W projekcie Pages (web-studio.pl) dodaj zmienne `CRM_URL` (adres Workera) i `CRM_KLUCZ` (to samo co `WEBHOOK_KLUCZ`), a potem wdróż stronę ponownie. Wysyła je `strona/functions/api/kontakt.js`, dopiero po filtrze spamu. Mail działa niezależnie. Bez tych zmiennych formularz działa jak dotąd.
 
-Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową szansę.
+Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową ofertę.
 
 ## Klienci z iFirmy
 
