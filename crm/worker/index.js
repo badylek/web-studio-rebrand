@@ -360,7 +360,7 @@ async function importuj(env, wiersze) {
   for (const [id, w] of zmiany) kroki.push(zapisz(env, 'kontakty', id, w));
   if (nowi.size) kroki.push(wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${nowi.size}`));
   if (kroki.length) await env.DB.batch(kroki);
-  return { dodane: nowi.size, uzupelnione: zmiany.size, pominiete };
+  return { dodane: nowi.size, nowi: [...nowi].map((k) => k.nazwa), uzupelnione: zmiany.size, pominiete };
 }
 
 // Terminy usług prosto od dostawcy. Nowe usługi czekają pod kontaktem „Do przypisania”, aż wybierzesz klienta.

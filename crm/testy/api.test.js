@@ -110,6 +110,12 @@ after(async () => {
   rmSync(katalog, { recursive: true, force: true, maxRetries: 5 });
 });
 
+// Wynik importu bez listy nazw
+const liczby = ({ nowi, ...reszta }) => {
+  assert.equal(nowi.length, reszta.dodane);
+  return reszta;
+};
+
 test('bez logowania nie ma dostępu, z hasłem jest', async () => {
   assert.equal((await api('kontakty')).status, 401);
   assert.equal((await api('eksport')).status, 401);
@@ -197,7 +203,7 @@ test('zadania: zaległe widać na pulpicie, zrobione znikają', async () => {
 
 test('import pomija duplikaty, eksport zawiera wszystko', async () => {
   const wiersze = [{ firma: 'Firma A', nip: '111-222-33-44' }, { firma: 'Firma A sp. z o.o.', nip: '1112223344' }, { firma: 'Firma B', email: 'ola@example.com' }, { firma: '' }];
-  assert.deepEqual((await api('import', 'POST', { wiersze })).d, { dodane: 1, uzupelnione: 0, pominiete: 3 });
+  assert.deepEqual(liczby((await api('import', 'POST', { wiersze })).d), { dodane: 1, uzupelnione: 0, pominiete: 3 });
   const { d } = await api('eksport');
   assert.ok(d.kontakty.some((k) => k.firma === 'Firma A'));
   assert.ok(!('sesje' in d));
@@ -210,13 +216,13 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   const b = await api('ifirma/faktury?rok=2026&strona=2');
   assert.equal(b.d.dalej, false);
   // Faktura bez identyfikatora kontrahenta nie może przepaść
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista: [b.d.faktury[1]] })).d, { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
+  assert.deepEqual(liczby((await api('ifirma/klienci', 'POST', { lista: [b.d.faktury[1]] })).d), { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
   const lista = [a.d.faktury[0], b.d.faktury[0], { id: 'PADA', nazwa: 'PADA', data: '2026-03-01' }];
   const nieudane = [lista[2]];
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 2, uzupelnione: 0, pominiete: 0, nieudane });
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista })).d, { dodane: 0, uzupelnione: 0, pominiete: 2, nieudane });
+  assert.deepEqual(liczby((await api('ifirma/klienci', 'POST', { lista })).d), { dodane: 2, uzupelnione: 0, pominiete: 0, nieudane });
+  assert.deepEqual(liczby((await api('ifirma/klienci', 'POST', { lista })).d), { dodane: 0, uzupelnione: 0, pominiete: 2, nieudane });
   // Ostatnia próba: klient, którego danych iFirma nie oddaje, zostaje z nazwą z faktury
-  assert.deepEqual((await api('ifirma/klienci', 'POST', { lista: nieudane, zFaktury: true })).d, { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
+  assert.deepEqual(liczby((await api('ifirma/klienci', 'POST', { lista: nieudane, zFaktury: true })).d), { dodane: 1, uzupelnione: 0, pominiete: 0, nieudane: [] });
   const zuk = (await api('kontakty')).d.find((k) => k.nip === '1111111111');
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');
@@ -226,20 +232,20 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
 test('HRD: aktualizuje znane domeny, cudzych nie dodaje, tylko odczyt', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient domeny' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'Stara.pl', termin: '2026-05-01', cena: 10000, oplacone: 1 })).d.id;
-  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, obce: 1, zmienione: 1, bez_zmian: 0, nieudane: [] });
+  assert.deepEqual(liczby((await api('hrd', 'POST')).d), { dodane: 0, obce: 1, zmienione: 1, bez_zmian: 0, nieudane: [] });
   const l = (await api('odnowienia')).d;
   const stara = l.find((x) => x.id === o);
   assert.deepEqual([stara.termin, stara.dostawca, stara.oplacone, stara.cena, stara.kontakt_id], ['2027-05-01', 'HRD', 0, 10000, k]);
   assert.ok(!l.some((x) => x.nazwa === 'nowa.pl'));
   await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'nowa.pl', dostawca: 'HRD', termin: '2027-06-01' });
-  assert.deepEqual((await api('hrd', 'POST')).d, { dodane: 0, obce: 0, zmienione: 0, bez_zmian: 2, nieudane: [] });
+  assert.deepEqual(liczby((await api('hrd', 'POST')).d), { dodane: 0, obce: 0, zmienione: 0, bez_zmian: 2, nieudane: [] });
   assert.ok(hrdZapytania.every((t) => /<(login|list|info)>/.test(t) && !/<(renew|create|update|delete|transfer)/.test(t)));
 });
 
 test('OVH: domeny, wpis z HRD zostaje bez zmian', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient OVH' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'ovh-stara.pl', termin: '2027-07-01', oplacone: 1 })).d.id;
-  assert.deepEqual((await api('ovh', 'POST')).d, { dodane: 1, obce: 0, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
+  assert.deepEqual(liczby((await api('ovh', 'POST')).d), { dodane: 1, obce: 0, zmienione: 1, bez_zmian: 0, nieudane: ['wygasla.pl'] });
   bezPrawa = true;
   const brakPrawa = await api('ovh', 'POST');
   assert.equal(brakPrawa.status, 502);
@@ -261,9 +267,9 @@ test('import: łączy tego samego klienta, nie skleja różnych', async () => {
     w({ firma: 'Osoba Pierwsza', nip: '-' }),
     w({ firma: 'Osoba Druga', nip: '-' }),
   ] });
-  assert.deepEqual(a.d, { dodane: 5, uzupelnione: 0, pominiete: 0 });
+  assert.deepEqual(liczby(a.d), { dodane: 5, uzupelnione: 0, pominiete: 0 });
   const b = await api('import', 'POST', { wiersze: [w({ firma: 'Alfa Nowa', nip: 'PL2222222222', email: 'alfa@example.com', ostatni_kontakt: '2026-05-01' })] });
-  assert.deepEqual(b.d, { dodane: 0, uzupelnione: 1, pominiete: 0 });
+  assert.deepEqual(liczby(b.d), { dodane: 0, uzupelnione: 1, pominiete: 0 });
   const alfa = (await api('kontakty')).d.find((k) => k.firma === 'Alfa');
   assert.equal(alfa.email, 'alfa@example.com');
   assert.equal(alfa.ostatni_kontakt, '2026-05-01');

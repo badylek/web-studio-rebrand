@@ -1,29 +1,17 @@
-/* Tokeny wyglądu: SnowUI (Snow Dashboard UI Kit, ByeWind), tryb jasny. Zasady użycia: DESIGN.md.
-   W style.css używaj tylko tych zmiennych, nie wpisuj kolorów ani promieni ręcznie. */
+/* Kolory i pismo CRM: zmienne motywu shadcn/ui, z których korzysta Basecoat. Zasady: DESIGN.md.
+   Kolory zmieniaj tylko tutaj. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-ext-normal.woff2") format("woff2"); unicode-range: U+0100-0148, U+014A-01C3, U+01C5-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-normal.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+2010-2027, U+202F-205F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF; }
 
 :root {
-  /* tekst i linie: czerń w kilku stopniach krycia */
-  --czarny: #000; --czarny-80: #000c; --czarny-10: #0000001a; --czarny-4: #0000000a;
-  --tekst-2: #0000008f; /* tekst drugorzędny; w zestawie 40%, tu ciemniej dla czytelności */
-  --czarny-20: #0003;
-
-  /* tła */
-  --tlo-1: #fff;        /* strona */
-  --tlo-2: #f9f9fa;     /* karta, pasek narzędzi */
-  --kafel-1: #e6f1fd;   /* kafel niebieski */
-  --kafel-2: #edeefc;   /* kafel lawendowy, etykiety */
-
-  /* akcenty: kropki statusów i awatary */
-  --indygo: #adadfb; --zielony: #71dd8c; --blekit: #33d1ff; --pomarancz: #ffb55b; --czerwony: #ff4747; --fiolet: #b899eb; --mieta: #6be6d3; --cyjan: #a0bce8;
-  /* te same odcienie przyciemnione, gdy kolorem jest tekst */
-  --indygo-t: #5b5bd6; --zielony-t: #1d7a37; --blekit-t: #00708f; --pomarancz-t: #985200; --czerwony-t: #d42020;
-
-  /* pismo: rozmiar/interlinia */
-  --t12: 12px/16px; --t14: 14px/20px; --t18: 18px/28px; --t24: 24px/32px;
-  /* promienie */
-  --r8: 8px; --r12: 12px; --r16: 16px; --r20: 20px; --r32: 32px; --r-pelny: 80px;
-  /* cienie */
-  --cien-karta: 0 2px 4px #0000001a; --cien-okno: 0 8px 28px #0000001a; --fokus: 0 0 0 4px var(--czarny-4);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --radius: .625rem;
+  --primary: #151a52; --primary-foreground: #fff;       /* granat web-studio.pl: główny przycisk, zaznaczenie */
+  --ring: #6b70b0;
+  --destructive: #d02424;                               /* czerwień web-studio.pl: usuwanie, po terminie */
+  --muted-foreground: oklch(.50 0 0);
+  --sidebar: #fafafb; --sidebar-accent: #ecedf5; --sidebar-accent-foreground: #151a52;
+  --sidebar-width: 15rem;
+  /* kropki statusów */
+  --st-nieb: #3b82f6; --st-ziel: #22a559; --st-zolt: #e59a1c; --st-roz: #8b5cf6; --st-szary: #a1a1aa;
 }

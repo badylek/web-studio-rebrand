@@ -58,7 +58,7 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 - `schema.sql`: tabele. Kwoty w groszach.
 - `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
-- `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Snow Dashboard UI Kit). Przeczytaj przed dodaniem ekranu.
+- `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.
 
 ## Na później
