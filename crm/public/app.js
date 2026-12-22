@@ -17,6 +17,7 @@ const IKONY = {
   ludzie: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   tablica: 'M3 3h18v18H3zM9 3v18M15 3v18M3 8h18',
   projekt: 'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  serwer: 'M3 4h18v7H3zM3 13h18v7H3zM7 7.5h.01M7 16.5h.01',
   glob: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
   odnow: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
   zadanie: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10',
@@ -144,7 +145,7 @@ const F = {
       ['nazwa', 'Usługa (np. adres domeny, pakiet)', { wym: 1 }],
       ['rodzaj', 'Rodzaj', { opcje: opcje(RODZAJE), pol: 1 }],
       ['dostawca', 'Gdzie jest kupione', { opcje: [['', 'Nie wiem'], ...DOSTAWCY.map((d) => [d, d]), ['Inne', 'Inne']], pol: 1 }],
-      ['serwer', 'Serwer, na którym stoi strona'],
+      ['serwer', 'Serwer (ta sama nazwa przy hostingu i domenach)'],
       ['termin', 'Termin odnowienia', { typ: 'date', wym: 1, pol: 1 }],
       ['co_miesiecy', 'Okres', { opcje: [['12', '1 rok'], ['24', '2 lata'], ['36', '3 lata'], ['6', '6 miesięcy'], ['3', 'kwartał'], ['1', 'miesiąc']], pol: 1, liczba: 1 }],
       ['koszt', 'Mój koszt netto (zł)', { typ: 'kwota', pol: 1 }],
@@ -560,6 +561,28 @@ const WIDOKI = {
         'Nie ma tu żadnej domeny.')}</section>`;
   },
 
+  // Serwer = odnowienie typu hosting; domeny trafiają do niego po nazwie z pola „serwer”
+  async serwery() {
+    const l = zapamietaj('odnowienia', await api('odnowienia'));
+    const tab = stan.tab.serwery ?? 'moje';
+    const grupy = new Map();
+    const grupa = (n) => grupy.get(n) || grupy.set(n, { nazwa: n, hosting: null, domeny: [] }).get(n);
+    for (const o of l) {
+      if (o.rodzaj === 'hosting') grupa(o.serwer || o.nazwa).hosting = o;
+      else if (o.rodzaj === 'domena' && o.serwer) grupa(o.serwer).domeny.push(o);
+    }
+    const wszystkie = [...grupy.values()].sort((a, b) => (a.hosting?.termin || '').localeCompare(b.hosting?.termin || '') || b.domeny.length - a.domeny.length);
+    const moje = wszystkie.filter((g) => g.hosting);
+    const inne = wszystkie.filter((g) => !g.hosting);
+    const w = (tab === 'moje' ? moje : inne).filter((g) => pasuje(g.nazwa, g.hosting?.nazwa, g.hosting?.dostawca, g.hosting?.notatka, ...g.domeny.flatMap((o) => [o.nazwa, o.kontakt, o.firma])));
+    return h`${zakladki('serwery', [['moje', 'Moje serwery', moje.length], ['inne', 'Poza moimi serwerami', inne.length]], h`<button class="btn czarny" data-dodaj="odnowienia" data-rodzaj="hosting">${ik('plus')}Dodaj serwer</button>`)}
+      <section><div class="narz">${szukajka('Serwer, domena lub klient')}<span class="suma">Koszt rocznie: <b>${zl(Math.round(w.reduce((s, g) => s + (g.hosting ? (g.hosting.koszt * 12) / g.hosting.co_miesiecy : 0), 0)))}</b></span></div>
+      ${w.length ? h`<div class="serwery">${w.map(({ nazwa, hosting: o, domeny }) => h`<section class="karta"><header><h2>${o ? edytuj('odnowienia', o.id, nazwa) : nazwa}</h2>${o && gdzie(o.dostawca)}<span class="licznik">domen: ${domeny.length}</span></header>
+        ${o && h`<p class="szary">Do ${termin(o.termin)}${o.koszt ? ` · ${zl(o.koszt)} netto co ${o.co_miesiecy === 12 ? 'rok' : `${o.co_miesiecy} mies.`}` : ''}</p>`}
+        ${domeny.sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')).map((d) => h`<div class="poz"><div class="tresc">${edytuj('odnowienia', d.id, d.nazwa)}<small>${linkKontakt(d.kontakt_id, osoba({ nazwa: d.kontakt, firma: d.firma }))} · do ${data(d.termin)}</small></div></div>`)}
+        ${o?.notatka && h`<p class="szary uwaga">${o.notatka}</p>`}</section>`)}</div>` : pusto('Nie ma tu żadnego serwera.')}</section>`;
+  },
+
   async odnowienia() {
     const l = zapamietaj('odnowienia', await api('odnowienia'));
     const tab = stan.tab.odnowienia ?? '';
@@ -610,7 +633,7 @@ const WIDOKI = {
   },
 };
 
-const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['serwery', 'Serwery', 'serwer'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
   const poz = ([k, n, i]) => h`<a class="poz-m" href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a>`;
@@ -687,7 +710,7 @@ app.addEventListener('click', (e) => {
   } else if (d.szukaj) {
     stan.szukaj = d.szukaj;
     rysuj();
-  } else if (d.dodaj) otworz(d.dodaj, d.kontakt ? { kontakt_id: d.kontakt } : d.dodaj === 'zadania' ? { termin: dzis() } : {});
+  } else if (d.dodaj) otworz(d.dodaj, d.kontakt ? { kontakt_id: d.kontakt } : d.rodzaj ? { rodzaj: d.rodzaj } : d.dodaj === 'zadania' ? { termin: dzis() } : {});
   else if (d.edytuj) otworz(d.edytuj, dane[d.edytuj].get(d.id));
   else if ('szybkie' in d) szybkie();
   else if ('import' in d) importuj();
