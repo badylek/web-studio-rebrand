@@ -23,6 +23,7 @@ const hrdZapytania = [];
 let hrdDaty = { 'stara.pl': '2027-05-01 10:00:00', 'nowa.pl': '2027-06-01 10:00:00', 'znikla.pl': null };
 let hrd;
 let ovh;
+let fakturyIfirma = [];
 let bezPrawa = false;
 let ciastko = '';
 
@@ -47,6 +48,7 @@ before(async () => {
     if (req.headers.authentication !== `IAPIS user=jan, hmac-sha1=${hash}`) return odp({ Kod: 403 });
     if (u.pathname.endsWith('/faktury.json')) {
       const f = (id, data) => ({ IdentyfikatorKontrahenta: id, NazwaKontrahenta: id, NIPKontrahenta: null, DataWystawienia: data });
+      if (u.searchParams.get('iloscNaStronie') === '100') return odp({ Wynik: fakturyIfirma });
       return odp({ Wynik: u.searchParams.get('strona') === '1' ? Array.from({ length: 20 }, () => f('ŻUK 1', '2026-02-01')) : [f('BRAK', '2026-03-01'), { ...f('Bez Identyfikatora', '2026-04-01'), IdentyfikatorKontrahenta: null }] });
     }
     if (decodeURIComponent(u.pathname).endsWith('/kontrahenci/id/ŻUK 1.json')) return odp({ Wynik: [{ Nazwa: 'Żuk Testowy', NIP: '1111111111', Email: 'zuk@example.com', Telefon: '600' }] });
@@ -227,6 +229,22 @@ test('iFirma: klienci z faktur, bez dubli, z danymi awaryjnymi', async () => {
   assert.equal(zuk.email, 'zuk@example.com');
   assert.equal(zuk.ostatni_kontakt, '2026-02-01');
   assert.equal(zuk.zrodlo, 'iFirma');
+});
+
+test('faktury: kwoty, klient po NIP-ie, usunięte w iFirmie znikają', async () => {
+  const f = (id, plus) => ({ FakturaId: id, PelnyNumer: `${id}/2026`, NazwaKontrahenta: 'Inna nazwa', NIPKontrahenta: '111-111-11-11', DataWystawienia: '2026-01-10', TerminPlatnosci: '2026-01-17', Brutto: 123.45, Zaplacono: 0, Waluta: 'PLN', CzySzkic: false, ...plus });
+  fakturyIfirma = [f(1), f(2, { Zaplacono: 123.45 }), f(3, { CzySzkic: true })];
+  assert.deepEqual((await api('ifirma/faktury', 'POST', { rok: 2026, strona: 1, start: 1000 })).d, { ile: 2, dalej: false });
+  const l = (await api('faktury')).d;
+  assert.equal(l.length, 2);
+  assert.equal(l.find((x) => x.id === '1').brutto, 12345);
+  assert.equal(l[0].kontakt, 'Żuk Testowy');
+  assert.deepEqual((await api('pulpit')).d.zalegle.map((x) => x.id), ['1']);
+  assert.equal((await api('kontakty/' + l[0].kontakt_id)).d.faktury.length, 2);
+  fakturyIfirma = [f(1, { Zaplacono: '123,45' })];
+  await api('ifirma/faktury', 'POST', { rok: 2026, strona: 1, start: 2000 });
+  assert.equal((await api('faktury')).d.length, 1);
+  assert.equal((await api('pulpit')).d.zalegle.length, 0);
 });
 
 test('HRD: aktualizuje znane domeny, cudzych nie dodaje, tylko odczyt', async () => {

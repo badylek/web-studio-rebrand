@@ -29,6 +29,7 @@ const IKONY = {
   edytuj: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
   ok: 'M20 6 9 17l-5-5',
   wyjdz: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  faktura: 'M6 2h9l4 4v16l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6M9 16h3',
   menu: 'M4 6h16M4 12h16M4 18h16',
   pobierz: 'M12 3v12M7 10l5 5 5-5M4 21h16',
 };
@@ -431,6 +432,42 @@ function importuj() {
   };
 }
 
+// ---------- faktury ----------
+
+// Suma osobno dla każdej waluty
+const kwota = (gr, waluta) => (waluta === 'PLN' ? zl(gr) : `${(gr / 100).toLocaleString('pl-PL', { minimumFractionDigits: 2 })}\u00a0${waluta}`);
+const sumaFaktur = (lista, ile) => {
+  const s = {};
+  for (const f of lista) s[f.waluta] = (s[f.waluta] || 0) + ile(f);
+  return Object.entries(s).map(([w, gr]) => kwota(gr, w)).join(' + ') || zl(0);
+};
+const zostalo = (f) => Math.max(0, f.brutto - f.zaplacono);
+const stanFaktury = (f) => {
+  if (!zostalo(f)) return chip(['Opłacona', 'ziel']);
+  const n = f.termin ? dni(f.termin) : 0;
+  return chip([n < 0 ? `${-n} dni po terminie` : f.zaplacono > 0 ? 'Zapłacona częściowo' : 'Czeka na zapłatę', n < 0 ? 'czer' : 'zolt']);
+};
+const faktura = (f, zKlientem) => h`<div class="poz"><div class="tresc">${zKlientem ? linkKontakt(f.kontakt_id, f.kontakt) || f.nazwa : f.numer}<small>${zKlientem && `${f.numer} · `}z ${data(f.data)}</small></div>${stanFaktury(f)}<b>${kwota(f.brutto, f.waluta)}</b></div>`;
+async function pobierzFaktury(przycisk) {
+  przycisk.disabled = true;
+  const start = Date.now();
+  const rok = new Date().getFullYear();
+  let ile = 0;
+  try {
+    for (let r = rok - 3; r <= rok; r++)
+      for (let strona = 1, dalej = true; dalej; strona++) {
+        przycisk.textContent = `Pobieram ${r}…`;
+        const w = await api('ifirma/faktury', 'POST', { rok: r, strona, start });
+        ile += w.ile;
+        dalej = w.dalej;
+      }
+    toast(`Pobrano faktur: ${ile}`);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  rysuj();
+}
+
 // ---------- widoki ----------
 
 const stan = { szukaj: '', tab: {} };
@@ -501,6 +538,7 @@ const WIDOKI = {
             ${k.email && h`<a class="btn" data-variant="ghost" data-size="icon-sm" href="mailto:${k.email}" aria-label="Napisz: ${k.nazwa}" title="Napisz">${ik('mail')}</a>`}
             <button class="btn" data-variant="outline" data-size="sm" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}" title="Zapisz, że dziś rozmawialiście">Zapisz rozmowę</button>
             <button class="btn" data-variant="outline" data-size="sm" data-odloz="${k.id}" title="Przypomnij za 30 dni">Później</button></div></div>`) : pusto('Ze wszystkimi klientami jesteś na bieżąco.')}</section>
+        ${p.zalegle.length > 0 && h`<section class="card"><header><h2>Faktury po terminie <span class="szary">${p.zalegle.length}</span></h2><a class="btn" data-variant="outline" data-size="sm" href="#/faktury">Zobacz wszystkie</a></header>${p.zalegle.slice(0, 5).map((f) => faktura(f, true))}</section>`}
         <section class="card"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
           ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
       <aside class="stos"><section class="card"><header><h2>Zadania na dziś</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
@@ -630,6 +668,31 @@ const WIDOKI = {
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
   },
 
+  async faktury() {
+    const [l, uslugi] = await Promise.all([api('faktury'), api('odnowienia')]);
+    const tab = stan.tab.faktury ?? 'nie';
+    const nie = l.filter(zostalo).sort((a, b) => (a.termin || '9').localeCompare(b.termin || '9'));
+    // Klienci z domeną lub inną usługą, którym od roku nie wystawiono faktury
+    const swieze = new Set(l.filter((f) => dni(f.data) > -365).map((f) => f.kontakt_id));
+    const bez = new Map();
+    for (const o of uslugi) if (o.kontakt !== DO_PRZYPISANIA && !o.kontakt.startsWith('Web-Studio.pl') && !swieze.has(o.kontakt_id)) bez.set(o.kontakt_id, [...(bez.get(o.kontakt_id) || []), o]);
+    const lata = [...new Set(l.map((f) => f.data.slice(0, 4)))];
+    const stanZ = l.length ? new Date(Math.max(...l.map((f) => f.pobrano))).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+    const gora = zakladki('faktury', [['nie', 'Nieopłacone', nie.length], ...lata.map((r) => [r, r, l.filter((f) => f.data.startsWith(r)).length]), ['bez', 'Bez faktury od roku', bez.size]], h`<button class="btn" data-faktury>Pobierz z iFirmy</button>`);
+    if (!l.length) return h`${gora}${pusto('Kliknij „Pobierz z iFirmy”, a pojawią się tu faktury z ostatnich 4 lat. W iFirmie nic się nie zmieni.')}`;
+    if (tab === 'bez') {
+      const w = [...bez].filter(([, u]) => pasuje(u[0].kontakt, u[0].firma, ...u.map((o) => o.nazwa)));
+      const ost = (id) => l.find((f) => f.kontakt_id === id);
+      return h`${gora}<section><div class="narz">${szukajka('Szukaj klienta lub usługi')}<span class="suma">Mają u Ciebie usługi, ale od roku nie dostali faktury. Pomiń tych, których rozliczasz inaczej.</span></div>
+        ${tabela(['Klient', 'Usługi', 'Ostatnia faktura'], w.map(([id, u]) => [linkKontakt(id, osoba({ nazwa: u[0].kontakt, firma: u[0].firma })), u.map((o) => o.nazwa).join(', '), ost(id) ? h`<span>${data(ost(id).data)} · ${kwota(ost(id).brutto, ost(id).waluta)}</span>` : `brak od ${new Date().getFullYear() - 3} r.`]), 'Każdy klient z usługą dostał fakturę w ostatnim roku.')}</section>`;
+    }
+    const w = (tab === 'nie' ? nie : l.filter((f) => f.data.startsWith(tab))).filter((f) => pasuje(f.nazwa, f.kontakt, f.numer, f.nip));
+    return h`${gora}<section><div class="narz">${szukajka('Szukaj klienta lub numeru')}<span class="suma">${tab === 'nie' ? h`Do zapłaty: <b>${sumaFaktur(w, zostalo)}</b>` : h`Razem brutto: <b>${sumaFaktur(w, (f) => f.brutto)}</b>`} · stan z ${stanZ}</span></div>
+      ${tabela(['Numer', 'Klient', 'Wystawiona', 'Termin', 'Kwota brutto', 'Zapłata'],
+        w.map((f) => [f.numer, linkKontakt(f.kontakt_id, f.kontakt) || f.nazwa, data(f.data), data(f.termin), h`<div><b>${kwota(f.brutto, f.waluta)}</b>${f.zaplacono > 0 && zostalo(f) > 0 && h`<small>zostało ${kwota(zostalo(f), f.waluta)}</small>`}</div>`, stanFaktury(f)]),
+        tab === 'nie' ? 'Wszystko opłacone.' : 'Nic nie pasuje do wyszukiwania.')}</section>`;
+  },
+
   async zadania() {
     const l = zapamietaj('zadania', await api('zadania'));
     const tab = stan.tab.zadania ?? 'otwarte';
@@ -657,6 +720,9 @@ const WIDOKI = {
       <div class="rekord"><section class="card"><header><h2>Historia</h2></header>
         <form class="notuj" data-notatka="${k.id}"><textarea class="textarea" name="tresc" placeholder="Dodaj notatkę" aria-label="Notatka" required></textarea><button class="btn">Zapisz notatkę</button></form>${wpisy(r.aktywnosci)}</section>
       <div class="stos">
+        ${r.faktury.length > 0 && h`<section class="card"><header><h2>Faktury <span class="szary">${r.faktury.length}</span></h2></header>
+          <p class="szary">${[...new Set(r.faktury.map((f) => f.data.slice(0, 4)))].map((y) => `${y}: ${sumaFaktur(r.faktury.filter((f) => f.data.startsWith(y)), (f) => f.brutto)}`).join(' · ')}</p>
+          ${r.faktury.slice(0, 5).map((f) => faktura(f))}${r.faktury.length > 5 && h`<details><summary>Pokaż starsze</summary>${r.faktury.slice(5).map((f) => faktura(f))}</details>`}</section>`}
         ${sekcja('Odnowienia', 'odnowienia', r.odnowienia.map(odnowienie))}
         ${sekcja('Oferty', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
         ${sekcja('Projekty', 'projekty', r.projekty.map((p) => h`<div class="poz"><div class="tresc">${edytuj('projekty', p.id, p.nazwa)}<small>${p.domena}</small></div>${chip(STATUSY[p.status])}</div>`))}
@@ -664,7 +730,7 @@ const WIDOKI = {
   },
 };
 
-const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['serwery', 'Serwery', 'serwer'], ['odnowienia', 'Odnowienia', 'odnow'], ['zadania', 'Zadania', 'zadanie']];
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['serwery', 'Serwery', 'serwer'], ['odnowienia', 'Odnowienia', 'odnow'], ['faktury', 'Faktury', 'faktura'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
   const poz = ([k, n, i]) => h`<li><a href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a></li>`;
@@ -778,6 +844,7 @@ app.addEventListener('click', (e) => {
   else if ('menu' in d) $('#menu').toggle();
   else if ('import' in d) importuj();
   else if ('ifirma' in d) zIfirmy();
+  else if ('faktury' in d) pobierzFaktury(el);
   else if ('terminy' in d) odswiezTerminy();
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');

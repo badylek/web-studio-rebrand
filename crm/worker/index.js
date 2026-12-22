@@ -1,7 +1,7 @@
 // API CRM web-studio.pl (Cloudflare Worker + D1). Panel to statyczne pliki z public/.
 
 import { BladHrd, domenyHrd } from './hrd.js';
-import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
+import { BladIfirma, faktury, fakturyZKwotami, kontrahenci } from './ifirma.js';
 import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
@@ -274,6 +274,7 @@ async function pulpit(env) {
     odnowienia: odnowienia.results,
     szanse: szanse.results,
     aktywnosci: aktywnosci.results,
+    zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto).reverse(),
   };
 }
 
@@ -294,6 +295,7 @@ async function kartaKontaktu(env, id) {
     odnowienia: odnowienia.results,
     zadania: zadania.results,
     aktywnosci: aktywnosci.results,
+    faktury: (await listaFaktur(env)).filter((f) => f.kontakt_id === id),
   };
 }
 
@@ -361,6 +363,35 @@ async function importuj(env, wiersze) {
   if (nowi.size) kroki.push(wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${nowi.size}`));
   if (kroki.length) await env.DB.batch(kroki);
   return { dodane: nowi.size, nowi: [...nowi].map((k) => k.nazwa), uzupelnione: zmiany.size, pominiete };
+}
+
+// Faktury są kopią z iFirmy. Po ostatniej stronie roku znikają te, których w iFirmie już nie ma.
+async function pobierzFaktury(env, rok, strona, start) {
+  const { faktury: lista, dalej } = await fakturyZKwotami(env, rok, strona);
+  const kroki = lista.map((f) =>
+    env.DB.prepare(`INSERT OR REPLACE INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?)`)
+      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, start)
+  );
+  if (!dalej) kroki.push(env.DB.prepare('DELETE FROM faktury WHERE data BETWEEN ? AND ? AND pobrano < ?').bind(`${rok}-01-01`, `${rok}-12-31`, start));
+  if (kroki.length) await env.DB.batch(kroki);
+  return { ile: lista.length, dalej };
+}
+
+// Faktury razem z klientem z CRM, dopasowanym po NIP-ie, a bez niego po nazwie
+async function listaFaktur(env) {
+  const [f, k] = await env.DB.batch([
+    env.DB.prepare('SELECT * FROM faktury ORDER BY data DESC, numer DESC'),
+    env.DB.prepare('SELECT id, nazwa, firma, nip FROM kontakty'),
+  ]);
+  // Klucze liczymy raz: przy każdej parze faktura i klient zabrakłoby czasu procesora Workera
+  const poNip = new Map(k.results.map((z) => [nipKlucz(z.nip), z]));
+  const poNazwie = new Map(k.results.map((z) => [nazwaKlucz(z), z]));
+  return f.results.map((x) => {
+    const nip = nipKlucz(x.nip);
+    const imiennik = poNazwie.get(nazwaKlucz(x));
+    const kto = (nip && poNip.get(nip)) || (imiennik && !(nip && nipKlucz(imiennik.nip)) ? imiennik : null);
+    return { ...x, kontakt_id: kto?.id, kontakt: kto?.nazwa };
+  });
 }
 
 // Terminy usług prosto od dostawcy. Nowe usługi czekają pod kontaktem „Do przypisania”, aż wybierzesz klienta.
@@ -434,6 +465,11 @@ async function api(request, env, sciezka) {
   if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
     const p = new URL(request.url).searchParams;
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
+  }
+  if (m === 'GET' && zasob === 'faktury') return json(await listaFaktur(env));
+  if (zasob === 'ifirma' && id === 'faktury' && m === 'POST') {
+    const d = await dane();
+    return json(await pobierzFaktury(env, LICZBA(2005, 2100)(d.rok), LICZBA(1, 500)(d.strona), LICZBA(1, 9e15)(d.start)));
   }
   if (zasob === 'ifirma' && id === 'klienci' && m === 'POST') {
     const { lista, zFaktury } = await dane();

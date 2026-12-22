@@ -60,6 +60,30 @@ export async function faktury(env, rok, strona) {
   };
 }
 
+const setne = (v) => Math.round((parseFloat(String(v ?? 0).replace(',', '.')) || 0) * 100);
+
+// Strona listy faktur z kwotami i terminami, do ekranu „Faktury”
+export async function fakturyZKwotami(env, rok, strona) {
+  const naStronie = 100;
+  const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: naStronie });
+  return {
+    faktury: lista
+      .filter((f) => f.FakturaId && f.DataWystawienia && !f.CzySzkic)
+      .map((f) => ({
+        id: String(f.FakturaId),
+        numer: f.PelnyNumer || '',
+        nazwa: f.NazwaKontrahenta || '',
+        nip: f.NIPKontrahenta || '',
+        data: f.DataWystawienia.slice(0, 10),
+        termin: f.TerminPlatnosci?.slice(0, 10) || null,
+        brutto: setne(f.Brutto),
+        zaplacono: setne(f.Zaplacono),
+        waluta: f.Waluta || 'PLN',
+      })),
+    dalej: lista.length >= naStronie,
+  };
+}
+
 // Pełne dane klientów. Gdy iFirma nie zna identyfikatora, zostają nazwa i NIP z faktury.
 // Gdy chwilowo nie odpowiada, klient trafia do „nieudane” i panel spróbuje ponownie.
 // Przy ostatniej próbie (zFaktury) nikogo nie gubimy: zapisujemy to, co jest na fakturze.

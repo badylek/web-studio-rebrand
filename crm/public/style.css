@@ -39,6 +39,7 @@ small .nazwa { font-weight: 400; }
 .ziel { --t: var(--ziel-tlo); --k: var(--ziel); --d: var(--ziel-k); }
 .zolt { --t: var(--zolt-tlo); --k: var(--zolt); --d: var(--zolt-k); }
 .roz { --t: var(--roz-tlo); --k: var(--roz); --d: var(--roz-k); }
+.czer { --t: var(--czer-tlo); --k: var(--czer); --d: var(--destructive); }
 .badge.st { background: var(--t, var(--szary-tlo)); color: var(--k, var(--szary)); border-color: transparent; }
 .st::before { content: ''; width: .375rem; height: .375rem; border-radius: 50%; background: var(--d, var(--szary-k)); }
 .avatar::after { display: none; }
@@ -125,6 +126,7 @@ td small.po { color: var(--destructive); }
 .uwaga { overflow-wrap: anywhere; }
 details summary { cursor: pointer; color: var(--muted-foreground); width: fit-content; }
 details[open] summary { margin-bottom: .5rem; }
+details .poz { padding-block: .75rem; }
 
 /* okna */
 .dialog > form { max-width: 36rem; max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; overflow: hidden; }
