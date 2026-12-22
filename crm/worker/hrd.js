@@ -45,7 +45,7 @@ function polacz(env, klucz) {
 
   return {
     async zapytaj(tresc) {
-      const dane = koduj(`<api xmlns="http://api.hrd.pl/api/">${tresc}</api>`);
+      const dane = koduj(`<?xml version="1.0" encoding="utf-8"?>\n<api xmlns="http://api.hrd.pl/api/">${tresc}</api>`);
       const skrot = new Uint8Array(await crypto.subtle.digest('SHA-512', sklej(dane, klucz)));
       const dlugosc = new Uint8Array(4);
       new DataView(dlugosc.buffer).setUint32(0, skrot.length + dane.length);
@@ -91,9 +91,9 @@ async function czytajDomeny(p, login, haslo) {
 }
 
 export async function domenyHrd(env) {
-  const [login, haslo, klucz] = ['HRD_LOGIN', 'HRD_HASLO_API', 'HRD_KLUCZ_API'].map((n) => (env[n] || '').trim());
-  if (!login || !haslo || !klucz) throw new BladHrd('Połączenie z HRD nie jest jeszcze ustawione. Dodaj sekrety HRD_LOGIN, HRD_HASLO_API i HRD_KLUCZ_API (instrukcja w README).');
-  if (!/^([0-9a-f]{2})+$/i.test(klucz)) throw new BladHrd('Sekret HRD_KLUCZ_API ma zły format. Skopiuj z panelu HRD klucz API (hash).');
+  const [login, haslo, klucz] = ['HRD_API_LOGIN', 'HRD_API_PASS', 'HRD_API_HASH'].map((n) => (env[n] || '').trim());
+  if (!login || !haslo || !klucz) throw new BladHrd('Połączenie z HRD nie jest jeszcze ustawione. Dodaj sekrety HRD_API_LOGIN, HRD_API_PASS i HRD_API_HASH (instrukcja w README).');
+  if (!/^([0-9a-f]{2})+$/i.test(klucz)) throw new BladHrd('Sekret HRD_API_HASH ma zły format. Skopiuj z panelu HRD klucz API (hash).');
   let p;
   let budzik;
   try {

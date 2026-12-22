@@ -94,7 +94,7 @@ before(async () => {
     odp(200, { expiration: '2027-07-01' });
   });
   await new Promise((r) => ovh.listen(0, '127.0.0.1', r));
-  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_LOGIN:jan', '--var', 'HRD_HASLO_API:a&b', '--var', `HRD_KLUCZ_API:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
+  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_API_LOGIN:jan', '--var', 'HRD_API_PASS:a&b', '--var', `HRD_API_HASH:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {
     if (await fetch(URL_ + '/api/pulpit').catch(() => null)) return;
     await new Promise((r) => setTimeout(r, 500));

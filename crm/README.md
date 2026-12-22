@@ -45,7 +45,7 @@ Przycisk „Odśwież terminy” w Odnowieniach czyta daty wygaśnięcia. Niczeg
 Sekrety dodaj w tym samym miejscu co iFirmę:
 
 - OVH: `OVH_APP_KEY`, `OVH_APP_SECRET`, `OVH_CONSUMER_KEY`. Nowy klucz: https://api.eu.ovhcloud.com/createToken/, tylko prawa GET dla `/domain`, `/domain/*`, `/hosting/web`, `/hosting/web/*`.
-- HRD: `HRD_LOGIN`, `HRD_HASLO_API`, `HRD_KLUCZ_API` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
+- HRD: `HRD_API_LOGIN`, `HRD_API_PASS`, `HRD_API_HASH` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
 
 ## Bezpieczeństwo i kopie
 
