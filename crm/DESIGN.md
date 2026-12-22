@@ -12,6 +12,10 @@ Wybór Marcina z 22.12.2026, zamiast Snow Dashboard, bo ekrany były niespójne.
 
 `basecoat.css` to `dist/basecoat-vega.cdn.min.css` z paczki npm `basecoat-css`, a `basecoat.js` to złączone `dist/js/`: `basecoat`, `sidebar`, `command`, `toast` (wersje `.min.js`).
 
+## Kolor
+
+Marcin nie chce czarno-białego panelu. Menu jest granatowe, tło strony lekko granatowe, karty białe, a „Nowe zapytanie” czerwone. Statusy, miejsca zakupu, kafle i awatary mają pary „jasne tło i ciemny tekst” (`.nieb`, `.ziel`, `.zolt`, `.roz`) z `tokeny.css`. Poza tym czerwień tylko dla terminów po czasie i usuwania.
+
 ## Zasady
 
 - Nowy ekran składaj z gotowych elementów Basecoat. Nie rób własnych wersji przycisku, pola ani karty.

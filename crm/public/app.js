@@ -53,11 +53,12 @@ const czas = (utc) => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString('pl-P
 const osoba = (k) => (k.firma && k.firma !== k.nazwa ? `${k.nazwa}, ${k.firma}` : k.nazwa);
 const awatar = (t, duzy) => {
   const lit = t.split(/\s+/).filter((x) => /^\p{L}|\d/u.test(x)).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
-  return h`<span class="avatar" ${duzy ? new Html('data-size="lg"') : ''} aria-hidden="true"><span>${lit}</span></span>`;
+  return h`<span class="avatar b${[...t].reduce((a, c) => a + c.charCodeAt(0), 0) % 6}" ${duzy ? new Html('data-size="lg"') : ''} aria-hidden="true"><span>${lit}</span></span>`;
 };
 const chip = ([nazwa, kolor]) => h`<span class="badge st ${kolor}" data-variant="outline">${nazwa}</span>`;
 const tag = (nazwa) => h`<span class="badge" data-variant="secondary">${nazwa}</span>`;
-const gdzie = (d) => d && h`<span class="badge" data-variant="outline" title="Gdzie jest usługa">${d}</span>`;
+const KOLOR_MIEJSCA = { Hostido: 'ziel', OVH: 'nieb', HRD: 'roz', Cyber_Folks: 'zolt' };
+const gdzie = (d) => d && h`<span class="badge st ${KOLOR_MIEJSCA[d] || ''}" data-variant="outline" title="Gdzie jest usługa">${d}</span>`;
 // Link tylko http(s): adres wpisany bez protokołu dostaje https
 const adres = (u) => (!u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^[a-z]+:\/*/i, ''));
 
@@ -487,13 +488,13 @@ const WIDOKI = {
     const suma = p.szanse.reduce((s, x) => s + x.suma, 0);
     const dzien = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
     const ile = (e) => p.szanse.find((s) => s.etap === e)?.ile || 0;
-    const kafel = (adr, n, w, op) => h`<a class="card kafel" href="#/${adr}"><span class="szary">${n}</span><strong>${w}</strong><small class="szary">${op}</small></a>`;
+    const kafel = (adr, n, w, op, ikona, kolor) => h`<a class="card kafel" href="#/${adr}"><span class="szary">${n}<i class="ikona ${kolor}">${ik(ikona)}</i></span><strong>${w}</strong><small class="szary">${op}</small></a>`;
     return h`<div class="stos"><div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
         <button class="btn" data-variant="outline" data-dodaj="zadania">${ik('plus')}Zadanie</button></div>
-        <div class="kafle">${kafel('szanse', 'Otwarte oferty', zl(suma), `wycen wysłanych: ${ile('wycena')}`)}
-          ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź')}
-          ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`)}
-          ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu')}</div>
+        <div class="kafle">${kafel('szanse', 'Otwarte oferty', zl(suma), `wycen wysłanych: ${ile('wycena')}`, 'tablica', 'roz')}
+          ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź', 'mail', 'nieb')}
+          ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`, 'odnow', 'ziel')}
+          ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu', 'tel', 'zolt')}</div>
         <section class="card"><header><h2>Odezwij się do klientów</h2></header>
           ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz z-akcjami">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
             <div class="akcje">${k.telefon && h`<a class="btn" data-variant="ghost" data-size="icon-sm" href="tel:${k.telefon.replace(/[^\d+]/g, '')}" aria-label="Zadzwoń: ${k.nazwa}" title="Zadzwoń">${ik('tel')}</a>`}
@@ -529,7 +530,7 @@ const WIDOKI = {
       <div class="tablica">${Object.entries(ETAPY).map(([e, etap]) => {
         const k = l.filter((s) => s.etap === e);
         const zamk = e === 'wygrane' || e === 'przegrane';
-        return h`<div class="kol" data-etap="${e}"><header>${chip(etap)}${k.length > 0 && h`<span class="szary">${k.length}</span>`}${k.some((x) => x.wartosc) && h`<span class="razem">${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span>`}</header>
+        return h`<div class="kol ${etap[1]}" data-etap="${e}"><header>${chip(etap)}${k.length > 0 && h`<span class="szary">${k.length}</span>`}${k.some((x) => x.wartosc) && h`<span class="razem">${zl(k.reduce((s, x) => s + x.wartosc, 0))}</span>`}</header>
           <div class="karty">${(zamk ? k.slice(0, 20) : k).map((s) => h`<article class="card szansa" draggable="true" data-szansa="${s.id}">${s.wartosc > 0 && tag(zl(s.wartosc))}${edytuj('szanse', s.id, s.tytul)}
             ${s.notatka && h`<p class="not">${s.notatka}</p>`}<div class="os">${awatar(s.kontakt)}${linkKontakt(s.kontakt_id, s.kontakt)}</div>
             <footer><select class="select" data-przesun="${s.id}" aria-label="Etap">${opcje(ETAPY).map(([k2, n2]) => h`<option value="${k2}" ${k2 === e ? 'selected' : ''}>${n2}</option>`)}</select>

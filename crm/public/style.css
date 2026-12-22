@@ -14,7 +14,15 @@ svg.i { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor;
 .sidebar > nav > footer li > * { display: flex; align-items: center; gap: .5rem; width: 100%; height: 2rem; padding-inline: .5rem; border-radius: var(--radius-md); cursor: pointer; }
 .sidebar > nav > footer li > :hover { background: var(--sidebar-accent); }
 .sidebar [aria-current=page] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 500; }
-.strona { min-width: 0; }
+.strona { min-width: 0; min-height: 100vh; background: var(--tlo-strony); }
+.sidebar .logo { color: #fff; }
+.sidebar .logo path:first-child { fill: #fff; }
+.sidebar h3 { color: #a9aede; }
+.gora > [data-szybkie] { background: var(--destructive); }
+.gora > [data-szybkie]:hover { background: #b51d1d; }
+.strona :is(.table-container, .input:not(:checked), .select, .textarea, .input-group) { background-color: var(--background); }
+.strona .tabs > [role=tablist] { background: #e2e5f4; }
+.table thead { background: var(--accent); }
 .gora { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .75rem; height: 3.5rem; padding-inline: 1.5rem; background: var(--background); border-bottom: 1px solid var(--border); }
 .gora b { font-weight: 500; margin-right: auto; }
 .hamburger { display: none; }
@@ -23,15 +31,23 @@ svg.i { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor;
 main { padding: 1.5rem; }
 
 /* wspólne */
-.nazwa { font-weight: 500; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.nazwa { color: var(--primary); font-weight: 500; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 td .nazwa { overflow-wrap: break-word; }
 .nazwa:hover { text-decoration: underline; text-underline-offset: 4px; }
 small .nazwa { font-weight: 400; }
-.st::before { content: ''; width: .375rem; height: .375rem; border-radius: 50%; background: var(--st-szary); }
-.st.nieb::before { background: var(--st-nieb); }
-.st.ziel::before { background: var(--st-ziel); }
-.st.zolt::before { background: var(--st-zolt); }
-.st.roz::before { background: var(--st-roz); }
+.nieb { --t: var(--nieb-tlo); --k: var(--nieb); --d: var(--nieb-k); }
+.ziel { --t: var(--ziel-tlo); --k: var(--ziel); --d: var(--ziel-k); }
+.zolt { --t: var(--zolt-tlo); --k: var(--zolt); --d: var(--zolt-k); }
+.roz { --t: var(--roz-tlo); --k: var(--roz); --d: var(--roz-k); }
+.badge.st { background: var(--t, var(--szary-tlo)); color: var(--k, var(--szary)); border-color: transparent; }
+.st::before { content: ''; width: .375rem; height: .375rem; border-radius: 50%; background: var(--d, var(--szary-k)); }
+.avatar::after { display: none; }
+.avatar > span { background: var(--nieb-tlo); color: var(--nieb); font-weight: 600; }
+.avatar.b1 > span { background: var(--ziel-tlo); color: var(--ziel); }
+.avatar.b2 > span { background: var(--zolt-tlo); color: var(--zolt); }
+.avatar.b3 > span { background: var(--roz-tlo); color: var(--roz); }
+.avatar.b4 > span { background: var(--czer-tlo); color: var(--czer); }
+.avatar.b5 > span { background: var(--szary-tlo); color: var(--szary); }
 .stos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: start; min-width: 0; }
 .akcje, .os { display: flex; align-items: center; gap: .5rem; }
 .akcje { flex: none; }
@@ -55,6 +71,9 @@ main.z-panelem { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap
 .kafle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .kafel { gap: .375rem; padding-block: 1.25rem; --bok: 1.25rem; transition: background .15s; }
 .kafel:hover { background: var(--accent); }
+.kafel > span { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ikona { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-lg); background: var(--t); color: var(--k); flex: none; }
+.ikona svg.i { width: 1.125rem; height: 1.125rem; }
 .kafel strong { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* listy */
@@ -72,11 +91,11 @@ main.z-panelem { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap
 
 /* tablica ofert */
 .tablica { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13rem, 1fr); gap: 1rem; overflow-x: auto; padding-bottom: .5rem; }
-.kol { border-radius: var(--radius-xl); background: var(--muted); padding: .5rem; min-height: 60vh; }
+.kol { border-radius: var(--radius-xl); background: color-mix(in oklab, var(--t, var(--szary-tlo)) 65%, transparent); padding: .5rem; min-height: 60vh; }
 .kol > header { display: flex; align-items: center; gap: .5rem; padding: .25rem .25rem .75rem; }
-.kol > header .st { background: var(--background); }
+.kol > header .badge.st { background: var(--background); }
 .kol > header .razem { margin-left: auto; font-size: .75rem; color: var(--muted-foreground); }
-.kol.cel { background: var(--sidebar-accent); }
+.kol.cel { outline: 2px solid var(--d, var(--szary-k)); outline-offset: -2px; }
 .karty { display: grid; gap: .5rem; }
 .szansa { cursor: grab; gap: .5rem; padding-block: 1rem; --bok: 1rem; justify-items: start; overflow-wrap: anywhere; }
 .szansa > .badge { margin-inline: var(--bok); }
@@ -132,7 +151,7 @@ details[open] summary { margin-bottom: .5rem; }
   .select option::checkmark { order: 1; margin-left: auto; }
 }
 
-.login { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; background: var(--muted); }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; background: var(--primary); }
 .login form { width: min(24rem, 100%); text-align: center; }
 .login form > svg { width: 3rem; align-self: center; }
 
@@ -165,7 +184,8 @@ details[open] summary { margin-bottom: .5rem; }
   .licz { grid-template-columns: 1fr 1fr; }
   :is(.input:not([type=checkbox]), .select, .textarea, .szukaj input) { font-size: 16px; }
   /* tabela zmienia się w karty */
-  .table-container { border: 0; overflow: visible; }
+  .strona .table-container { border: 0; overflow: visible; background: none; }
+  .table tbody tr { background: var(--background); }
   .table, .table :is(tbody, tr, td) { display: block; }
   .table thead { display: none; }
   .table tbody tr, .table tbody tr:last-child { border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: .75rem; padding: .75rem 1rem; }

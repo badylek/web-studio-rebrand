@@ -10,8 +10,16 @@
   --ring: #6b70b0;
   --destructive: #d02424;                               /* czerwień web-studio.pl: usuwanie, po terminie */
   --muted-foreground: oklch(.50 0 0);
-  --sidebar: #fafafb; --sidebar-accent: #ecedf5; --sidebar-accent-foreground: #151a52;
+  --tlo-strony: #f4f5fb;                                /* lekko granatowe, karty są białe */
+  /* menu na granacie */
+  --sidebar: #151a52; --sidebar-foreground: #d9dcf2; --sidebar-accent: #2a3180; --sidebar-accent-foreground: #fff; --sidebar-border: #151a52; --sidebar-ring: #9aa0dd;
   --sidebar-width: 15rem;
-  /* kropki statusów */
-  --st-nieb: #3b82f6; --st-ziel: #22a559; --st-zolt: #e59a1c; --st-roz: #8b5cf6; --st-szary: #a1a1aa;
+  --accent: #eceefa; --accent-foreground: #151a52;
+  /* statusy, kafle i awatary: tło, tekst, kropka */
+  --nieb-tlo: #e3edff; --nieb: #1d4fc4; --nieb-k: #3b82f6;
+  --ziel-tlo: #dff5e7; --ziel: #146c37; --ziel-k: #22a559;
+  --zolt-tlo: #ffeed0; --zolt: #8a4f00; --zolt-k: #e59a1c;
+  --roz-tlo: #ece5ff; --roz: #5b32bd; --roz-k: #8b5cf6;
+  --czer-tlo: #fde4e4; --czer: #b01c1c;
+  --szary-tlo: #ebecf2; --szary: #52546a; --szary-k: #9a9cb0;
 }
