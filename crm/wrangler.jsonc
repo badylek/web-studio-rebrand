@@ -10,7 +10,7 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "crm", "database_id": "WPISZ-ID-Z-wrangler-d1-create" }
+    { "binding": "DB", "database_name": "crm", "database_id": "e1078a52-07e9-4b2b-9d5a-1e1dff885019" }
   ]
   // Sekrety (wrangler secret put ...): HASLO, WEBHOOK_KLUCZ
 }
