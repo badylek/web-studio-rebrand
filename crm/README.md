@@ -25,6 +25,14 @@ npm start                         # http://localhost:8788
 
 Nie uruchamiaj `dane/przyklad.sql` na produkcji.
 
+### Adres crm.web-studio.pl
+
+DNS domeny jest w KEI, a Worker przyjmuje własną domenę tylko z DNS w Cloudflare. Dlatego osobny projekt Pages (folder `crm-adres/`) przekazuje wejścia do Workera. Adres workers.dev działa dalej i nadal używa go formularz strony (`CRM_URL`).
+
+1. W `crm-adres/`: `npx wrangler pages project create web-studio-crm-adres --production-branch main`, potem `npx wrangler pages deploy --branch main`.
+2. Cloudflare → Workers & Pages → web-studio-crm-adres → Custom domains → `crm.web-studio.pl`.
+3. Dopiero potem w panelu KEI rekord CNAME: `crm` → `web-studio-crm-adres.pages.dev`.
+
 ## Zapytania z formularza strony
 
 W projekcie Pages (web-studio.pl) dodaj zmienne `CRM_URL` (adres Workera) i `CRM_KLUCZ` (to samo co `WEBHOOK_KLUCZ`), a potem wdróż stronę ponownie. Wysyła je `strona/functions/api/kontakt.js`, dopiero po filtrze spamu. Mail działa niezależnie. Bez tych zmiennych formularz działa jak dotąd.
