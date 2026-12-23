@@ -50,14 +50,15 @@ CREATE TABLE IF NOT EXISTS odnowienia (
   kontakt_id TEXT NOT NULL REFERENCES kontakty(id) ON DELETE RESTRICT,
   rodzaj TEXT NOT NULL DEFAULT 'domena' CHECK (rodzaj IN ('domena','hosting','poczta','opieka','inne')),
   nazwa TEXT NOT NULL,                       -- np. firma.pl albo NVME 3
-  dostawca TEXT NOT NULL DEFAULT '',
+  dostawca TEXT NOT NULL DEFAULT '',         -- gdzie jest kupiona i odnawiana
   termin TEXT NOT NULL,
   co_miesiecy INTEGER NOT NULL DEFAULT 12,
   koszt INTEGER NOT NULL DEFAULT 0,          -- ile płacę ja (netto)
   cena INTEGER NOT NULL DEFAULT 0,           -- ile płaci klient (netto)
   oplacone INTEGER NOT NULL DEFAULT 0,       -- klient zapłacił za najbliższy okres
   notatka TEXT NOT NULL DEFAULT '',
-  utworzono TEXT NOT NULL DEFAULT (datetime('now'))
+  utworzono TEXT NOT NULL DEFAULT (datetime('now')),
+  serwer TEXT NOT NULL DEFAULT ''            -- na którym serwerze stoi strona
 );
 CREATE INDEX IF NOT EXISTS idx_odnowienia_termin ON odnowienia (termin);
 CREATE INDEX IF NOT EXISTS idx_odnowienia_kontakt ON odnowienia (kontakt_id);
@@ -91,3 +92,18 @@ CREATE TABLE IF NOT EXISTS logowania (       -- blokada zgadywania hasła
   proby INTEGER NOT NULL,
   do_kiedy INTEGER NOT NULL
 );
+
+-- Kopia faktur sprzedaży z iFirmy, tylko do odczytu. Kwoty w setnych częściach waluty.
+CREATE TABLE IF NOT EXISTS faktury (
+  id TEXT PRIMARY KEY,                       -- FakturaId z iFirmy
+  numer TEXT NOT NULL DEFAULT '',
+  nazwa TEXT NOT NULL DEFAULT '',            -- klient tak, jak na fakturze
+  nip TEXT NOT NULL DEFAULT '',
+  data TEXT NOT NULL,
+  termin TEXT,
+  brutto INTEGER NOT NULL DEFAULT 0,
+  zaplacono INTEGER NOT NULL DEFAULT 0,
+  waluta TEXT NOT NULL DEFAULT 'PLN',
+  pobrano INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_faktury_data ON faktury (data);

@@ -1,6 +1,6 @@
 # CRM web-studio.pl
 
-Prosty CRM dla jednej osoby: pulpit, kontakty, szanse sprzedaży (tablica), projekty, odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
+Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, domeny (te same wpisy co odnowienia, tylko prosta lista), serwery (hostingi z domenami, łączone po polu `serwer`), odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
 
 ## Uruchomienie lokalnie
 
@@ -25,11 +25,19 @@ npm start                         # http://localhost:8788
 
 Nie uruchamiaj `dane/przyklad.sql` na produkcji.
 
+### Adres crm.web-studio.pl
+
+DNS domeny jest w KEI, a Worker przyjmuje własną domenę tylko z DNS w Cloudflare. Dlatego osobny projekt Pages (folder `crm-adres/`) przekazuje wejścia do Workera. Adres workers.dev działa dalej i nadal używa go formularz strony (`CRM_URL`).
+
+1. W `crm-adres/`: `npx wrangler pages project create web-studio-crm-adres --production-branch main`, potem `npx wrangler pages deploy --branch main`.
+2. Cloudflare → Workers & Pages → web-studio-crm-adres → Custom domains → `crm.web-studio.pl`.
+3. Dopiero potem w panelu KEI rekord CNAME: `crm` → `web-studio-crm-adres.pages.dev`.
+
 ## Zapytania z formularza strony
 
 W projekcie Pages (web-studio.pl) dodaj zmienne `CRM_URL` (adres Workera) i `CRM_KLUCZ` (to samo co `WEBHOOK_KLUCZ`), a potem wdróż stronę ponownie. Wysyła je `strona/functions/api/kontakt.js`, dopiero po filtrze spamu. Mail działa niezależnie. Bez tych zmiennych formularz działa jak dotąd.
 
-Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową szansę.
+Inne źródła mogą wysyłać `POST /api/webhook/lead` z nagłówkiem `Authorization: Bearer <WEBHOOK_KLUCZ>` i JSON-em `{ name, email, phone, message, source_page }`. Znany e-mail lub telefon nie tworzy drugiego kontaktu, tylko nową ofertę.
 
 ## Klienci z iFirmy
 
@@ -37,6 +45,15 @@ Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. N
 
 1. W iFirmie, w konfiguracji konta, otwórz zakładkę „API”, wybierz dostęp podstawowy i wygeneruj klucz „faktura”.
 2. W Cloudflare: Workers i Pages, `web-studio-crm`, Settings, Variables and Secrets. Dodaj dwa sekrety: `IFIRMA_LOGIN` (login do iFirmy) i `IFIRMA_KLUCZ` (klucz „faktura”).
+
+## Terminy z OVH i HRD
+
+Przycisk „Odśwież terminy” w Odnowieniach czyta daty wygaśnięcia. Niczego nie zamawia ani nie odnawia. Nowe usługi z OVH trafiają pod kontakt „Do przypisania”. Konto HRD jest wspólne z drugą osobą, więc stamtąd aktualizują się tylko domeny, które już są w CRM. Hostido wpisuje się ręcznie.
+
+Sekrety dodaj w tym samym miejscu co iFirmę:
+
+- OVH: `OVH_APP_KEY`, `OVH_APP_SECRET`, `OVH_CONSUMER_KEY`. Nowy klucz: https://api.eu.ovhcloud.com/createToken/, tylko prawa GET dla `/domain` i `/domain/*`.
+- HRD: `HRD_API_LOGIN`, `HRD_API_PASS`, `HRD_API_HASH` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
 
 ## Bezpieczeństwo i kopie
 
@@ -47,11 +64,14 @@ Przycisk „Z iFirmy” w Kontaktach czyta listę faktur i dane kontrahentów. N
 ## Pliki
 
 - `schema.sql`: tabele. Kwoty w groszach.
-- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
-- `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Snow Dashboard UI Kit). Przeczytaj przed dodaniem ekranu.
+- `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.
 
 ## Na później
 
 Poranny mail z przypomnieniami, import odnowień z pliku, logowanie przez Cloudflare Access.
+
+Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
+`npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`

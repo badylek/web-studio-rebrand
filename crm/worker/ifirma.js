@@ -48,29 +48,55 @@ async function pobierz(env, sciezka, parametry) {
   return odp.Wynik || [];
 }
 
-// Jedna strona listy faktur: kto i kiedy dostał fakturę
+// Jedna strona listy faktur: kto i kiedy dostał fakturę.
+// Część faktur nie ma identyfikatora kontrahenta, wtedy rozpoznajemy klienta po NIP-ie lub nazwie.
 export async function faktury(env, rok, strona) {
   const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: NA_STRONIE });
   return {
     faktury: lista
-      .filter((f) => f.IdentyfikatorKontrahenta && !f.CzySzkic)
-      .map((f) => ({ id: f.IdentyfikatorKontrahenta, nazwa: f.KontrahentNazwa, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
+      .filter((f) => (f.IdentyfikatorKontrahenta || f.NazwaKontrahenta) && !f.CzySzkic)
+      .map((f) => ({ id: f.IdentyfikatorKontrahenta || '', nazwa: f.NazwaKontrahenta, nip: f.NIPKontrahenta, data: f.DataWystawienia })),
     dalej: lista.length >= NA_STRONIE,
+  };
+}
+
+const setne = (v) => Math.round((parseFloat(String(v ?? 0).replace(',', '.')) || 0) * 100);
+
+// Strona listy faktur z kwotami i terminami, do ekranu „Faktury”
+export async function fakturyZKwotami(env, rok, strona) {
+  const naStronie = 100;
+  const lista = await pobierz(env, 'faktury', { dataOd: `${rok}-01-01`, dataDo: `${rok}-12-31`, strona, iloscNaStronie: naStronie });
+  return {
+    faktury: lista
+      .filter((f) => f.FakturaId && f.DataWystawienia && !f.CzySzkic)
+      .map((f) => ({
+        id: String(f.FakturaId),
+        numer: f.PelnyNumer || '',
+        nazwa: f.NazwaKontrahenta || '',
+        nip: f.NIPKontrahenta || '',
+        data: f.DataWystawienia.slice(0, 10),
+        termin: f.TerminPlatnosci?.slice(0, 10) || null,
+        brutto: setne(f.Brutto),
+        zaplacono: setne(f.Zaplacono),
+        waluta: f.Waluta || 'PLN',
+      })),
+    dalej: lista.length >= naStronie,
   };
 }
 
 // Pełne dane klientów. Gdy iFirma nie zna identyfikatora, zostają nazwa i NIP z faktury.
 // Gdy chwilowo nie odpowiada, klient trafia do „nieudane” i panel spróbuje ponownie.
-export async function kontrahenci(env, lista) {
+// Przy ostatniej próbie (zFaktury) nikogo nie gubimy: zapisujemy to, co jest na fakturze.
+export async function kontrahenci(env, lista, zFaktury = false) {
   const wynik = [];
   const nieudane = [];
   for (const k of lista) {
     let d = {};
     try {
-      d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
+      if (k.id) d = [await pobierz(env, `kontrahenci/id/${encodeURIComponent(k.id)}`)].flat()[0] || {};
     } catch (e) {
       if (!(e instanceof BladIfirma) || e.dostep) throw e;
-      if (e.chwilowy) {
+      if (e.chwilowy && !zFaktury) {
         nieudane.push(k);
         continue;
       }

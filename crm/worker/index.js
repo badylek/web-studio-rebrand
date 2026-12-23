@@ -1,11 +1,13 @@
 // API CRM web-studio.pl (Cloudflare Worker + D1). Panel to statyczne pliki z public/.
 
-import { BladIfirma, faktury, kontrahenci } from './ifirma.js';
+import { BladHrd, domenyHrd } from './hrd.js';
+import { BladIfirma, faktury, fakturyZKwotami, kontrahenci } from './ifirma.js';
+import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
 const MAX_PROB = 5;
 const BLOKADA_S = 15 * 60;
-const ETAPY = { nowe: 'Nowe zapytanie', rozmowa: 'Rozmowa', wycena: 'Wycena wysłana', wygrane: 'Wygrane', przegrane: 'Przegrane' };
+const ETAPY = { nowe: 'Nowe zapytanie', rozmowa: 'Rozmowa', wycena: 'Wycena wysłana', wygrane: 'Zlecone', przegrane: 'Rezygnacja' };
 
 const json = (dane, status = 200, naglowki = {}) =>
   new Response(JSON.stringify(dane), {
@@ -112,7 +114,7 @@ const TABELE = {
   },
   odnowienia: {
     wymagane: { nazwa: 'Podaj nazwę usługi', kontakt_id: 'Wybierz klienta', termin: 'Podaj termin' },
-    pola: { kontakt_id: REF, rodzaj: Z('domena', 'hosting', 'poczta', 'opieka', 'inne'), nazwa: T(), dostawca: T(), termin: DATA, co_miesiecy: LICZBA(1, 120), koszt: KWOTA, cena: KWOTA, oplacone: FLAGA, notatka: T(10000) },
+    pola: { kontakt_id: REF, rodzaj: Z('domena', 'hosting', 'poczta', 'opieka', 'inne'), nazwa: T(), dostawca: T(), serwer: T(), termin: DATA, co_miesiecy: LICZBA(1, 120), koszt: KWOTA, cena: KWOTA, oplacone: FLAGA, notatka: T(10000) },
   },
   zadania: {
     wymagane: { tresc: 'Wpisz treść zadania' },
@@ -272,6 +274,7 @@ async function pulpit(env) {
     odnowienia: odnowienia.results,
     szanse: szanse.results,
     aktywnosci: aktywnosci.results,
+    zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto).reverse(),
   };
 }
 
@@ -292,6 +295,7 @@ async function kartaKontaktu(env, id) {
     odnowienia: odnowienia.results,
     zadania: zadania.results,
     aktywnosci: aktywnosci.results,
+    faktury: (await listaFaktur(env)).filter((f) => f.kontakt_id === id),
   };
 }
 
@@ -311,26 +315,118 @@ async function odnow(env, id) {
   return { termin };
 }
 
+// Pusty, „brak” albo „-” w polu NIP nie może połączyć różnych klientów
+const nipKlucz = (v) => {
+  const n = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^PL(?=\d{10}$)/, '');
+  return n.replace(/\D/g, '').length >= 8 ? n : '';
+};
+const nazwaKlucz = (k) => (k.firma || k.nazwa).toLowerCase().replace(/\s+/g, ' ').trim();
+// Ten sam NIP to ten sam klient. Gdy któraś strona nie ma NIP-u, decyduje e-mail albo nazwa.
+// Dwie firmy z różnymi NIP-ami i wspólnym e-mailem zostają osobno.
+const tenSam = (a, b) => {
+  const na = nipKlucz(a.nip);
+  const nb = nipKlucz(b.nip);
+  if (na && nb) return na === nb;
+  return (!!a.email && a.email === b.email) || nazwaKlucz(a) === nazwaKlucz(b);
+};
+
 async function importuj(env, wiersze) {
   if (!Array.isArray(wiersze) || wiersze.length > 1000) throw new Blad('Importuj maksymalnie 1000 wierszy naraz');
-  const { results } = await env.DB.prepare('SELECT nazwa, firma, email, nip FROM kontakty').all();
-  const klucze = (k) =>
-    [k.nip && 'n' + cyfry(k.nip), k.email && 'e' + k.email.toLowerCase(), !k.nip && !k.email && 'f' + `${k.firma}|${k.nazwa}`.toLowerCase()].filter(Boolean);
-  const znane = new Set(results.flatMap(klucze));
-  const kroki = [];
+  const { results: znani } = await env.DB.prepare('SELECT id, nazwa, firma, email, telefon, nip, ostatni_kontakt FROM kontakty').all();
+  const nowi = new Set();
+  const zmiany = new Map();
   let pominiete = 0;
   for (const x of wiersze) {
     const firma = tekst(x?.firma);
     const w = { nazwa: tekst(x?.nazwa) || firma, firma, email: tekst(x?.email).toLowerCase(), telefon: tekst(x?.telefon, 60), nip: tekst(x?.nip, 20), notatki: tekst(x?.notatki, 2000), ostatni_kontakt: DATA(x?.ostatni_kontakt), zrodlo: tekst(x?.zrodlo, 60) || 'import' };
-    if (!w.nazwa || klucze(w).some((k) => znane.has(k))) {
+    if (!w.nazwa) {
       pominiete++;
       continue;
     }
-    klucze(w).forEach((k) => znane.add(k));
-    kroki.push(wstaw(env, 'kontakty', { id: crypto.randomUUID(), ...w, typ: 'klient' }));
+    const k = znani.find((z) => tenSam(z, w));
+    if (!k) {
+      const nowy = { id: crypto.randomUUID(), ...w, typ: 'klient' };
+      znani.push(nowy);
+      nowi.add(nowy);
+      continue;
+    }
+    // Znany klient: uzupełniamy puste pola i nowszą datę kontaktu
+    const brak = {};
+    for (const p of ['email', 'telefon', 'nip']) if (!k[p] && w[p]) brak[p] = w[p];
+    if (w.ostatni_kontakt && w.ostatni_kontakt > (k.ostatni_kontakt || '')) brak.ostatni_kontakt = w.ostatni_kontakt;
+    Object.assign(k, brak);
+    if (nowi.has(k) || !Object.keys(brak).length) pominiete++;
+    else zmiany.set(k.id, { ...zmiany.get(k.id), ...brak });
   }
-  if (kroki.length) await env.DB.batch([...kroki, wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${kroki.length}`)]);
-  return { dodane: kroki.length, pominiete };
+  const kroki = [...nowi].map((k) => wstaw(env, 'kontakty', k));
+  for (const [id, w] of zmiany) kroki.push(zapisz(env, 'kontakty', id, w));
+  if (nowi.size) kroki.push(wpis(env, null, 'kontakt', `Zaimportowano kontakty: ${nowi.size}`));
+  if (kroki.length) await env.DB.batch(kroki);
+  return { dodane: nowi.size, nowi: [...nowi].map((k) => k.nazwa), uzupelnione: zmiany.size, pominiete };
+}
+
+// Faktury są kopią z iFirmy. Po ostatniej stronie roku znikają te, których w iFirmie już nie ma.
+async function pobierzFaktury(env, rok, strona, start) {
+  const { faktury: lista, dalej } = await fakturyZKwotami(env, rok, strona);
+  const kroki = lista.map((f) =>
+    env.DB.prepare(`INSERT OR REPLACE INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?)`)
+      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, start)
+  );
+  if (!dalej) kroki.push(env.DB.prepare('DELETE FROM faktury WHERE data BETWEEN ? AND ? AND pobrano < ?').bind(`${rok}-01-01`, `${rok}-12-31`, start));
+  if (kroki.length) await env.DB.batch(kroki);
+  return { ile: lista.length, dalej };
+}
+
+// Faktury razem z klientem z CRM, dopasowanym po NIP-ie, a bez niego po nazwie
+async function listaFaktur(env) {
+  const [f, k] = await env.DB.batch([
+    env.DB.prepare('SELECT * FROM faktury ORDER BY data DESC, numer DESC'),
+    env.DB.prepare('SELECT id, nazwa, firma, nip FROM kontakty'),
+  ]);
+  // Klucze liczymy raz: przy każdej parze faktura i klient zabrakłoby czasu procesora Workera
+  const poNip = new Map(k.results.map((z) => [nipKlucz(z.nip), z]));
+  const poNazwie = new Map(k.results.map((z) => [nazwaKlucz(z), z]));
+  return f.results.map((x) => {
+    const nip = nipKlucz(x.nip);
+    const imiennik = poNazwie.get(nazwaKlucz(x));
+    const kto = (nip && poNip.get(nip)) || (imiennik && !(nip && nipKlucz(imiennik.nip)) ? imiennik : null);
+    return { ...x, kontakt_id: kto?.id, kontakt: kto?.nazwa };
+  });
+}
+
+// Terminy usług prosto od dostawcy. Nowe usługi czekają pod kontaktem „Do przypisania”, aż wybierzesz klienta.
+const DO_PRZYPISANIA = 'Do przypisania';
+async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }, dodawaj = true) {
+  const { results: znane } = await env.DB.prepare('SELECT id, kontakt_id, nazwa, dostawca, termin FROM odnowienia WHERE rodzaj = ?').bind(rodzaj).all();
+  const kroki = [];
+  const nowe = [];
+  let zmienione = 0;
+  for (const d of uslugi) {
+    // Ta sama domena bywa podczas przenosin u dwóch dostawców, więc najpierw szukamy wpisu tego dostawcy
+    const pasujace = znane.filter((z) => z.nazwa.trim().toLowerCase() === d.nazwa);
+    const o = pasujace.find((z) => z.dostawca === dostawca) || pasujace.find((z) => !z.dostawca);
+    if (!o) nowe.push(d);
+    else if (o.termin !== d.termin || !o.dostawca) {
+      zmienione++;
+      const w = { termin: d.termin, dostawca };
+      // Późniejszy termin to odnowiona usługa, więc wpłata dotyczy już kolejnego okresu
+      if (d.termin > o.termin) {
+        w.oplacone = 0;
+        kroki.push(wpis(env, o.kontakt_id, 'odnowienie', `Odnowiono ${o.nazwa} do ${d.termin}`));
+      }
+      kroki.push(zapisz(env, 'odnowienia', o.id, w));
+    }
+  }
+  if (dodawaj && nowe.length) {
+    let k = await env.DB.prepare('SELECT id FROM kontakty WHERE nazwa = ?').bind(DO_PRZYPISANIA).first();
+    if (!k) {
+      k = { id: crypto.randomUUID() };
+      kroki.push(wstaw(env, 'kontakty', { id: k.id, nazwa: DO_PRZYPISANIA, typ: 'klient', kontakt_co_dni: 0 }));
+    }
+    for (const d of nowe) kroki.push(wstaw(env, 'odnowienia', { id: crypto.randomUUID(), kontakt_id: k.id, rodzaj, dostawca, ...d }));
+  }
+  if (kroki.length) await env.DB.batch(kroki);
+  return { dodane: dodawaj ? nowe.length : 0, obce: dodawaj ? 0 : nowe.length, zmienione, bez_zmian: uslugi.length - nowe.length - zmienione, nieudane: dodawaj ? nieudane : nieudane.filter((n) => znane.some((z) => z.nazwa.trim().toLowerCase() === n)) };
 }
 
 async function eksport(env) {
@@ -363,22 +459,31 @@ async function api(request, env, sciezka) {
   if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
   if (m === 'GET' && zasob === 'eksport') return eksport(env);
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
+  // Konto HRD jest wspólne z drugą osobą, więc nieznanych domen nie dodajemy
+  if (m === 'POST' && zasob === 'hrd') return json(await odDostawcy(env, 'HRD', 'domena', await domenyHrd(env), false));
+  if (m === 'POST' && zasob === 'ovh') return json(await odDostawcy(env, 'OVH', 'domena', await domenyOvh(env)));
   if (zasob === 'ifirma' && id === 'faktury' && m === 'GET') {
     const p = new URL(request.url).searchParams;
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
   }
+  if (m === 'GET' && zasob === 'faktury') return json(await listaFaktur(env));
+  if (zasob === 'ifirma' && id === 'faktury' && m === 'POST') {
+    const d = await dane();
+    return json(await pobierzFaktury(env, LICZBA(2005, 2100)(d.rok), LICZBA(1, 500)(d.strona), LICZBA(1, 9e15)(d.start)));
+  }
   if (zasob === 'ifirma' && id === 'klienci' && m === 'POST') {
-    const { lista } = await dane();
+    const { lista, zFaktury } = await dane();
     // Limit zapytań Workera na jedno wywołanie, panel wysyła kolejne porcje
     if (!Array.isArray(lista) || lista.length > 20) throw new Blad('Maksymalnie 20 klientów naraz');
-    // Znanych nie odpytujemy drugi raz, dzięki temu przerwane pobieranie szybko rusza dalej
-    const { results } = await env.DB.prepare('SELECT firma, nip FROM kontakty').all();
-    const nipy = new Set(results.map((k) => cyfry(k.nip)).filter(Boolean));
-    const firmy = new Set(results.map((k) => k.firma.toLowerCase()).filter(Boolean));
-    const nowi = lista.filter((k) => !(cyfry(k?.nip) ? nipy.has(cyfry(k.nip)) : firmy.has(tekst(k?.nazwa).toLowerCase())));
-    const { wynik, nieudane } = await kontrahenci(env, nowi);
-    const { dodane } = await importuj(env, wynik);
-    return json({ dodane, pominiete: lista.length - dodane - nieudane.length, nieudane });
+    // Klientów z kompletem danych nie odpytujemy drugi raz, więc przerwane pobieranie szybko rusza dalej
+    const { results } = await env.DB.prepare("SELECT nazwa, firma, email, nip, ostatni_kontakt FROM kontakty WHERE email <> ''").all();
+    const doPobrania = lista.filter((k) => {
+      const f = { nazwa: tekst(k?.nazwa), nip: k?.nip };
+      return !results.some((z) => tenSam(z, f) && (z.ostatni_kontakt || '') >= tekst(k?.data));
+    });
+    const { wynik, nieudane } = await kontrahenci(env, doPobrania, zFaktury === true);
+    const r = await importuj(env, wynik);
+    return json({ ...r, pominiete: r.pominiete + lista.length - doPobrania.length, nieudane });
   }
   if (m === 'POST' && zasob === 'szybkie') {
     const d = await dane();
@@ -425,7 +530,7 @@ export default {
       return await api(request, env, pathname);
     } catch (e) {
       if (e instanceof Blad) return blad(e.message, e.status);
-      if (e instanceof BladIfirma) return blad(e.message, 502);
+      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh) return blad(e.message, 502);
       if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
       console.error(e);
       return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);
