@@ -1,0 +1,407 @@
+---
+// Usługa: aplikacje dla firm (menu „Więcej”). Problemy, branże, integracje i kroki są w tablicach poniżej.
+// Zrzuty CRM (public/img/aplikacja-crm-*.webp) pokazują zmyślone dane z crm/dane/przyklad.sql.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import type { FaqItem } from '../components/Faq.astro';
+
+const title = 'Tworzenie aplikacji dla firm na telefon i komputer | web-studio.pl';
+const description = 'Aplikacje dla firm, które otworzysz na telefonie i komputerze: klienci, oferty, zlecenia i terminy w jednym miejscu, połączone z pocztą, kalendarzem i fakturami.';
+
+const problemy = [
+  { jest: 'Dane klientów są w arkuszu, telefonie i skrzynce', bedzie: 'Jedna karta klienta z rozmowami, ofertami i plikami' },
+  { jest: 'Oferta powstaje z poprawiania starego pliku', bedzie: 'Wybierasz pozycje z cennika i wysyłasz gotowy PDF' },
+  { jest: 'Trzeba dzwonić, żeby wiedzieć, na czym stoi zlecenie', bedzie: 'Każde zlecenie ma osobę, termin i aktualny status' },
+  { jest: 'O przeglądach i umowach ktoś musi pamiętać', bedzie: 'Aplikacja przypomina, zanim minie termin' },
+  { jest: 'Te same dane wpisujecie w kilku programach', bedzie: 'Wpisujesz raz, reszta trafia tam, gdzie trzeba' },
+  { jest: 'Wynik miesiąca wymaga zbierania liczb od zespołu', bedzie: 'Zestawienie czeka na pulpicie, zawsze aktualne' },
+];
+
+type Wiersz = { t: string; o: string; s: string; k: 'ok' | 'w' | 'n' };
+type Branza = { id: string; nazwa: string; h3: string; problem: string; pkt: string[]; laczy: string[]; ekran: { t: string; o: string; wiersze: Wiersz[]; btn: string } };
+const branze: Branza[] = [
+  { id: 'serwis', nazwa: 'Serwis i montaż', h3: 'Zlecenie zamknięte jeszcze u klienta',
+    problem: 'Zlecenia idą przez telefon i SMS-y, protokoły wracają pod koniec tygodnia, a faktura czeka, aż ktoś je przepisze.',
+    pkt: ['lista zleceń na dziś z adresem i historią klienta', 'zdjęcia i podpis klienta na ekranie telefonu', 'protokół w PDF wysłany od razu po pracy', 'przypomnienie o następnym przeglądzie'],
+    laczy: ['Kalendarz', 'SMS', 'Faktury'],
+    ekran: { t: 'Zlecenia na dziś', o: '3 wizyty', btn: 'Dodaj protokół', wiersze: [{ t: 'Przegląd klimatyzacji', o: '8:00 · biuro rachunkowe', s: 'Zrobione', k: 'ok' }, { t: 'Montaż pompy ciepła', o: '10:30 · dom prywatny', s: 'W trakcie', k: 'w' }, { t: 'Naprawa sterownika', o: '15:00 · hala', s: 'Czeka', k: 'n' }] } },
+  { id: 'budowa', nazwa: 'Budowa i wykończenia', h3: 'Każda budowa ma swój porządek',
+    problem: 'Zdjęcia i ustalenia giną w komunikatorze, a godziny ekip i prace dodatkowe liczy się na koniec z pamięci.',
+    pkt: ['raport dnia ze zdjęciami, przypisany do budowy', 'godziny pracy ekip wpisywane na miejscu', 'prace dodatkowe potwierdzone przez inwestora', 'koszty materiałów obok założonego budżetu'],
+    laczy: ['Poczta', 'Dysk Google', 'Arkusze'],
+    ekran: { t: 'Dom, etap 2', o: 'Raport dnia', btn: 'Dodaj zdjęcia', wiersze: [{ t: 'Tynki, parter', o: '4 osoby · 32 godz.', s: 'Zrobione', k: 'ok' }, { t: 'Dodatkowe gniazda', o: 'do akceptacji inwestora', s: 'Czeka', k: 'w' }, { t: 'Dostawa płyt', o: 'jutro, 7:30', s: 'Plan', k: 'n' }] } },
+  { id: 'transport', nazwa: 'Transport i spedycja', h3: 'Status trasy bez telefonów do kierowcy',
+    problem: 'Kierowca dzwoni, spedytor przepisuje, a dokumenty przewozowe docierają do biura kilka dni po rozładunku.',
+    pkt: ['zlecenia i statusy widoczne dla kierowcy i biura', 'zdjęcie dokumentów wysłane prosto z trasy', 'terminy przeglądów, ubezpieczeń i uprawnień', 'informacja dla klienta o załadunku i dostawie'],
+    laczy: ['Poczta', 'Mapy', 'Faktury'],
+    ekran: { t: 'Trasa 118', o: 'Kierowca: Adam', btn: 'Wyślij dokumenty', wiersze: [{ t: 'Załadunek', o: '6:40 · 22 palety', s: 'Zrobione', k: 'ok' }, { t: 'Rozładunek', o: 'plan 14:00', s: 'W drodze', k: 'w' }, { t: 'Przegląd ciągnika', o: 'za 12 dni', s: 'Termin', k: 'n' }] } },
+  { id: 'handel', nazwa: 'Handel i produkcja', h3: 'Oferta gotowa w trakcie rozmowy',
+    problem: 'Handlowiec składa ofertę w arkuszu, o cenę i stan pyta biuro, a po wysłaniu nikt nie sprawdza, co z nią dalej.',
+    pkt: ['oferta w PDF z aktualnego cennika i rabatów klienta', 'zamówienia stałych odbiorców bez telefonu do biura', 'etap realizacji widoczny dla handlu i produkcji', 'przypomnienie o ofertach bez odpowiedzi'],
+    laczy: ['BaseLinker', 'Magazyn', 'Faktury'],
+    ekran: { t: 'Oferty', o: 'Ten tydzień', btn: 'Nowa oferta', wiersze: [{ t: 'Kartony klapowe', o: '2 400 zł · hurtownia', s: 'Przyjęta', k: 'ok' }, { t: 'Regały magazynowe', o: '8 900 zł · 3 dni temu', s: 'Wysłana', k: 'w' }, { t: 'Folia na wymiar', o: 'brakuje wymiarów', s: 'Szkic', k: 'n' }] } },
+  { id: 'terminy', nazwa: 'Usługi na termin', h3: 'Kalendarz, który pilnuje się sam',
+    problem: 'Salon, warsztat czy trener ma zapisy w zeszycie, telefonie i wiadomościach, więc terminy się dublują, a klienci zapominają.',
+    pkt: ['wspólny kalendarz pracowników i stanowisk', 'karta klienta z historią i notatkami', 'przypomnienie SMS przed wizytą', 'karnety i pakiety z liczbą wejść do wykorzystania'],
+    laczy: ['Kalendarz Google', 'SMS', 'Płatności online'],
+    ekran: { t: 'Wtorek', o: '2 stanowiska', btn: 'Dodaj wizytę', wiersze: [{ t: 'Wymiana opon', o: '9:00 · stanowisko 1', s: 'Na miejscu', k: 'ok' }, { t: 'Diagnostyka', o: '10:15 · stanowisko 2', s: 'SMS wysłany', k: 'w' }, { t: 'Wolny termin', o: '12:00 · stanowisko 1', s: 'Wolne', k: 'n' }] } },
+  { id: 'zgloszenia', nazwa: 'Zarządcy i instytucje', h3: 'Zgłoszenie, które nie ginie po drodze',
+    problem: 'Usterki i sprawy przychodzą telefonem, mailem i na kartkach, a zgłaszający dzwoni ponownie, bo nie wie, co się dzieje.',
+    pkt: ['zgłoszenie z telefonu ze zdjęciem i miejscem', 'przekazanie sprawy konserwatorowi lub firmie', 'status widoczny dla osoby zgłaszającej', 'zestawienie spraw dla zarządu lub dyrekcji'],
+    laczy: ['Poczta', 'SMS', 'Strona internetowa'],
+    ekran: { t: 'Zgłoszenia', o: 'Osiedle', btn: 'Nowe zgłoszenie', wiersze: [{ t: 'Oświetlenie klatki', o: 'blok 4 · ze zdjęciem', s: 'Naprawione', k: 'ok' }, { t: 'Przeciek w piwnicy', o: 'przekazane hydraulikowi', s: 'W trakcie', k: 'w' }, { t: 'Uszkodzona ławka', o: 'plac zabaw', s: 'Nowe', k: 'n' }] } },
+];
+
+const integracje = [
+  { t: 'Poczta', o: 'oferty i potwierdzenia wychodzą z firmowego adresu', i: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
+  { t: 'Faktury i księgowość', o: 'na przykład iFirma, Fakturownia, inFakt, wFirma', i: '<path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h5"/>' },
+  { t: 'SMS i powiadomienia', o: 'przypomnienia dla klientów i zespołu', i: '<path d="M21 12a8 8 0 0 1-11.6 7.2L4 21l1.7-5A8 8 0 1 1 21 12z"/>' },
+  { t: 'Kalendarz', o: 'terminy trafiają do właściwej osoby', i: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
+  { t: 'CRM i strona', o: 'zapytanie z formularza od razu staje się sprawą', i: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5M19.5 5.5v5"/>' },
+  { t: 'Sklep i magazyn', o: 'ceny, stany i zamówienia bez przepisywania', i: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>' },
+];
+
+const kroki = [
+  { t: 'Rozmowa o pracy', p: 'Pokazujesz, jak dziś wygląda zlecenie: od pierwszego telefonu do faktury.' },
+  { t: 'Klikalny projekt', p: 'Dostajesz ekrany do przeklikania na telefonie, zanim powstanie właściwa aplikacja.' },
+  { t: 'Pierwsza wersja', p: 'Uruchamiam to, co daje najwięcej. Zespół sprawdza ją na prawdziwych sprawach.' },
+  { t: 'Rozbudowa', p: 'Dokładamy kolejne ekrany i połączenia, gdy widać, że są potrzebne.' },
+];
+
+const faqTitle = 'Pytania o aplikacje dla firm';
+const faq: FaqItem[] = [
+  { q: 'Czy aplikacja zadziała na iPhonie i na Androidzie?', a: 'Tak. To jedna aplikacja, która otwiera się na iPhonie, telefonie z Androidem, tablecie i komputerze. Każdy loguje się na swoje konto i widzi te same dane.' },
+  { q: 'Dlaczego nie ma jej w Google Play i App Store?', a: 'Aplikacji dla zespołu albo stałych klientów sklep zwykle nie jest potrzebny. Wysyłasz link, a ikona ląduje na ekranie telefonu. Poprawki wchodzą od razu, bez czekania na akceptację sklepu. Gdy obecność w sklepie jest ważna, powiem o tym na początku.' },
+  { q: 'Czy nie wystarczy gotowy program?', a: 'Czasem wystarczy i wtedy go polecę. Własna aplikacja ma sens, gdy gotowe programy robią za dużo, za mało albo wymagają zmiany sposobu pracy, który u Was działa.' },
+  { q: 'Czy można przenieść dane z Excela?', a: 'Tak. Listy klientów, cenniki czy zlecenia z arkusza można wczytać na start. Wcześniej sprawdzam, czy nie ma w nich powtórzeń i braków.' },
+  { q: 'Czy aplikacja działa bez internetu?', a: 'Standardowo potrzebuje połączenia. Jeśli zespół pracuje tam, gdzie zasięg jest słaby, planujemy to od początku: wybrane dane zapisują się w telefonie i wysyłają później.' },
+  { q: 'Ile kosztuje aplikacja dla firmy?', a: 'Zależy od liczby ekranów, rodzajów użytkowników i połączeń z innymi programami. Dlatego zaczynamy od małej pierwszej wersji z ustalonym zakresem i kwotą, a kolejne części dokładamy osobno.' },
+];
+
+const ctaTitle = 'Jaka aplikacja przydałaby się w Twojej firmie?';
+const ctaText = 'Zadzwoń i opowiedz, co dziś trzymacie w zeszycie, arkuszu albo w głowie. Podpowiem, od czego zacząć.';
+
+const ok = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const strzalka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+---
+<Layout title={title} description={description} faq={faq}>
+<Header active="wiecej" />
+
+<!-- HERO -->
+<section class="ap-w" style="padding-bottom: 96px">
+<div class="ap-hero">
+<nav aria-label="Okruszki" class="ap-okr"><a class="w-nl" href="/">Strona główna</a> <span aria-hidden="true">/</span> <a class="w-nl" href="/#uslugi">Usługi</a> <span aria-hidden="true">/</span> <span aria-current="page">Aplikacje dla firm</span></nav>
+<div class="w-a1 ap-ht">
+<span class="ap-eb">Aplikacje dla firm</span>
+<h1 class="w-h1 ap-h1">Aplikacje dla firm <span>na&nbsp;telefon i&nbsp;komputer</span></h1>
+<p class="ap-lead">Tworzę aplikacje dopasowane do pracy Twojej firmy: klienci, oferty, zlecenia i terminy w jednym miejscu. Zespół w terenie i biuro widzą to samo, na każdym urządzeniu.</p>
+<div class="ap-btns">
+<a class="w-btn w-cta ap-tel" href="tel:+48603579545">603 579 545<span class="w-ic" set:html={telefon} /></a>
+<a class="w-nl ap-b2" href="#branze">Zobacz przykłady <span aria-hidden="true">↓</span></a>
+</div>
+</div>
+<!-- Scena: pracownik kończy zlecenie w telefonie, biuro widzi to na komputerze -->
+<div class="ap-sc" aria-hidden="true">
+<div class="ap-lap">
+<div class="ap-lt"><b>Zlecenia</b><span class="ap-pill">Dziś</span></div>
+<div class="ap-lr"><span><b>Przegląd klimatyzacji</b><small>Biuro rachunkowe</small></span><i class="ap-s n">Zaplanowane</i></div>
+<div class="ap-lr ap-live"><span><b>Montaż pompy ciepła</b><small>Dom prywatny</small></span><span class="ap-sw"><i class="ap-s w ap-a">W trakcie</i><i class="ap-s ok ap-b">Zakończone</i></span></div>
+<div class="ap-lr"><span><b>Naprawa sterownika</b><small>Hala produkcyjna</small></span><i class="ap-s n">Zaplanowane</i></div>
+<div class="ap-lf ap-b"><span class="ap-ok" set:html={ok} />Protokół zapisany, można wystawić fakturę</div>
+</div>
+<div class="ap-ph ap-ph1">
+<div class="ap-pt"><small>10:30</small><b>Montaż pompy ciepła</b></div>
+<ul><li><span class="ap-ok" set:html={ok} />Zdjęcia: 4</li><li><span class="ap-ok" set:html={ok} />Podpis klienta</li></ul>
+<div class="ap-pb"><span class="ap-a">Zakończ zlecenie</span><span class="ap-b">Wysłane do biura</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- PROBLEMY -->
+<section style="background: #f1f2f7">
+<div class="ap-w ap-sec">
+<div class="ap-hd w-rv"><div><span class="ap-eb">Co rozwiązuje aplikacja</span><h2 class="ap-h2">Kiedy arkusz i telefon <span>przestają wystarczać</span></h2></div>
+<p>Te same kłopoty wracają w firmach z różnych branż. Każdy z nich da się zamienić w prosty ekran.</p></div>
+<div class="ap-tab w-rv">
+<div class="ap-tr ap-th"><span>Jak jest dziś</span><span></span><span>Jak jest z aplikacją</span></div>
+{problemy.map((p) => (<div class="ap-tr"><span class="ap-j">{p.jest}</span><span class="ap-ar" set:html={strzalka} /><strong>{p.bedzie}</strong></div>))}
+</div>
+</div>
+</section>
+
+<!-- BRANŻE -->
+<section id="branze" class="ap-w ap-sec" style="scroll-margin-top: 60px">
+<div class="ap-hd w-rv"><div><span class="ap-eb">Przykłady dla branż</span><h2 class="ap-h2">Do czego przyda się <span>w Twojej firmie</span></h2></div>
+<p>To przykładowe rozwiązania. Właściwy zestaw ekranów ustalamy po rozmowie o tym, jak pracujecie.</p></div>
+<div class="ap-br">
+<div class="ap-tl" role="tablist" aria-label="Branże">
+{branze.map((b, i) => (<button type="button" role="tab" id={`t-${b.id}`} aria-controls={`p-${b.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{b.nazwa}</button>))}
+</div>
+{branze.map((b, i) => (
+<div class="ap-pn" role="tabpanel" id={`p-${b.id}`} aria-labelledby={`t-${b.id}`} hidden={i !== 0}>
+<div class="ap-pc">
+<h3>{b.h3}</h3>
+<p>{b.problem}</p>
+<ul>{b.pkt.map((x) => (<li><span class="ap-ok" set:html={ok} />{x}</li>))}</ul>
+<div class="ap-la"><span>Połączenia</span>{b.laczy.map((x) => (<b>{x}</b>))}</div>
+</div>
+<div class="ap-pv" aria-hidden="true">
+<div class="ap-ph">
+<div class="ap-pt"><small>{b.ekran.o}</small><b>{b.ekran.t}</b></div>
+{b.ekran.wiersze.map((w) => (<div class="ap-pr"><span><b>{w.t}</b><small>{w.o}</small></span><i class={`ap-s ${w.k}`}>{w.s}</i></div>))}
+<div class="ap-pb"><span>{b.ekran.btn}</span></div>
+</div>
+</div>
+</div>
+))}
+</div>
+</section>
+
+<!-- INTEGRACJE -->
+<section style="background: #f1f2f7">
+<div class="ap-w ap-sec ap-int">
+<div class="w-rv ap-il"><span class="ap-eb">Integracje</span><h2 class="ap-h2">Połączona z&nbsp;programami, <span>których już używasz</span></h2>
+<p>Aplikacja nie musi zastępować wszystkiego. Może być miejscem, w którym spotykają się dane z poczty, księgowości i kalendarza.</p>
+<a class="w-nl ap-ln" href="/automatyzacje-ai">Zobacz automatyzacje i AI<span set:html={strzalka} /></a></div>
+<ul class="ap-ig w-rv">
+{integracje.map((x) => (<li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d02424" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={x.i} /><span><strong>{x.t}</strong><span>{x.o}</span></span></li>))}
+</ul>
+</div>
+</section>
+
+<!-- PWA -->
+<section class="ap-w ap-sec">
+<div class="ap-hd w-rv"><div><span class="ap-eb">Jak to działa</span><h2 class="ap-h2">Instalujesz z linku, <span>bez sklepu z aplikacjami</span></h2></div>
+<p>To aplikacja PWA: otwiera się w przeglądarce, a po dodaniu do ekranu telefonu działa jak zwykła aplikacja, z&nbsp;własną ikoną.</p></div>
+<div class="ap-pw">
+<div class="ap-p1 w-rv">
+<h3>Aplikacja z linku</h3>
+<p>Najlepsza dla zespołu, stałych klientów i partnerów.</p>
+<ul>
+<li><span class="ap-ok" set:html={ok} />jedna wersja na telefon, tablet i komputer</li>
+<li><span class="ap-ok" set:html={ok} />aktualizuje się sama, każdy ma tę samą wersję</li>
+<li><span class="ap-ok" set:html={ok} />aparat, lokalizacja i powiadomienia po zgodzie użytkownika</li>
+<li><span class="ap-ok" set:html={ok} />bez opłat i akceptacji w sklepach Google i Apple</li>
+</ul>
+</div>
+<div class="ap-p2 w-rv">
+<h3>Aplikacja ze sklepu</h3>
+<p>Potrzebna rzadziej. Warto ją rozważyć, gdy:</p>
+<ul>
+<li>nowi klienci mają Cię znaleźć w Google Play lub App Store</li>
+<li>aplikacja ma stale pracować w tle, na przykład śledzić trasę</li>
+<li>musi łączyć się z nietypowym sprzętem</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- WŁASNY CRM -->
+<section class="ap-w" style="padding-bottom: 104px">
+<div class="ap-crm">
+<div class="w-rv ap-ct"><span class="ap-eb">Przykład z mojej firmy</span>
+<h2 class="ap-h2">Własny CRM, z którego <span>sam korzystam</span></h2>
+<p>Zbudowałem go dla web-studio.pl. Jest lekki i ma tylko to, co ważne w mojej pracy: kontakt ze stałymi klientami, oferty i terminy odnowień. Działa tak samo na komputerze i w telefonie.</p>
+<ul>
+<li><span class="ap-ok" set:html={ok} />przypomina, do kogo dawno się nie odzywałem</li>
+<li><span class="ap-ok" set:html={ok} />pilnuje domen, serwerów i terminów płatności</li>
+<li><span class="ap-ok" set:html={ok} />pobiera klientów i faktury z iFirmy</li>
+</ul></div>
+<div class="ap-cs w-rv">
+<img class="ap-c1" loading="lazy" decoding="async" width="1400" height="875" src="/img/aplikacja-crm-komputer.webp" alt="Pulpit CRM web-studio.pl na komputerze: oferty, zapytania, odnowienia i klienci do kontaktu" />
+<img class="ap-c2" loading="lazy" decoding="async" width="390" height="844" src="/img/aplikacja-crm-telefon.webp" alt="Ten sam CRM otwarty na telefonie" />
+<small>Na ekranach są dane przykładowe.</small>
+</div>
+</div>
+</section>
+
+<!-- JAK ZACZYNAMY -->
+<section style="background: #f1f2f7">
+<div class="ap-w ap-sec">
+<div class="ap-hd w-rv"><div><span class="ap-eb">Jak zaczynamy</span><h2 class="ap-h2">Od jednego procesu <span>do całej aplikacji</span></h2></div>
+<p>Zaczynamy od części, która najbardziej ułatwi pracę. Dzięki temu szybko widać, czy kierunek jest dobry.</p></div>
+<ol class="ap-kr">{kroki.map((k, i) => (<li class="w-rv"><span>{i + 1}</span><strong>{k.t}</strong><p>{k.p}</p></li>))}</ol>
+</div>
+</section>
+
+<Cta title={ctaTitle} text={ctaText} />
+<Faq title={faqTitle} items={faq} />
+<Footer />
+</Layout>
+
+<script>
+  // Zakładki branż: klik, strzałki, Home i End.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.ap-tl [role="tab"]')];
+  const wybierz = (i: number, fokus = false) => {
+    tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = i !== j;
+    });
+    if (fokus) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => wybierz(i));
+    t.addEventListener('keydown', (e) => {
+      const n = tabs.length;
+      const cel = ({ ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 } as Record<string, number>)[e.key];
+      if (cel === undefined) return;
+      e.preventDefault();
+      wybierz((cel + n) % n, true);
+    });
+  });
+</script>
+
+<style is:global>
+.ap-w{max-width:1240px;margin:0 auto;padding-left:24px;padding-right:24px}
+.ap-sec{padding-top:104px;padding-bottom:104px}
+.ap-eb{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4a4f6e}
+.ap-eb::before{content:"";width:26px;height:2px;background:#d02424}
+.ap-h1{margin:0;font-size:54px;line-height:1.06;font-weight:800;letter-spacing:-.035em}
+.ap-h2{margin:0;font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.03em;max-width:680px;text-wrap:balance}
+.ap-h1 span,.ap-h2 span{color:#d02424}
+.ap-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px;margin-bottom:44px}
+.ap-hd>div{display:flex;flex-direction:column;gap:16px}
+.ap-hd>p{margin:0;font-size:15px;line-height:1.65;color:#4a4f6e;max-width:400px}
+.ap-ok{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fbe4e4;color:#9e1c1c}
+.ap-s{flex:0 0 auto;font-style:normal;font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.ap-s.ok{background:#dff3e6;color:#17623a}.ap-s.w{background:#fdeccb;color:#7a4b00}.ap-s.n{background:#e8eaf3;color:#4a4f6e}
+/* hero */
+.ap-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:32px 48px;align-items:center;padding:28px 56px 72px 64px;border-radius:32px;background:#f1f2f7}
+.ap-okr{grid-column:1/-1;font-size:13px;font-weight:600;color:#4a4f6e}
+.ap-okr a{text-decoration:none}.ap-okr span[aria-hidden]{margin:0 6px;color:#9aa0bd}.ap-okr [aria-current]{color:#151a52}
+.ap-ht{display:flex;flex-direction:column;gap:22px;min-width:0}
+.ap-lead{margin:0;font-size:17px;line-height:1.6;color:#4a4f6e;max-width:500px}
+.ap-btns{display:flex;flex-wrap:wrap;gap:12px}
+.ap-tel{display:inline-flex;align-items:center;gap:14px;min-height:58px;box-sizing:border-box;padding:7px 7px 7px 26px;border-radius:40px;background:#151a52;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.ap-tel .w-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#d02424}
+.ap-b2{display:inline-flex;align-items:center;gap:10px;min-height:58px;box-sizing:border-box;padding:0 22px;border:1px solid #cfd3e2;border-radius:40px;background:#fff;font-weight:700;font-size:15px;text-decoration:none;color:#151a52}
+.ap-sc{position:relative;padding:0 0 96px;min-width:0}
+.ap-lap{padding:22px;border-radius:22px;background:#fff;border:9px solid #151a52;box-shadow:0 30px 60px rgba(21,26,82,.2)}
+.ap-lt{display:flex;justify-content:space-between;align-items:center;font-size:19px;padding-bottom:10px}
+.ap-pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;background:#f1f2f7}
+.ap-lr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e3e5ee;font-size:14px}
+.ap-lr small,.ap-pr small,.ap-pt small{display:block;font-size:12px;font-weight:500;color:#4a4f6e;margin-top:2px}
+.ap-sw{display:grid;justify-items:end}.ap-sw>*{grid-area:1/1}
+.ap-lf{display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px 14px;border-radius:12px;background:#f1f2f7;font-size:13px;font-weight:700;max-width:calc(100% - 190px);box-sizing:border-box}
+.ap-ph{box-sizing:border-box;width:270px;padding:26px 18px 18px;border-radius:34px;background:#fff;border:8px solid #151a52;color:#151a52;box-shadow:0 26px 50px rgba(21,26,82,.28)}
+.ap-ph1{position:absolute;right:-20px;bottom:0;width:212px;padding:20px 14px 14px;border-radius:30px}
+.ap-pt b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin-top:2px}
+.ap-ph1 .ap-pt b{font-size:16px}
+.ap-ph ul{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600}
+.ap-ph li{display:flex;align-items:center;gap:8px}
+.ap-pr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:13px 0;border-bottom:1px solid #e3e5ee;font-size:14px}
+.ap-pb{display:grid;margin-top:16px;text-align:center;font-size:14px;font-weight:800;color:#fff}
+.ap-ph1 .ap-pb{margin-top:0;font-size:13px}
+.ap-pb>*{grid-area:1/1;padding:13px 8px;border-radius:14px;background:#d02424}
+.ap-pb>.ap-b{background:#17623a}
+/* Pętla sceny: a = przed, b = po zakończeniu zlecenia */
+.ap-sc .ap-a{animation:ap-a 7s infinite both}.ap-sc .ap-b{animation:ap-b 7s infinite both}
+.ap-lap .ap-a,.ap-lap .ap-b{animation-delay:.45s}.ap-lap .ap-lf{animation-delay:.9s}
+.ap-ph1 .ap-pb{animation:ap-tap 7s infinite}
+@keyframes ap-a{0%,34%{opacity:1}38%,94%{opacity:0}100%{opacity:1}}
+@keyframes ap-b{0%,34%{opacity:0}38%,94%{opacity:1}100%{opacity:0}}
+@keyframes ap-tap{0%,29%{transform:none}33%{transform:scale(.93)}38%,100%{transform:none}}
+/* problemy */
+.ap-tab{border-radius:26px;background:#fff;padding:10px 36px}
+.ap-tr{display:grid;grid-template-columns:1fr 28px 1.05fr;gap:28px;align-items:center;padding:21px 0;border-top:1px solid #e3e5ee;font-size:17px;line-height:1.4}
+.ap-th{border-top:0;font-size:13px;font-weight:700;color:#4a4f6e;padding:16px 0}
+.ap-j{color:#4a4f6e}.ap-ar{display:inline-flex;color:#d02424}
+/* branże */
+.ap-br{border-radius:36px;background:#151a52;color:#fff;padding:32px}
+.ap-tl{display:flex;flex-wrap:wrap;gap:8px}
+.ap-tl button{min-height:46px;padding:0 18px;border:0;border-radius:30px;background:#242a6b;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s}
+.ap-tl button:hover{background:#333a82}
+.ap-tl button[aria-selected="true"]{background:#fff;color:#151a52}
+.ap-tl button:focus-visible{outline:3px solid #ff8f8a;outline-offset:3px}
+.ap-pn{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding:44px 32px 24px;min-height:440px;box-sizing:border-box;animation:ap-in .45s cubic-bezier(.2,.8,.2,1)}
+.ap-pn[hidden]{display:none}
+@keyframes ap-in{from{opacity:0;transform:translateY(14px)}}
+.ap-pc h3{margin:0 0 14px;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.ap-pc p{margin:0;font-size:16px;line-height:1.65;color:#c9cce0;max-width:560px}
+.ap-pc ul{list-style:none;margin:24px 0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:16px;font-weight:600;line-height:1.45}
+.ap-pc li{display:flex;gap:12px}
+.ap-la{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.ap-la span{color:#c9cce0;margin-right:6px}.ap-la b{padding:7px 13px;border-radius:20px;background:#242a6b;font-weight:700}
+.ap-pv{display:flex;justify-content:center;align-self:center}
+.ap-pv .ap-ph{width:290px;border-color:#0c1038}
+/* integracje */
+.ap-int{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}
+.ap-il{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.ap-il p{margin:0;font-size:16px;line-height:1.65;color:#4a4f6e}
+.ap-ln{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#d02424;text-underline-offset:5px}
+.ap-ln span{display:inline-flex}
+.ap-ig{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 36px}
+.ap-ig li{display:flex;gap:16px;padding:22px 0;border-top:1px solid #cfd3e2}
+.ap-ig svg{flex:0 0 auto}
+.ap-ig strong{display:block;font-size:17px;font-weight:800}
+.ap-ig span span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:#4a4f6e}
+/* PWA */
+.ap-pw{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.ap-p1,.ap-p2{padding:40px;border-radius:28px}
+.ap-p1{background:#d02424;color:#fff}.ap-p2{border:1px solid #cfd3e2}
+.ap-pw h3{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.ap-pw p{margin:0;font-size:16px;line-height:1.55}.ap-p2 p{color:#4a4f6e}
+.ap-pw ul{margin:24px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:13px;font-size:16px;line-height:1.45;font-weight:600}
+.ap-p1 li{display:flex;gap:12px}.ap-p1 .ap-ok{background:#fff}
+.ap-p2 ul{gap:0}.ap-p2 li{padding:14px 0;border-top:1px solid #e3e5ee}
+/* CRM */
+.ap-crm{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.ap-ct{display:flex;flex-direction:column;gap:18px}
+.ap-ct p{margin:0;font-size:16px;line-height:1.65;color:#4a4f6e}
+.ap-ct ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:16px;font-weight:600;line-height:1.45}
+.ap-ct li{display:flex;gap:12px}
+.ap-cs{position:relative;padding:0 0 44px}
+.ap-cs img{display:block;height:auto;background:#f1f2f7}
+.ap-c1{width:100%;border-radius:18px;border:1px solid #cfd3e2;box-shadow:0 30px 60px rgba(21,26,82,.14)}
+.ap-c2{position:absolute;right:-8px;bottom:0;width:25%;border-radius:22px;border:6px solid #151a52;box-shadow:0 24px 44px rgba(21,26,82,.28)}
+.ap-cs small{position:absolute;left:0;bottom:6px;max-width:62%;font-size:13px;color:#4a4f6e}
+/* kroki */
+.ap-kr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.ap-kr li{position:relative}
+.ap-kr li:not(:last-child)::after{content:"";position:absolute;left:56px;right:-16px;top:21px;height:2px;background:#cfd3e2}
+.ap-kr li>span{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#151a52;color:#fff;font-weight:800}
+.ap-kr li:last-child>span{background:#d02424}
+.ap-kr strong{display:block;margin:20px 0 8px;font-size:19px;font-weight:800}
+.ap-kr p{margin:0;font-size:15px;line-height:1.6;color:#4a4f6e}
+@media (max-width:1000px){
+.ap-hero{grid-template-columns:minmax(0,1fr);padding:28px 24px 44px}
+.ap-sc{max-width:560px}.ap-ph1{right:-8px}
+.ap-pn{grid-template-columns:minmax(0,1fr);padding:36px 8px 12px}
+.ap-int,.ap-crm,.ap-pw{grid-template-columns:minmax(0,1fr);gap:40px}.ap-pw{gap:16px}
+.ap-kr{grid-template-columns:1fr 1fr}.ap-kr li::after{display:none}
+.ap-c2{right:0}
+}
+@media (max-width:600px){
+.ap-sec{padding-top:72px;padding-bottom:72px}
+.ap-w>.ap-hero{margin:0 -12px}
+.ap-hero .ap-h1{font-size:36px !important}.ap-h2{font-size:30px}
+.ap-lap{padding:16px;border-width:7px}
+.ap-sc{padding-bottom:196px}
+.ap-lf{max-width:none}
+.ap-tab{padding:6px 20px}.ap-th{display:none}
+.ap-tr{grid-template-columns:22px minmax(0,1fr);gap:6px 10px;padding:18px 0;font-size:16px}
+.ap-tr:nth-child(2){border-top:0}
+.ap-j{grid-column:1/-1;font-size:15px}
+.ap-br{padding:20px 16px;border-radius:28px}
+.ap-tl button{padding:0 14px;font-size:14px;min-height:44px}
+.ap-pc h3{font-size:26px}
+.ap-ig,.ap-kr{grid-template-columns:minmax(0,1fr)}
+.ap-ig li{padding:18px 0}
+.ap-p1,.ap-p2{padding:28px 22px}
+.ap-c2{width:32%;border-width:5px;border-radius:16px}
+.ap-cs{padding-bottom:70px}
+.ap-kr{gap:24px}
+.ap-kr li{display:grid;grid-template-columns:44px 1fr;gap:4px 16px}.ap-kr li>span{grid-row:1/3}.ap-kr strong{margin:8px 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+.ap-sc .ap-a,.ap-sc .ap-b,.ap-ph1 .ap-pb,.ap-pn{animation:none}
+.ap-sc .ap-a{opacity:0}
+}
+</style>
