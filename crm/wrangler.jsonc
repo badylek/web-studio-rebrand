@@ -11,6 +11,14 @@
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "crm", "database_id": "e1078a52-07e9-4b2b-9d5a-1e1dff885019" }
-  ]
-  // Sekrety (wrangler secret put ...): HASLO, WEBHOOK_KLUCZ
+  ],
+  // Poranny mail: 7:00 w Polsce to 5 albo 6 UTC, godzinę sprawdza worker/index.js
+  "triggers": { "crons": ["0 5,6 * * *"] },
+  "vars": {
+    "MAIL_DO": "05marcin@gmail.com",
+    "MAIL_OD": "CRM web-studio.pl <crm@web-studio.pl>",
+    "PANEL": "https://web-studio-crm.05marcin.workers.dev",
+    "KONTO": "97 1140 2004 0000 3002 4777 3380"
+  }
+  // Sekrety (wrangler secret put ...): HASLO, WEBHOOK_KLUCZ, RESEND_API_KEY
 }

@@ -55,7 +55,15 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 - OVH: `OVH_APP_KEY`, `OVH_APP_SECRET`, `OVH_CONSUMER_KEY`. Nowy klucz: https://api.eu.ovhcloud.com/createToken/, tylko prawa GET dla `/domain` i `/domain/*`.
 - HRD: `HRD_API_LOGIN`, `HRD_API_PASS`, `HRD_API_HASH` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
 
-## Bezpieczeństwo i kopie
+## Poranny mail i mail o odnowieniu
+
+Codziennie o 7:00 Worker wysyła jeden mail na adres `MAIL_DO`: usługi po terminie, opłacone i czekające na odnowienie, kończące się w 30 dni, zadania na dziś, nowe zapytania i wyceny bez odpowiedzi od tygodnia. Gdy nic nie ma, mail nie wychodzi. „Wyślij mi przegląd dnia” w menu wysyła go od razu.
+
+Wymaga sekretu `RESEND_API_KEY` w Workerze (klucz z resend.com, wystarczy „Sending access”). Adresy, adres panelu i numer konta są w `vars` w `wrangler.jsonc`.
+
+Przycisk „Mail” przy usłudze układa treść do klienta i otwiera ją w Gmailu. Worker nigdy nie wysyła niczego do klientów.
+
+
 
 - Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
 - Przycisk „Kopia danych” pobiera całą bazę jako JSON. Cloudflare D1 ma też własne przywracanie do punktu w czasie (Time Travel).
@@ -64,14 +72,16 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 ## Pliki
 
 - `schema.sql`: tabele. Kwoty w groszach.
-- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/mail.js`: treść maili. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.
 
 ## Na później
 
-Poranny mail z przypomnieniami, import odnowień z pliku, logowanie przez Cloudflare Access.
+Import odnowień z pliku, logowanie przez Cloudflare Access.
 
 Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
 `npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`
+
+Zmiana z 26.12.2026: `ALTER TABLE odnowienia ADD COLUMN mail_dnia TEXT`, przed wdrożeniem nowego kodu.
