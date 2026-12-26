@@ -274,6 +274,66 @@ const odezwalem = (id, nazwa) =>
     }
   );
 
+// Gotowy mail o odnowieniu. Wysyła go Marcin ze swojego Gmaila, CRM tylko układa treść.
+const mailOdnowienia = async (id) => {
+  const pobierz = (p = '') => api(`odnowienia/${id}/mail${p}`);
+  const m = await pobierz();
+  const form = pokazOkno(
+    'Mail o odnowieniu',
+    h`${m.uslugi.length > 1 && h`<div class="field"><span class="label">Usługi w tej wiadomości</span>${m.uslugi.map((u) => h`<label class="zazn"><input class="input" type="checkbox" name="usluga" value="${u.id}" checked ${u.id === id ? 'disabled' : ''}><span>${u.nazwa} <span class="szary">do ${data(u.termin)} · ${u.cena ? zl(u.cena) : 'brak ceny'}</span></span></label>`)}</div>`}
+      ${pole(['wariant', 'Prośba do klienta', { opcje: [['pytanie', 'Pytanie, czy przedłużamy'], ['faktura', 'Faktura w załączniku i dane do przelewu'], ['przelew', 'Dane do przelewu, bez faktury']] }], {}, {})}
+      ${pole(['do', 'Do', { typ: 'email' }], m, {})}${pole(['temat', 'Temat'], m, {})}
+      <label class="field"><span class="label">Treść</span><textarea class="textarea" name="tresc" rows="14">${m.tresc}</textarea></label>`,
+    h`<button class="btn" data-variant="outline" type="button" data-kopiuj>Kopiuj treść</button><a class="btn" target="_blank" rel="noopener" data-wyslij>${ik('mail')}Otwórz w poczcie</a>`,
+    async () => {}
+  );
+  const el = form.elements;
+  const uwaga = $('.blad', form);
+  const link = $('[data-wyslij]', form);
+  const odswiez = () => {
+    const [d, t, c] = [el.do.value.trim(), el.temat.value, el.tresc.value].map(encodeURIComponent);
+    // Na telefonie mailto otwiera aplikację poczty, na komputerze otwiera się nowa wiadomość w Gmailu
+    const telefon = matchMedia('(pointer: coarse)').matches;
+    link.target = telefon ? '_self' : '_blank';
+    link.href = telefon
+      ? `mailto:${d}?subject=${t}&body=${c.replace(/%0A/g, '%0D%0A')}`
+      : `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.konto)}&view=cm&fs=1&to=${d}&su=${t}&body=${c}`;
+    uwaga.textContent = [!d && 'Klient nie ma adresu e-mail w CRM.', el.tresc.value.includes('[WPISZ KWOTĘ]') && 'Uzupełnij kwotę w treści, bo usługa nie ma ceny.'].filter(Boolean).join(' ');
+  };
+  const wybrane = () => m.uslugi.filter((u) => u.id === id || form.querySelector(`[name=usluga][value="${u.id}"]`)?.checked).map((u) => u.id);
+  let ktory = 0;
+  form.addEventListener('change', async (e) => {
+    if (!['usluga', 'wariant'].includes(e.target.name)) return;
+    const moj = ++ktory;
+    try {
+      const n = await pobierz(`?wariant=${el.wariant.value}&uslugi=${wybrane().join(',')}`);
+      if (moj !== ktory) return;
+      el.temat.value = n.temat;
+      el.tresc.value = n.tresc;
+      odswiez();
+    } catch (x) {
+      uwaga.textContent = x.message;
+    }
+  });
+  form.addEventListener('input', odswiez);
+  const zapisz = () => akcja(() => api(`odnowienia/${id}/mail`, 'POST', { uslugi: wybrane() }));
+  link.onclick = () => {
+    zapisz();
+    setTimeout(() => okno.close());
+  };
+  $('[data-kopiuj]', form).onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(el.tresc.value);
+      toast('Skopiowano treść');
+      zapisz();
+    } catch {
+      el.tresc.select();
+      toast('Zaznaczyłem treść, skopiuj ją ręcznie', 'error');
+    }
+  };
+  odswiez();
+};
+
 // ---------- import CSV ----------
 
 function czytajCsv(t) {
@@ -494,9 +554,11 @@ const zadanie = (z) => h`<div class="poz"><input class="input" type="checkbox" d
   <div class="tresc"><button class="nazwa ${z.zrobione ? 'zrobione' : ''}" data-edytuj="zadania" data-id="${z.id}">${z.tresc}</button>
   <small>${termin(z.termin, z.zrobione)}${z.kontakt && h` ${z.termin && '· '}${linkKontakt(z.kontakt_id, z.kontakt)}`}${z.projekt && ` · ${z.projekt}`}</small></div></div>`;
 
+const mailBtn = (o, ikona) => !o.oplacone && o.kontakt !== DO_PRZYPISANIA && h`<button class="btn" data-variant="outline" data-size="${ikona ? 'icon-sm' : 'sm'}" data-mail="${o.id}" title="Przygotuj mail o odnowieniu" aria-label="Przygotuj mail o odnowieniu: ${o.nazwa}">${ik('mail')}${!ikona && 'Mail'}</button>`;
+const mailStan = (o) => !o.oplacone && o.mail_dnia && ` · mail: ${data(o.mail_dnia)}`;
 const odnowienie = (o) => h`<div class="poz z-akcjami"><div class="tresc">${usluga(o)} ${tag(RODZAJE[o.rodzaj][0])} ${gdzie(o.dostawca)}
-  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}${o.serwer && h` · serwer: ${linkSerwer(o.serwer)}`}</small></div>
-  <div class="akcje">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>`}
+  <small>${o.kontakt && h`${linkKontakt(o.kontakt_id, o.kontakt)} · `}${termin(o.termin)} · ${zl(o.cena)}${o.serwer && h` · serwer: ${linkSerwer(o.serwer)}`}${mailStan(o)}</small></div>
+  <div class="akcje">${mailBtn(o)}${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>`}
   <button class="btn" data-variant="outline" data-size="sm" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></div>`;
 
 const skroc = (t) => (t.length > 90 ? t.slice(0, 90).trimEnd() + '…' : t);
@@ -620,7 +682,7 @@ const WIDOKI = {
         <div class="licz dane"><div>Do kiedy<strong>${termin(o.termin)}</strong></div><div>Kupiona w<strong>${o.dostawca || 'nie wiem'}</strong></div><div>Serwer<strong>${linkSerwer(o.serwer) || 'nie wiem'}</strong></div>
           <div>Mój koszt<strong>${zl(o.koszt)}</strong></div><div>Cena dla klienta<strong>${zl(o.cena)}</strong></div></div>
         ${o.notatka && h`<p class="szary uwaga">${o.notatka}</p>`}
-        <div class="akcje dane">${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>`}<button class="btn" data-variant="outline" data-size="sm" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></section>
+        <div class="akcje dane">${mailBtn(o)}${o.oplacone ? chip(['Opłacone', 'ziel']) : h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>`}<button class="btn" data-variant="outline" data-size="sm" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div></section>
       <div class="rekord"><section class="card"><header><h2>Do kogo należy</h2></header>
         ${k ? h`<div class="kto">${awatar(k.nazwa)}<div>${linkKontakt(k.id, osoba(k))} ${chip(TYPY[k.typ])}</div></div>
           <div class="meta">${k.email && h`<a href="mailto:${k.email}">${ik('mail')}${k.email}</a>`}${k.telefon && h`<a href="tel:${k.telefon.replace(/[^\d+]/g, '')}">${ik('tel')}${k.telefon}</a>`}${k.nip && h`<span>NIP ${k.nip}</span>`}</div>
@@ -663,8 +725,8 @@ const WIDOKI = {
     return h`${zakladki('odnowienia', [['', 'Wszystkie', l.length], ['30', 'Najbliższe 30 dni', l.filter(filtry[30]).length], ['nie', 'Nieopłacone', l.filter(filtry.nie).length], ...miejsca.map((d) => [d, d, l.filter((o) => o.dostawca === d).length])], h`<button class="btn" data-variant="outline" data-terminy>Odśwież terminy</button>${dodajBtn('odnowienia', 'Dodaj odnowienie')}`)}
       <section><div class="narz">${szukajka('Szukaj usługi, klienta lub serwera')}<span class="suma">Rocznie: <b>${zl(Math.round(rok((o) => o.cena)))}</b>, zostaje <b>${zl(Math.round(rok((o) => o.cena - o.koszt)))}</b></span></div>
       ${tabela(['Usługa', 'Serwer', 'Klient', 'Termin', 'Koszt', 'Cena', ''],
-        w.map((o) => [h`${usluga(o)}<small>${RODZAJE[o.rodzaj][0]}${o.dostawca && ` · ${o.dostawca}`}</small>`, linkSerwer(o.serwer), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), h`<div>${data(o.termin)}${(o.oplacone || dni(o.termin) <= 60) && h`<small class="${dni(o.termin) < 0 ? 'po' : ''}">${kiedy(o.termin)}</small>`}</div>`, zl(o.koszt), zl(o.cena),
-          h`<div class="akcje w-prawo">${o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>` : ''}<button class="btn" data-variant="outline" data-size="sm" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div>`]),
+        w.map((o) => [h`${usluga(o)}<small>${RODZAJE[o.rodzaj][0]}${o.dostawca && ` · ${o.dostawca}`}</small>`, linkSerwer(o.serwer), linkKontakt(o.kontakt_id, osoba({ nazwa: o.kontakt, firma: o.firma })), h`<div>${data(o.termin)}${(o.oplacone || dni(o.termin) <= 60) && h`<small class="${dni(o.termin) < 0 ? 'po' : ''}">${kiedy(o.termin)}</small>`}${!o.oplacone && o.mail_dnia && h`<small>mail: ${data(o.mail_dnia)}</small>`}</div>`, zl(o.koszt), zl(o.cena),
+          h`<div class="akcje w-prawo">${dni(o.termin) <= 60 && mailBtn(o, 1)}${o.oplacone ? chip(['Opłacone', 'ziel']) : dni(o.termin) <= 60 ? h`<button class="btn" data-variant="outline" data-size="sm" data-oplacone="${o.id}">Jest wpłata</button>` : ''}<button class="btn" data-variant="outline" data-size="sm" data-odnow="${o.id}">${ik('odnow')}Odnowione</button></div>`]),
         'Dodaj domeny, hostingi i poczty klientów, a CRM przypilnuje terminów.')}</section>`;
   },
 
@@ -737,7 +799,7 @@ function rama() {
   const grupa = (tytul, lista) => h`<div role="group"><h3>${tytul}</h3><ul>${lista}</ul></div>`;
   app.innerHTML = h`<aside class="sidebar" id="menu" aria-label="Główne menu"><nav><header><a class="logo" href="#/pulpit">${LOGO}web-studio.pl</a></header>
       <section>${grupa('Klienci', MENU.slice(0, 3).map(poz))}${grupa('Praca', MENU.slice(3).map(poz))}</section>
-      <footer><ul><li><a href="/api/eksport">${ik('pobierz')}<span>Kopia danych</span></a></li><li><button data-wyloguj>${ik('wyjdz')}<span>Wyloguj</span></button></li></ul></footer></nav></aside>
+      <footer><ul><li><button data-przeglad title="Przychodzi też sam, codziennie o 7:00">${ik('mail')}<span>Wyślij mi przegląd dnia</span></button></li><li><a href="/api/eksport">${ik('pobierz')}<span>Kopia danych</span></a></li><li><button data-wyloguj>${ik('wyjdz')}<span>Wyloguj</span></button></li></ul></footer></nav></aside>
     <div class="strona"><div class="gora"><button class="btn hamburger" data-variant="ghost" data-size="icon" data-menu aria-controls="menu" aria-label="Menu">${ik('menu')}</button><b id="gdzie"></b>
       <button class="btn szybko" data-variant="outline" data-paleta>${ik('lupa')}<span>Szukaj klienta lub domeny</span><kbd class="kbd">Ctrl K</kbd></button>
       <button class="btn" data-szybkie>${ik('plus')}<span>Nowe zapytanie</span></button></div><main></main></div>`;
@@ -846,6 +908,8 @@ app.addEventListener('click', (e) => {
   else if ('ifirma' in d) zIfirmy();
   else if ('faktury' in d) pobierzFaktury(el);
   else if ('terminy' in d) odswiezTerminy();
+  else if (d.mail) mailOdnowienia(d.mail).catch((x) => toast(x.message, 'error'));
+  else if ('przeglad' in d) akcja(() => api('przeglad', 'POST'), (r) => (r.wyslano ? 'Wysłano przegląd na Twój e-mail' : 'Nic pilnego, mail nie był potrzebny'));
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');

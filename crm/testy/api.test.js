@@ -23,6 +23,8 @@ const hrdZapytania = [];
 let hrdDaty = { 'stara.pl': '2027-05-01 10:00:00', 'nowa.pl': '2027-06-01 10:00:00', 'znikla.pl': null };
 let hrd;
 let ovh;
+let resend;
+const maile = [];
 let fakturyIfirma = [];
 let bezPrawa = false;
 let ciastko = '';
@@ -39,7 +41,7 @@ const dzis = (plus = 0) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/
 const klucz = { authorization: 'Bearer test-klucz' };
 
 before(async () => {
-  execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'crm', '--local', '--persist-to', katalog, '--file=schema.sql'], { cwd, stdio: 'pipe' });
+  execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'crm', '--local', '--persist-to', katalog], { cwd, stdio: 'pipe' });
   // Atrapa iFirmy: sprawdza podpis i oddaje zmyślone dane
   ifirma = createServer((req, res) => {
     const u = new URL(req.url, `http://${req.headers.host}`);
@@ -95,7 +97,16 @@ before(async () => {
     odp(200, { expiration: '2027-07-01' });
   });
   await new Promise((r) => ovh.listen(0, '127.0.0.1', r));
-  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_API_LOGIN:jan', '--var', 'HRD_API_PASS:a&b', '--var', `HRD_API_HASH:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
+  resend = createServer((req, res) => {
+    let b = '';
+    req.on('data', (d) => (b += d));
+    req.on('end', () => {
+      maile.push({ klucz: req.headers.authorization, ...JSON.parse(b) });
+      res.end('{"id":"1"}');
+    });
+  });
+  await new Promise((r) => resend.listen(0, '127.0.0.1', r));
+  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--var', 'RESEND_API_KEY:re_test', '--var', `RESEND_URL:http://127.0.0.1:${resend.address().port}/emails`, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_API_LOGIN:jan', '--var', 'HRD_API_PASS:a&b', '--var', `HRD_API_HASH:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {
     if (await fetch(URL_ + '/api/pulpit').catch(() => null)) return;
     await new Promise((r) => setTimeout(r, 500));
@@ -107,6 +118,7 @@ after(async () => {
   ifirma.close();
   hrd.close();
   ovh.close();
+  resend.close();
   serwer.kill();
   await koniec;
   rmSync(katalog, { recursive: true, force: true, maxRetries: 5 });
@@ -291,6 +303,61 @@ test('import: łączy tego samego klienta, nie skleja różnych', async () => {
   const alfa = (await api('kontakty')).d.find((k) => k.firma === 'Alfa');
   assert.equal(alfa.email, 'alfa@example.com');
   assert.equal(alfa.ostatni_kontakt, '2026-05-01');
+});
+
+test('mail o odnowieniu: łączy usługi klienta, nie zakłada faktury, niczego nie wysyła', async () => {
+  const k = (await api('kontakty', 'POST', { nazwa: 'Klient Mailowy', typ: 'klient', email: 'klient@example.com' })).d.id;
+  const nowa = async (o) => (await api('odnowienia', 'POST', { kontakt_id: k, termin: dzis(10), ...o })).d.id;
+  const a = await nowa({ nazwa: 'mailowy.pl', cena: 10050 });
+  const b = await nowa({ nazwa: 'Hosting mailowy', rodzaj: 'hosting', cena: 35000, termin: dzis(20) });
+  await nowa({ nazwa: 'daleka.pl', termin: dzis(200) });
+  await nowa({ nazwa: 'oplacona.pl', oplacone: 1 });
+  const m = (await api(`odnowienia/${a}/mail`)).d;
+  assert.equal(m.do, 'klient@example.com');
+  assert.deepEqual(m.uslugi.map((u) => u.id), [a, b]);
+  assert.match(m.tresc, /domena mailowy\.pl: termin .*, 100,50 zł za rok\n- Hosting mailowy.*\n\nRazem: 450,50 zł/);
+  assert.doesNotMatch(m.tresc, /faktur|Konto/i);
+  const sama = (await api(`odnowienia/${a}/mail?wariant=przelew&uslugi=`)).d;
+  assert.equal(sama.temat, 'Przedłużenie domeny mailowy.pl');
+  assert.match(sama.tresc, /Konto \(mBank\): 97/);
+  assert.doesNotMatch(sama.tresc, /faktur|Hosting/i);
+  assert.match((await api(`odnowienia/${a}/mail?wariant=faktura`)).d.tresc, /W załączniku przesyłam fakturę/);
+  assert.equal((await api(`odnowienia/${a}/mail?wariant=inny`)).status, 400);
+  await api('odnowienia/' + b, 'PUT', { cena: 0 });
+  assert.match((await api(`odnowienia/${a}/mail`)).d.tresc, /\[WPISZ KWOTĘ\]/);
+
+  const stan = async (id) => (await api('odnowienia')).d.find((x) => x.id === id).mail_dnia;
+  await api(`odnowienia/${a}/mail`, 'POST', { uslugi: [a, b] });
+  assert.deepEqual([await stan(a), await stan(b)], [dzis(), dzis()]);
+  await api(`odnowienia/${a}/odnow`, 'POST');
+  await api('odnowienia/' + b, 'PUT', { termin: dzis(400) });
+  assert.deepEqual([await stan(a), await stan(b)], [null, null]);
+  assert.equal(maile.length, 0);
+});
+
+test('poranny mail: tylko o 7:00 i tylko do Marcina', async () => {
+  const k = (await api('kontakty', 'POST', { nazwa: 'Klient <b>Poranny</b>', typ: 'klient', email: 'poranny@example.com' })).d.id;
+  const o = (d) => api('odnowienia', 'POST', { kontakt_id: k, ...d });
+  await o({ nazwa: 'spozniona.pl', termin: dzis(-60), cena: 29000 });
+  await o({ nazwa: 'zaplacona.pl', termin: dzis(-3), oplacone: 1 });
+  await o({ nazwa: 'odlegla.pl', termin: dzis(90) });
+  await api('zadania', 'POST', { tresc: 'Poranne zadanie', termin: dzis() });
+  const cron = (iso) => fetch(`${URL_}/cdn-cgi/handler/scheduled?cron=x&time=${Date.parse(iso)}`);
+  await cron('2026-12-28T05:00:00Z'); // 6:00 zimą
+  await cron('2026-07-01T06:00:00Z'); // 8:00 latem
+  assert.equal(maile.length, 0);
+  await cron('2026-12-28T06:00:00Z');
+  await cron('2026-07-01T05:00:00Z');
+  assert.equal(maile.length, 2);
+  const m = maile[0];
+  assert.deepEqual(m.to, ['05marcin@gmail.com']);
+  assert.equal(m.klucz, 'Bearer re_test');
+  assert.match(m.text, /Po terminie i bez wpłaty[^]*spozniona\.pl: .*60 dni temu\) · 290 zł/);
+  assert.match(m.text, /Opłacone, sprawdź odnowienie[^]*zaplacona\.pl/);
+  assert.match(m.text, /Poranne zadanie/);
+  assert.doesNotMatch(m.text, /odlegla\.pl/);
+  assert.ok(!m.html.includes('<b>Poranny'));
+  assert.deepEqual((await api('przeglad', 'POST')).d, { wyslano: true });
 });
 
 test('po 5 błędnych hasłach logowanie jest zablokowane', async () => {

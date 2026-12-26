@@ -2,6 +2,7 @@
 
 import { BladHrd, domenyHrd } from './hrd.js';
 import { BladIfirma, faktury, fakturyZKwotami, kontrahenci } from './ifirma.js';
+import { BladMail, WARIANTY, mailOdnowienia, przegladDnia, wyslijDoMnie } from './mail.js';
 import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
@@ -176,6 +177,8 @@ async function zmien(env, tabela, id, dane) {
     // Wygrana szansa zamienia zapytanie w klienta
     if (w.etap === 'wygrane') kroki.push(env.DB.prepare("UPDATE kontakty SET typ = 'klient' WHERE id = ?").bind(w.kontakt_id || stary.kontakt_id));
   } else {
+    // Późniejszy termin to nowy okres, więc poprzedni mail o odnowieniu już się nie liczy
+    if (tabela === 'odnowienia' && w.termin > stary.termin) w.mail_dnia = null;
     kroki.push(zapisz(env, tabela, id, w));
   }
   await env.DB.batch(kroki);
@@ -310,9 +313,60 @@ async function odnow(env, id) {
   const o = await wiersz(env, 'odnowienia', id);
   const termin = dodajMiesiace(o.termin, o.co_miesiecy);
   // Warunek na stary termin: podwójne kliknięcie nie przesunie daty o dwa okresy
-  const r = await env.DB.prepare('UPDATE odnowienia SET termin = ?, oplacone = 0 WHERE id = ? AND termin = ?').bind(termin, id, o.termin).run();
+  const r = await env.DB.prepare('UPDATE odnowienia SET termin = ?, oplacone = 0, mail_dnia = NULL WHERE id = ? AND termin = ?').bind(termin, id, o.termin).run();
   if (r.meta.changes) await wpis(env, o.kontakt_id, 'odnowienie', `Odnowiono ${o.nazwa} do ${termin}`).run();
   return { termin };
+}
+
+// Gotowy mail o odnowieniu. Usługi tego samego klienta z bliskim terminem idą w jednej wiadomości.
+const RAZEM_DNI = 45;
+async function przygotujMail(env, id, p) {
+  const o = await wiersz(env, 'odnowienia', id);
+  const k = await wiersz(env, 'kontakty', o.kontakt_id);
+  if (k.nazwa === DO_PRZYPISANIA) throw new Blad('Najpierw przypisz usługę do klienta');
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM odnowienia WHERE id = ?1 OR (kontakt_id = ?2 AND oplacone = 0 AND abs(julianday(termin) - julianday(?3)) <= ?4) ORDER BY id <> ?1, termin`
+  )
+    .bind(id, o.kontakt_id, o.termin, RAZEM_DNI)
+    .all();
+  const wariant = Z(...WARIANTY)(p.get('wariant') || 'pytanie');
+  const wybrane = p.has('uslugi') ? new Set(p.get('uslugi').split(',')) : null;
+  const uslugi = results.filter((u) => u.id === id || !wybrane || wybrane.has(u.id));
+  return {
+    do: k.email,
+    konto: env.MAIL_DO,
+    ...mailOdnowienia(uslugi, wariant, env.KONTO, dzis()),
+    uslugi: results.map((u) => ({ id: u.id, nazwa: u.nazwa, termin: u.termin, cena: u.cena, wybrana: uslugi.includes(u) })),
+  };
+}
+
+// Mail wysyła Marcin z Gmaila, CRM zapisuje tylko, że treść została przygotowana
+async function zapiszMail(env, id, ids) {
+  const o = await wiersz(env, 'odnowienia', id);
+  if (!Array.isArray(ids) || ids.length > 50) throw new Blad('Nieprawidłowe dane');
+  const { results } = await env.DB.prepare('SELECT id, nazwa FROM odnowienia WHERE kontakt_id = ?').bind(o.kontakt_id).all();
+  const uslugi = results.filter((u) => u.id === id || ids.includes(u.id));
+  await env.DB.batch([
+    ...uslugi.map((u) => zapisz(env, 'odnowienia', u.id, { mail_dnia: dzis() })),
+    wpis(env, o.kontakt_id, 'odnowienie', `Przygotowano mail o odnowieniu: ${uslugi.map((u) => u.nazwa).join(', ')}`),
+  ]);
+  return { ok: true };
+}
+
+// Poranny mail do Marcina
+async function wyslijPrzeglad(env) {
+  const d = dzis();
+  const q = (sql, ...p) => env.DB.prepare(sql).bind(...p);
+  const [odnowienia, zadania, oferty] = await env.DB.batch([
+    q('SELECT o.*, k.nazwa AS kontakt FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id WHERE o.termin <= ? ORDER BY o.termin', dzis(30)),
+    q('SELECT z.*, k.nazwa AS kontakt FROM zadania z LEFT JOIN kontakty k ON k.id = z.kontakt_id WHERE z.zrobione = 0 AND z.termin <= ? ORDER BY z.termin', d),
+    // Wycena bez odpowiedzi od tygodnia albo zapytanie, na które Marcin jeszcze nie odpisał
+    q(`SELECT s.*, k.nazwa AS kontakt FROM szanse s JOIN kontakty k ON k.id = s.kontakt_id
+       WHERE s.etap = 'nowe' OR (s.etap = 'wycena' AND date(s.zmieniono) <= ?) ORDER BY s.etap, s.zmieniono`, dzis(-7)),
+  ]);
+  const mail = przegladDnia({ dzis: d, odnowienia: odnowienia.results, zadania: zadania.results, oferty: oferty.results }, env.PANEL);
+  if (mail) await wyslijDoMnie(env, mail);
+  return { wyslano: !!mail };
 }
 
 // Pusty, „brak” albo „-” w polu NIP nie może połączyć różnych klientów
@@ -412,6 +466,7 @@ async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }, dodawaj =
       // Późniejszy termin to odnowiona usługa, więc wpłata dotyczy już kolejnego okresu
       if (d.termin > o.termin) {
         w.oplacone = 0;
+        w.mail_dnia = null;
         kroki.push(wpis(env, o.kontakt_id, 'odnowienie', `Odnowiono ${o.nazwa} do ${d.termin}`));
       }
       kroki.push(zapisz(env, 'odnowienia', o.id, w));
@@ -457,6 +512,7 @@ async function api(request, env, sciezka) {
     return json({ ok: true }, 200, { 'set-cookie': ciastko(request, '', 0) });
   }
   if (m === 'GET' && zasob === 'pulpit') return json(await pulpit(env));
+  if (m === 'POST' && zasob === 'przeglad') return json(await wyslijPrzeglad(env));
   if (m === 'GET' && zasob === 'eksport') return eksport(env);
   if (m === 'POST' && zasob === 'import') return json(await importuj(env, (await dane()).wiersze));
   // Konto HRD jest wspólne z drugą osobą, więc nieznanych domen nie dodajemy
@@ -517,12 +573,20 @@ async function api(request, env, sciezka) {
       return json({ ok: true }, 201);
     } else if (m === 'POST' && zasob === 'odnowienia' && akcja === 'odnow') {
       return json(await odnow(env, id));
+    } else if (zasob === 'odnowienia' && akcja === 'mail') {
+      if (m === 'GET') return json(await przygotujMail(env, id, new URL(request.url).searchParams));
+      if (m === 'POST') return json(await zapiszMail(env, id, (await dane()).uslugi));
     }
   }
   return blad('Nie ma takiego adresu', 404);
 }
 
 export default {
+  // Cron działa w UTC, więc budzi się o 5 i 6, a mail wychodzi tylko o 7 rano czasu polskiego
+  async scheduled({ scheduledTime }, env) {
+    const godzina = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', hourCycle: 'h23' }).format(scheduledTime);
+    if (godzina === '07') await wyslijPrzeglad(env);
+  },
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
@@ -530,7 +594,7 @@ export default {
       return await api(request, env, pathname);
     } catch (e) {
       if (e instanceof Blad) return blad(e.message, e.status);
-      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh) return blad(e.message, 502);
+      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh || e instanceof BladMail) return blad(e.message, 502);
       if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
       console.error(e);
       return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);
