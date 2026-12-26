@@ -23,6 +23,7 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | Pływający przycisk kontaktu (prawy dolny róg: telefon, Messenger, WhatsApp, formularz) | `src/components/KontaktSzybki.astro`; numery i linki w `firma.ts` (`whatsapp`, `messenger`); zdarzenia `kontakt_otwarty` i `kontakt_klik` (parametr `kanal`) |
 | `<head>`, tytuły, opisy, OG, schema, GTM i zgody | `src/layouts/Layout.astro` (tytuł i opis ustawia strona: `const title`, `const description`) |
 | Wspólne style, animacje, formularz | `src/styles/global.css` |
+| Wspólny wygląd podstron Aplikacje i Automatyzacje (hero, kafle, zakładki, kroki) | `src/styles/uslugi.css`, zakładki: `src/scripts/zakladki.ts` |
 | Działanie formularza w przeglądarce (komunikaty, panel „Dziękuję”) | `src/scripts/formularz.ts` |
 | Wysyłka maila z formularza | `functions/api/kontakt.js` (Resend; zmienne w Cloudflare: `RESEND_API_KEY`, `KONTAKT_TO`, `KONTAKT_FROM`) |
 | Przekierowania starych adresów (301) | `public/_redirects` |
@@ -37,7 +38,7 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | `index.astro` | `/` strona główna |
 | `strony-internetowe.astro` | `/strony-internetowe` |
 | `sklepy-internetowe.astro` | `/sklepy-internetowe` |
-| `automatyzacje-ai.astro` | `/automatyzacje-ai` |
+| `automatyzacje-ai.astro` | `/automatyzacje-ai`; zastosowania AI (zakładki), programy i kroki w tablicach na górze pliku; zdjęcia `automatyzacja-*.webp` z Magnific; liczby na ekranach są przykładowe. Strona jest przebudowana ręcznie: nie generuj jej ponownie z makiety |
 | `aplikacje-dla-firm.astro` | `/aplikacje-dla-firm` (menu Więcej, pierwsza pozycja; też stopka i karta 07 na głównej); branże, integracje i kroki w tablicach na górze pliku, kafle problemów w sekcji PROBLEMY; zdjęcia `aplikacja-*.webp` z Magnific; zrzuty CRM mają dane przykładowe |
 | `opieka-nad-strona.astro` | `/opieka-nad-strona` (menu Więcej) |
 | `reklamy.astro` | `/reklamy` (menu Więcej) |
