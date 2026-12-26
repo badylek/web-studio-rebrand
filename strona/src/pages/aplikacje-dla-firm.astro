@@ -1,5 +1,5 @@
 ---
-// Usługa: aplikacje dla firm (menu „Więcej”). Problemy, branże, integracje i kroki są w tablicach poniżej.
+// Usługa: aplikacje dla firm (menu „Więcej”). Branże, integracje i kroki są w tablicach poniżej.
 // Zrzuty CRM (public/img/aplikacja-crm-*.webp) pokazują zmyślone dane z crm/dane/przyklad.sql.
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
@@ -11,48 +11,45 @@ import type { FaqItem } from '../components/Faq.astro';
 const title = 'Tworzenie aplikacji dla firm na telefon i komputer | web-studio.pl';
 const description = 'Aplikacje dla firm, które otworzysz na telefonie i komputerze: klienci, oferty, zlecenia i terminy w jednym miejscu, połączone z pocztą, kalendarzem i fakturami.';
 
-const problemy = [
-  { jest: 'Dane klientów są w arkuszu, telefonie i skrzynce', bedzie: 'Jedna karta klienta z rozmowami, ofertami i plikami' },
-  { jest: 'Oferta powstaje z poprawiania starego pliku', bedzie: 'Wybierasz pozycje z cennika i wysyłasz gotowy PDF' },
-  { jest: 'Trzeba dzwonić, żeby wiedzieć, na czym stoi zlecenie', bedzie: 'Każde zlecenie ma osobę, termin i aktualny status' },
-  { jest: 'O przeglądach i umowach ktoś musi pamiętać', bedzie: 'Aplikacja przypomina, zanim minie termin' },
-  { jest: 'Te same dane wpisujecie w kilku programach', bedzie: 'Wpisujesz raz, reszta trafia tam, gdzie trzeba' },
-  { jest: 'Wynik miesiąca wymaga zbierania liczb od zespołu', bedzie: 'Zestawienie czeka na pulpicie, zawsze aktualne' },
-];
-
 type Wiersz = { t: string; o: string; s: string; k: 'ok' | 'w' | 'n' };
-type Branza = { id: string; nazwa: string; h3: string; problem: string; pkt: string[]; laczy: string[]; ekran: { t: string; o: string; wiersze: Wiersz[]; btn: string } };
+type Branza = { id: string; nazwa: string; h3: string; problem: string; pkt: string[]; laczy: string[]; alt: string; ekran: { t: string; o: string; wiersze: Wiersz[]; btn: string } };
 const branze: Branza[] = [
   { id: 'serwis', nazwa: 'Serwis i montaż', h3: 'Zlecenie zamknięte jeszcze u klienta',
     problem: 'Zlecenia idą przez telefon i SMS-y, protokoły wracają pod koniec tygodnia, a faktura czeka, aż ktoś je przepisze.',
     pkt: ['lista zleceń na dziś z adresem i historią klienta', 'zdjęcia i podpis klienta na ekranie telefonu', 'protokół w PDF wysłany od razu po pracy', 'przypomnienie o następnym przeglądzie'],
     laczy: ['Kalendarz', 'SMS', 'Faktury'],
-    ekran: { t: 'Zlecenia na dziś', o: '3 wizyty', btn: 'Dodaj protokół', wiersze: [{ t: 'Przegląd klimatyzacji', o: '8:00 · biuro rachunkowe', s: 'Zrobione', k: 'ok' }, { t: 'Montaż pompy ciepła', o: '10:30 · dom prywatny', s: 'W trakcie', k: 'w' }, { t: 'Naprawa sterownika', o: '15:00 · hala', s: 'Czeka', k: 'n' }] } },
+    alt: 'Serwisant klęczy przy pompie ciepła i sprawdza zlecenie w telefonie',
+    ekran: { t: 'Zlecenia na dziś', o: '3 wizyty', btn: 'Dodaj protokół', wiersze: [{ t: 'Przegląd klimatyzacji', o: '8:00 · biuro rachunkowe', s: 'Zrobione', k: 'ok' }, { t: 'Montaż pompy ciepła', o: '10:30 · dom prywatny', s: 'W trakcie', k: 'w' }] } },
   { id: 'budowa', nazwa: 'Budowa i wykończenia', h3: 'Każda budowa ma swój porządek',
     problem: 'Zdjęcia i ustalenia giną w komunikatorze, a godziny ekip i prace dodatkowe liczy się na koniec z pamięci.',
     pkt: ['raport dnia ze zdjęciami, przypisany do budowy', 'godziny pracy ekip wpisywane na miejscu', 'prace dodatkowe potwierdzone przez inwestora', 'koszty materiałów obok założonego budżetu'],
     laczy: ['Poczta', 'Dysk Google', 'Arkusze'],
-    ekran: { t: 'Dom, etap 2', o: 'Raport dnia', btn: 'Dodaj zdjęcia', wiersze: [{ t: 'Tynki, parter', o: '4 osoby · 32 godz.', s: 'Zrobione', k: 'ok' }, { t: 'Dodatkowe gniazda', o: 'do akceptacji inwestora', s: 'Czeka', k: 'w' }, { t: 'Dostawa płyt', o: 'jutro, 7:30', s: 'Plan', k: 'n' }] } },
+    alt: 'Kierownik budowy fotografuje telefonem instalację na ścianie',
+    ekran: { t: 'Dom, etap 2', o: 'Raport dnia', btn: 'Dodaj zdjęcia', wiersze: [{ t: 'Tynki, parter', o: '4 osoby · 32 godz.', s: 'Zrobione', k: 'ok' }, { t: 'Dodatkowe gniazda', o: 'do akceptacji inwestora', s: 'Czeka', k: 'w' }] } },
   { id: 'transport', nazwa: 'Transport i spedycja', h3: 'Status trasy bez telefonów do kierowcy',
     problem: 'Kierowca dzwoni, spedytor przepisuje, a dokumenty przewozowe docierają do biura kilka dni po rozładunku.',
     pkt: ['zlecenia i statusy widoczne dla kierowcy i biura', 'zdjęcie dokumentów wysłane prosto z trasy', 'terminy przeglądów, ubezpieczeń i uprawnień', 'informacja dla klienta o załadunku i dostawie'],
     laczy: ['Poczta', 'Mapy', 'Faktury'],
-    ekran: { t: 'Trasa 118', o: 'Kierowca: Adam', btn: 'Wyślij dokumenty', wiersze: [{ t: 'Załadunek', o: '6:40 · 22 palety', s: 'Zrobione', k: 'ok' }, { t: 'Rozładunek', o: 'plan 14:00', s: 'W drodze', k: 'w' }, { t: 'Przegląd ciągnika', o: 'za 12 dni', s: 'Termin', k: 'n' }] } },
+    alt: 'Kierowca przy kabinie ciężarówki fotografuje dokumenty telefonem',
+    ekran: { t: 'Trasa 118', o: 'Kierowca: Adam', btn: 'Wyślij dokumenty', wiersze: [{ t: 'Załadunek', o: '6:40 · 22 palety', s: 'Zrobione', k: 'ok' }, { t: 'Rozładunek', o: 'plan 14:00', s: 'W drodze', k: 'w' }] } },
   { id: 'handel', nazwa: 'Handel i produkcja', h3: 'Oferta gotowa w trakcie rozmowy',
     problem: 'Handlowiec składa ofertę w arkuszu, o cenę i stan pyta biuro, a po wysłaniu nikt nie sprawdza, co z nią dalej.',
     pkt: ['oferta w PDF z aktualnego cennika i rabatów klienta', 'zamówienia stałych odbiorców bez telefonu do biura', 'etap realizacji widoczny dla handlu i produkcji', 'przypomnienie o ofertach bez odpowiedzi'],
     laczy: ['BaseLinker', 'Magazyn', 'Faktury'],
-    ekran: { t: 'Oferty', o: 'Ten tydzień', btn: 'Nowa oferta', wiersze: [{ t: 'Kartony klapowe', o: '2 400 zł · hurtownia', s: 'Przyjęta', k: 'ok' }, { t: 'Regały magazynowe', o: '8 900 zł · 3 dni temu', s: 'Wysłana', k: 'w' }, { t: 'Folia na wymiar', o: 'brakuje wymiarów', s: 'Szkic', k: 'n' }] } },
+    alt: 'Handlowiec w magazynie kartonów sprawdza zamówienie na tablecie',
+    ekran: { t: 'Oferty', o: 'Ten tydzień', btn: 'Nowa oferta', wiersze: [{ t: 'Kartony klapowe', o: '2 400 zł · hurtownia', s: 'Przyjęta', k: 'ok' }, { t: 'Regały magazynowe', o: '8 900 zł · 3 dni temu', s: 'Wysłana', k: 'w' }] } },
   { id: 'terminy', nazwa: 'Usługi na termin', h3: 'Kalendarz, który pilnuje się sam',
     problem: 'Salon, warsztat czy trener ma zapisy w zeszycie, telefonie i wiadomościach, więc terminy się dublują, a klienci zapominają.',
     pkt: ['wspólny kalendarz pracowników i stanowisk', 'karta klienta z historią i notatkami', 'przypomnienie SMS przed wizytą', 'karnety i pakiety z liczbą wejść do wykorzystania'],
     laczy: ['Kalendarz Google', 'SMS', 'Płatności online'],
-    ekran: { t: 'Wtorek', o: '2 stanowiska', btn: 'Dodaj wizytę', wiersze: [{ t: 'Wymiana opon', o: '9:00 · stanowisko 1', s: 'Na miejscu', k: 'ok' }, { t: 'Diagnostyka', o: '10:15 · stanowisko 2', s: 'SMS wysłany', k: 'w' }, { t: 'Wolny termin', o: '12:00 · stanowisko 1', s: 'Wolne', k: 'n' }] } },
+    alt: 'Mechanik w warsztacie sprawdza terminy na tablecie',
+    ekran: { t: 'Wtorek', o: '2 stanowiska', btn: 'Dodaj wizytę', wiersze: [{ t: 'Wymiana opon', o: '9:00 · stanowisko 1', s: 'Na miejscu', k: 'ok' }, { t: 'Diagnostyka', o: '10:15 · stanowisko 2', s: 'SMS wysłany', k: 'w' }] } },
   { id: 'zgloszenia', nazwa: 'Zarządcy i instytucje', h3: 'Zgłoszenie, które nie ginie po drodze',
     problem: 'Usterki i sprawy przychodzą telefonem, mailem i na kartkach, a zgłaszający dzwoni ponownie, bo nie wie, co się dzieje.',
     pkt: ['zgłoszenie z telefonu ze zdjęciem i miejscem', 'przekazanie sprawy konserwatorowi lub firmie', 'status widoczny dla osoby zgłaszającej', 'zestawienie spraw dla zarządu lub dyrekcji'],
     laczy: ['Poczta', 'SMS', 'Strona internetowa'],
-    ekran: { t: 'Zgłoszenia', o: 'Osiedle', btn: 'Nowe zgłoszenie', wiersze: [{ t: 'Oświetlenie klatki', o: 'blok 4 · ze zdjęciem', s: 'Naprawione', k: 'ok' }, { t: 'Przeciek w piwnicy', o: 'przekazane hydraulikowi', s: 'W trakcie', k: 'w' }, { t: 'Uszkodzona ławka', o: 'plac zabaw', s: 'Nowe', k: 'n' }] } },
+    alt: 'Konserwator na klatce schodowej ogląda lampę ze zgłoszenia, w ręku trzyma telefon',
+    ekran: { t: 'Zgłoszenia', o: 'Osiedle', btn: 'Nowe zgłoszenie', wiersze: [{ t: 'Oświetlenie klatki', o: 'blok 4 · ze zdjęciem', s: 'Naprawione', k: 'ok' }, { t: 'Przeciek w piwnicy', o: 'przekazane hydraulikowi', s: 'W trakcie', k: 'w' }] } },
 ];
 
 const integracje = [
@@ -85,6 +82,7 @@ const ctaTitle = 'Jaka aplikacja przydałaby się w Twojej firmie?';
 const ctaText = 'Zadzwoń i opowiedz, co dziś trzymacie w zeszycie, arkuszu albo w głowie. Podpowiem, od czego zacząć.';
 
 const ok = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const dzwonek = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
 const strzalka = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
 ---
@@ -122,14 +120,58 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 </div>
 </section>
 
-<!-- PROBLEMY -->
+<!-- PROBLEMY: kafle, każdy z małą sceną „jak jest” → „jak będzie” -->
 <section style="background: #f1f2f7">
 <div class="ap-w ap-sec">
 <div class="ap-hd w-rv"><div><span class="ap-eb">Co rozwiązuje aplikacja</span><h2 class="ap-h2">Kiedy arkusz i telefon <span>przestają wystarczać</span></h2></div>
 <p>Te same kłopoty wracają w firmach z różnych branż. Każdy z nich da się zamienić w prosty ekran.</p></div>
-<div class="ap-tab w-rv">
-<div class="ap-tr ap-th"><span>Jak jest dziś</span><span></span><span>Jak jest z aplikacją</span></div>
-{problemy.map((p) => (<div class="ap-tr"><span class="ap-j">{p.jest}</span><span class="ap-ar" set:html={strzalka} /><strong>{p.bedzie}</strong></div>))}
+<div class="ap-be">
+
+<article class="ap-k ap-k2 ap-foto w-rv">
+<img src="/img/aplikacja-biurko.webp" alt="Biurko właściciela firmy: zeszyt, karteczki, segregator i stos dokumentów" width="1400" height="788" loading="lazy" decoding="async" />
+<div class="ap-karta" aria-hidden="true">
+<div class="ap-kg"><i>AN</i><span><b>Anna Nowak</b><small>Klientka od 2019 roku</small></span></div>
+<p><span>Rozmowa</span><b>wczoraj</b></p><p><span>Oferta</span><b>wysłana</b></p><p><span>Pliki</span><b>6</b></p>
+</div>
+<div class="ap-kt"><small>Dane klientów są w zeszycie, telefonie i skrzynce</small><h3>Jedna karta klienta z rozmowami, ofertami i plikami</h3></div>
+</article>
+
+<article class="ap-k ap-cz w-rv">
+<div class="ap-v ap-term" aria-hidden="true">
+<span class="ap-kal"><small>marzec</small><b>14</b></span>
+<span class="ap-pow"><i set:html={dzwonek} /><span><b>Przegląd za 7 dni</b><small>Kotłownia, ul. Leśna</small></span></span>
+</div>
+<div class="ap-kt"><small>O przeglądach i umowach ktoś musi pamiętać</small><h3>Aplikacja przypomina, zanim minie termin</h3></div>
+</article>
+
+<article class="ap-k ap-gr w-rv">
+<div class="ap-v ap-stat" aria-hidden="true">
+<span class="on"><i set:html={ok} />Przyjęte</span><span class="on"><i set:html={ok} />Zaplanowane</span><span class="teraz"><i></i>W trakcie: Adam</span><span><i></i>Do rozliczenia</span>
+</div>
+<div class="ap-kt"><small>Trzeba dzwonić, żeby wiedzieć, na czym stoi zlecenie</small><h3>Każde zlecenie ma osobę, termin i status</h3></div>
+</article>
+
+<article class="ap-k ap-k2 w-rv">
+<div class="ap-v ap-raz" aria-hidden="true">
+<span class="ap-wpis"><small>Wpisujesz raz</small><b>Montaż, 2 400 zł</b></span>
+<svg viewBox="0 0 160 180" preserveAspectRatio="none"><path d="M0 90C80 90 80 28 160 28M0 90H160M0 90C80 90 80 152 160 152" /></svg>
+<span class="ap-cele"><b>Faktura</b><b>Kalendarz</b><b>Karta klienta</b></span>
+</div>
+<div class="ap-kt"><small>Te same dane wpisujecie w kilku programach</small><h3>Wpisujesz raz, reszta trafia tam, gdzie trzeba</h3></div>
+</article>
+
+<article class="ap-k ap-k2 w-rv">
+<div class="ap-v ap-of" aria-hidden="true">
+<span class="ap-cen"><em>Z cennika</em><b><i set:html={ok} />Regał, 4 poziomy</b><b><i set:html={ok} />Montaż na miejscu</b><b class="nie"><i></i>Transport</b></span>
+<span class="ap-pdf"><em>PDF</em><b>Oferta</b><i></i><i></i><span>Regał<b>1 850 zł</b></span><span>Montaż<b>400 zł</b></span><strong>Razem<b>2 250 zł</b></strong></span>
+</div>
+<div class="ap-kt"><small>Oferta powstaje z poprawiania starego pliku</small><h3>Wybierasz pozycje z cennika i wysyłasz gotowy PDF</h3></div>
+</article>
+
+<article class="ap-k w-rv">
+<div class="ap-v ap-wy" aria-hidden="true"><span class="ap-wk"><small>Zlecenia w marcu</small><b>38</b></span><span class="ap-sl"><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:50%"></i><i style="--h:74%"></i><i style="--h:100%"></i></span></div>
+<div class="ap-kt"><small>Wynik miesiąca wymaga zbierania liczb od zespołu</small><h3>Zestawienie czeka na pulpicie</h3></div>
+</article>
 </div>
 </div>
 </section>
@@ -150,8 +192,9 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 <ul>{b.pkt.map((x) => (<li><span class="ap-ok" set:html={ok} />{x}</li>))}</ul>
 <div class="ap-la"><span>Połączenia</span>{b.laczy.map((x) => (<b>{x}</b>))}</div>
 </div>
-<div class="ap-pv" aria-hidden="true">
-<div class="ap-ph">
+<div class="ap-pv">
+<img src={`/img/aplikacja-${b.id}.webp`} alt={b.alt} width="1200" height="960" loading="lazy" decoding="async" />
+<div class="ap-ph" aria-hidden="true">
 <div class="ap-pt"><small>{b.ekran.o}</small><b>{b.ekran.t}</b></div>
 {b.ekran.wiersze.map((w) => (<div class="ap-pr"><span><b>{w.t}</b><small>{w.o}</small></span><i class={`ap-s ${w.k}`}>{w.s}</i></div>))}
 <div class="ap-pb"><span>{b.ekran.btn}</span></div>
@@ -308,11 +351,70 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 @keyframes ap-a{0%,34%{opacity:1}38%,94%{opacity:0}100%{opacity:1}}
 @keyframes ap-b{0%,34%{opacity:0}38%,94%{opacity:1}100%{opacity:0}}
 @keyframes ap-tap{0%,29%{transform:none}33%{transform:scale(.93)}38%,100%{transform:none}}
-/* problemy */
-.ap-tab{border-radius:26px;background:#fff;padding:10px 36px}
-.ap-tr{display:grid;grid-template-columns:1fr 28px 1.05fr;gap:28px;align-items:center;padding:21px 0;border-top:1px solid #e3e5ee;font-size:17px;line-height:1.4}
-.ap-th{border-top:0;font-size:13px;font-weight:700;color:#4a4f6e;padding:16px 0}
-.ap-j{color:#4a4f6e}.ap-ar{display:inline-flex;color:#d02424}
+/* problemy: kafle */
+.ap-be{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ap-k{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:400px;box-sizing:border-box;padding:28px;border-radius:28px;background:#fff}
+.ap-k2{grid-column:span 2}
+.ap-cz{background:#d02424;color:#fff}.ap-gr{background:#151a52;color:#fff}
+.ap-kt{margin-top:auto;position:relative;max-width:520px}
+.ap-kt small{display:block;font-size:14px;line-height:1.45;color:#4a4f6e}
+.ap-cz small,.ap-foto .ap-kt small{color:#fff}.ap-gr .ap-kt small{color:#c9cce0}
+.ap-kt h3{margin:8px 0 0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.ap-v{position:relative;flex:1;display:flex;align-items:center;margin-bottom:26px;color:#151a52}
+.ap-v small{font-size:12px;font-weight:600;color:#4a4f6e !important}
+/* 1: biurko i karta klienta */
+.ap-foto{color:#fff;background:#151a52}
+.ap-foto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ap-foto::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(rgba(12,16,56,0),rgba(12,16,56,.94) 62%)}
+.ap-foto .ap-kt{z-index:1}
+.ap-karta{position:absolute;z-index:1;right:28px;top:28px;width:236px;box-sizing:border-box;padding:18px;border-radius:20px;background:#fff;color:#151a52;box-shadow:0 24px 44px rgba(8,10,40,.4)}
+.ap-kg{display:flex;align-items:center;gap:12px;font-size:16px;padding-bottom:8px}
+.ap-kg i{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#d02424;color:#fff;font-style:normal;font-weight:800;font-size:14px}
+.ap-kg small{display:block;font-size:12px;color:#4a4f6e}
+.ap-karta p{display:flex;justify-content:space-between;margin:0;padding:9px 0;border-top:1px solid #e3e5ee;font-size:14px}
+/* 2: termin */
+.ap-term{justify-content:center;align-items:flex-start;padding-top:8px}
+.ap-kal{display:flex;flex-direction:column;align-items:center;width:150px;border-radius:22px;overflow:hidden;background:#fff;transform:rotate(-6deg)}
+.ap-kal small{align-self:stretch;text-align:center;padding:9px;background:#151a52;color:#fff !important;font-size:14px;font-weight:700}
+.ap-kal b{font-size:76px;line-height:1.35;font-weight:800;letter-spacing:-.04em}
+.ap-pow{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 18px 34px rgba(80,8,8,.35);font-size:15px}
+.ap-pow small{display:block}
+.ap-pow i{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:#fbe4e4;color:#9e1c1c}
+/* 3: status */
+.ap-stat{flex-direction:column;align-items:stretch;justify-content:center;gap:0;color:#fff}
+.ap-stat>span{position:relative;display:flex;align-items:center;gap:14px;padding:9px 0;font-size:16px;font-weight:700;color:#c9cce0}
+.ap-stat i{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid #5b629f;background:#151a52}
+.ap-stat .on i{background:#fff;border-color:#fff;color:#151a52}
+.ap-stat .teraz{color:#fff;font-size:18px}.ap-stat .teraz i{background:#d02424;border-color:#d02424;box-shadow:0 0 0 6px rgba(208,36,36,.35)}
+.ap-stat>span:not(:last-child)::after{content:"";position:absolute;left:13px;top:50%;height:100%;width:2px;background:#5b629f}
+/* 4: jeden wpis */
+.ap-raz{justify-content:center}
+.ap-raz svg{flex:0 1 170px;min-width:30px;height:180px}
+.ap-raz path{fill:none;stroke:#d02424;stroke-width:2.5;stroke-dasharray:7 7;vector-effect:non-scaling-stroke;animation:ap-dash 1.2s linear infinite}
+@keyframes ap-dash{to{stroke-dashoffset:-14}}
+.ap-wpis{padding:20px 22px;border-radius:20px;background:#d02424;color:#fff;font-size:18px;white-space:nowrap}
+.ap-wpis small{display:block;color:#fff !important;margin-bottom:3px}
+.ap-cele{display:flex;flex-direction:column;gap:14px}
+.ap-cele b{display:flex;align-items:center;height:48px;box-sizing:border-box;padding:0 20px;border-radius:15px;background:#151a52;color:#fff;font-size:15px;white-space:nowrap}
+/* 5: oferta */
+.ap-of{justify-content:center;gap:0}
+.ap-of em{font-style:normal;font-size:12px;font-weight:700;color:#4a4f6e}
+.ap-cen{display:flex;flex-direction:column;gap:9px;width:236px;box-sizing:border-box;padding:20px 40px 20px 20px;border-radius:20px;background:#f1f2f7}
+.ap-cen>b{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.ap-cen i{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#d02424;color:#fff}
+.ap-cen .nie{color:#4a4f6e;font-weight:500}.ap-cen .nie i{background:#fff;box-shadow:inset 0 0 0 2px #cfd3e2}
+.ap-pdf{position:relative;display:flex;flex-direction:column;gap:7px;width:200px;box-sizing:border-box;margin-left:-26px;padding:20px;border-radius:10px;background:#fff;border:1px solid #cfd3e2;box-shadow:0 22px 40px rgba(21,26,82,.18);transform:rotate(3deg);font-size:13px}
+.ap-pdf>em{position:absolute;right:14px;top:16px;padding:3px 8px;border-radius:6px;background:#d02424;color:#fff}
+.ap-pdf>b{font-size:18px;margin-bottom:4px}
+.ap-pdf>i{height:6px;border-radius:3px;background:#dfe2ec}.ap-pdf>i+i{width:65%;margin-bottom:6px}
+.ap-pdf span,.ap-pdf strong{display:flex;justify-content:space-between}
+.ap-pdf strong{padding-top:8px;border-top:2px solid #151a52;font-size:15px}
+/* 6: wynik */
+.ap-wy{align-items:flex-end;justify-content:space-between;gap:20px}
+.ap-wk b{display:block;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.ap-sl{display:flex;align-items:flex-end;gap:7px;height:150px}
+.ap-sl i{width:20px;height:var(--h);border-radius:7px 7px 3px 3px;background:#cfd3e2}
+.ap-sl i:last-child{background:#d02424}
 /* branże */
 .ap-br{border-radius:36px;background:#151a52;color:#fff;padding:32px}
 .ap-tl{display:flex;flex-wrap:wrap;gap:8px}
@@ -320,7 +422,7 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 .ap-tl button:hover{background:#333a82}
 .ap-tl button[aria-selected="true"]{background:#fff;color:#151a52}
 .ap-tl button:focus-visible{outline:3px solid #ff8f8a;outline-offset:3px}
-.ap-pn{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding:44px 32px 24px;min-height:440px;box-sizing:border-box;animation:ap-in .45s cubic-bezier(.2,.8,.2,1)}
+.ap-pn{display:grid;grid-template-columns:1fr 1.12fr;gap:64px;align-items:center;padding:32px 0 0 32px;box-sizing:border-box;animation:ap-in .45s cubic-bezier(.2,.8,.2,1)}
 .ap-pn[hidden]{display:none}
 @keyframes ap-in{from{opacity:0;transform:translateY(14px)}}
 .ap-pc h3{margin:0 0 14px;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
@@ -329,8 +431,11 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 .ap-pc li{display:flex;gap:12px}
 .ap-la{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .ap-la span{color:#c9cce0;margin-right:6px}.ap-la b{padding:7px 13px;border-radius:20px;background:#242a6b;font-weight:700}
-.ap-pv{display:flex;justify-content:center;align-self:center}
-.ap-pv .ap-ph{width:290px;border-color:#0c1038}
+.ap-pv{position:relative}
+.ap-pv img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:24px;background:#242a6b}
+.ap-pv .ap-ph{position:absolute;left:-36px;bottom:24px;width:238px;padding:20px 15px 15px;border-radius:30px;border-width:7px;border-color:#0c1038}
+.ap-pv .ap-pr{font-size:13px;padding:11px 0;gap:6px}
+.ap-pv .ap-pb{margin-top:13px;font-size:13px}
 /* integracje */
 .ap-int{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}
 .ap-il{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
@@ -373,7 +478,9 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 @media (max-width:1000px){
 .ap-hero{grid-template-columns:minmax(0,1fr);padding:28px 24px 44px}
 .ap-sc{max-width:560px}.ap-ph1{right:-8px}
-.ap-pn{grid-template-columns:minmax(0,1fr);padding:36px 8px 12px}
+.ap-pn{grid-template-columns:minmax(0,1fr);padding:32px 0 0;gap:36px}
+.ap-pc{padding:0 8px}.ap-pv .ap-ph{left:16px;bottom:16px}
+.ap-be{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ap-k:last-child{grid-column:1/-1}
 .ap-int,.ap-crm,.ap-pw{grid-template-columns:minmax(0,1fr);gap:40px}.ap-pw{gap:16px}
 .ap-kr{grid-template-columns:1fr 1fr}.ap-kr li::after{display:none}
 .ap-c2{right:0}
@@ -385,10 +492,17 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 .ap-lap{padding:16px;border-width:7px}
 .ap-sc{padding-bottom:196px}
 .ap-lf{max-width:none}
-.ap-tab{padding:6px 20px}.ap-th{display:none}
-.ap-tr{grid-template-columns:22px minmax(0,1fr);gap:6px 10px;padding:18px 0;font-size:16px}
-.ap-tr:nth-child(2){border-top:0}
-.ap-j{grid-column:1/-1;font-size:15px}
+.ap-be{grid-template-columns:minmax(0,1fr);gap:14px}
+.ap-k2{grid-column:auto}
+.ap-k{min-height:0;padding:22px;border-radius:24px}
+.ap-k .ap-v{min-height:190px}
+.ap-foto{min-height:470px}.ap-karta{right:16px;top:16px}
+.ap-kt h3{font-size:22px}
+.ap-raz .ap-wpis{padding:14px;font-size:15px}.ap-cele b{padding:0 13px;font-size:14px}
+.ap-cen{width:auto;padding:16px 34px 16px 14px}.ap-cen>b{font-size:13px;gap:7px}
+.ap-pdf{width:150px;padding:14px;font-size:12px;flex:0 0 auto}
+.ap-pv .ap-ph{position:relative;left:auto;bottom:auto;margin:-56px auto 6px;width:min(256px,100%)}
+.ap-k:last-child{grid-column:auto}.ap-k .ap-term{min-height:226px}
 .ap-br{padding:20px 16px;border-radius:28px}
 .ap-tl button{padding:0 14px;font-size:14px;min-height:44px}
 .ap-pc h3{font-size:26px}
@@ -400,8 +514,9 @@ const telefon = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 
 .ap-kr{gap:24px}
 .ap-kr li{display:grid;grid-template-columns:44px 1fr;gap:4px 16px}.ap-kr li>span{grid-row:1/3}.ap-kr strong{margin:8px 0 0}
 }
+@media (max-width:370px){.ap-raz,.ap-of{zoom:.78}}
 @media (prefers-reduced-motion:reduce){
-.ap-sc .ap-a,.ap-sc .ap-b,.ap-ph1 .ap-pb,.ap-pn{animation:none}
+.ap-sc .ap-a,.ap-sc .ap-b,.ap-ph1 .ap-pb,.ap-pn,.ap-raz path{animation:none}
 .ap-sc .ap-a{opacity:0}
 }
 </style>
