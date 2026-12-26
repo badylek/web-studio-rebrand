@@ -41,7 +41,7 @@ const dzis = (plus = 0) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/
 const klucz = { authorization: 'Bearer test-klucz' };
 
 before(async () => {
-  execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'crm', '--local', '--persist-to', katalog, '--file=schema.sql'], { cwd, stdio: 'pipe' });
+  execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'crm', '--local', '--persist-to', katalog], { cwd, stdio: 'pipe' });
   // Atrapa iFirmy: sprawdza podpis i oddaje zmyślone dane
   ifirma = createServer((req, res) => {
     const u = new URL(req.url, `http://${req.headers.host}`);

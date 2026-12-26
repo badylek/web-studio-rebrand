@@ -58,8 +58,7 @@ CREATE TABLE IF NOT EXISTS odnowienia (
   oplacone INTEGER NOT NULL DEFAULT 0,       -- klient zapłacił za najbliższy okres
   notatka TEXT NOT NULL DEFAULT '',
   utworzono TEXT NOT NULL DEFAULT (datetime('now')),
-  serwer TEXT NOT NULL DEFAULT '',           -- na którym serwerze stoi strona
-  mail_dnia TEXT                             -- kiedy przygotowano mail o tym odnowieniu
+  serwer TEXT NOT NULL DEFAULT ''            -- na którym serwerze stoi strona
 );
 CREATE INDEX IF NOT EXISTS idx_odnowienia_termin ON odnowienia (termin);
 CREATE INDEX IF NOT EXISTS idx_odnowienia_kontakt ON odnowienia (kontakt_id);

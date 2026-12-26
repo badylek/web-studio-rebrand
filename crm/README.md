@@ -15,13 +15,18 @@ npm start                         # http://localhost:8788
 
 `npm test` sprawdza główne ścieżki na osobnej, tymczasowej bazie. Uruchom przed każdym wdrożeniem.
 
-## Wdrożenie na Cloudflare
+## Wdrażanie zmian
+
+Worker jest połączony z GitHubem (Cloudflare Workers Builds). Zmiana scalona do gałęzi `claude/project-thread-etr9hx` wdraża się sama: `npm run wdroz` najpierw wgrywa nowe migracje bazy, potem kod. Gdy migracja się nie uda, kod zostaje stary. `npm test` uruchom przed scaleniem.
+
+Ustawienia w Cloudflare (`web-studio-crm`, Settings, Builds): katalog `crm`, polecenie wdrożenia `npm run wdroz`, bez budowania innych gałęzi, token z prawem D1 Edit.
+
+## Pierwsze wdrożenie na Cloudflare
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create crm` i wklej otrzymane `database_id` do `wrangler.jsonc`.
-3. `npm run baza:prod`
-4. `npx wrangler secret put HASLO` (długie, unikalne) oraz `npx wrangler secret put WEBHOOK_KLUCZ` (losowy ciąg, min. 32 znaki).
-5. `npm run wdroz`
+3. `npx wrangler secret put HASLO` (długie, unikalne) oraz `npx wrangler secret put WEBHOOK_KLUCZ` (losowy ciąg, min. 32 znaki).
+4. `npm run wdroz`
 
 Nie uruchamiaj `dane/przyklad.sql` na produkcji.
 
@@ -71,7 +76,7 @@ Przycisk „Mail” przy usłudze układa treść do klienta i otwiera ją w Gma
 
 ## Pliki
 
-- `schema.sql`: tabele. Kwoty w groszach.
+- `migrations/`: tabele i ich zmiany. Kwoty w groszach. Nowa kolumna = nowy plik z kolejnym numerem, wgranych plików nie zmieniaj.
 - `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/mail.js`: treść maili. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
@@ -80,8 +85,3 @@ Przycisk „Mail” przy usłudze układa treść do klienta i otwiera ją w Gma
 ## Na później
 
 Import odnowień z pliku, logowanie przez Cloudflare Access.
-
-Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
-`npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`
-
-Zmiana z 26.12.2026: `ALTER TABLE odnowienia ADD COLUMN mail_dnia TEXT`, przed wdrożeniem nowego kodu.
