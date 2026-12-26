@@ -38,6 +38,7 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | `strony-internetowe.astro` | `/strony-internetowe` |
 | `sklepy-internetowe.astro` | `/sklepy-internetowe` |
 | `automatyzacje-ai.astro` | `/automatyzacje-ai` |
+| `aplikacje-dla-firm.astro` | `/aplikacje-dla-firm` (menu Więcej, pierwsza pozycja; też stopka i karta 07 na głównej); branże, integracje i kroki w tablicach na górze pliku, kafle problemów w sekcji PROBLEMY; zdjęcia `aplikacja-*.webp` z Magnific; zrzuty CRM mają dane przykładowe |
 | `opieka-nad-strona.astro` | `/opieka-nad-strona` (menu Więcej) |
 | `reklamy.astro` | `/reklamy` (menu Więcej) |
 | `wizytowka-google.astro` | `/wizytowka-google` (menu Więcej) |
