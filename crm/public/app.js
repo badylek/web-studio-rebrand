@@ -159,16 +159,111 @@ const F = {
   },
 };
 
+// Lista z wyszukiwaniem: ukryte pole trzyma id, widoczne służy do pisania
+let nrListy = 0;
+const wyborZListy = (klucz, lista, v = '', o = {}) => {
+  const id = `lista-${++nrListy}`;
+  const nazwa = lista.find(([k]) => k === String(v))?.[1] || '';
+  return h`<div class="wybor"><input type="hidden" name="${klucz}" value="${v}" ${o.przypisz ? new Html(`data-przypisz="${esc(o.przypisz)}"`) : ''}>
+    <input class="input" type="text" id="${id}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${id}-l" ${o.opis ? new Html(`aria-label="${esc(o.opis)}"`) : ''} placeholder="Wpisz, żeby wyszukać" autocomplete="off" value="${nazwa}" data-nazwa="${nazwa}" ${o.wym ? 'required' : ''}>
+    <div role="listbox" id="${id}-l" hidden>${lista.map(([k, n], i) => h`<div role="option" id="${id}-${i}" data-v="${k}">${n}</div>`)}<p class="szary" hidden>Nic nie pasuje.</p></div></div>`;
+};
+const lista = {
+  widoczne: (w) => [...w.querySelectorAll('[role=option]:not([hidden])')],
+  zaznacz(w, el) {
+    w.querySelector('[aria-selected=true]')?.removeAttribute('aria-selected');
+    el?.setAttribute('aria-selected', 'true');
+    el?.scrollIntoView({ block: 'nearest' });
+    if (el) $('[role=combobox]', w).setAttribute('aria-activedescendant', el.id);
+    else $('[role=combobox]', w).removeAttribute('aria-activedescendant');
+  },
+  otworz(w, szukaj = '') {
+    const slowa = bezOgonkow(szukaj).split(/\s+/).filter(Boolean);
+    for (const o of w.querySelectorAll('[role=option]')) o.hidden = !slowa.every((s) => bezOgonkow(o.textContent).includes(s));
+    const pasujace = lista.widoczne(w);
+    $('[role=listbox] > p', w).hidden = pasujace.length > 0;
+    $('[role=listbox]', w).hidden = false;
+    $('[role=combobox]', w).setAttribute('aria-expanded', 'true');
+    lista.zaznacz(w, slowa.length ? pasujace[0] : pasujace.find((o) => o.dataset.v === $('[type=hidden]', w).value));
+  },
+  zamknij(w) {
+    $('[role=listbox]', w).hidden = true;
+    $('[role=combobox]', w).setAttribute('aria-expanded', 'false');
+    lista.zaznacz(w);
+  },
+  wybierz(w, v, nazwa) {
+    const t = $('[role=combobox]', w);
+    const u = $('[type=hidden]', w);
+    t.value = t.dataset.nazwa = nazwa;
+    lista.zamknij(w);
+    if (u.value === v) return;
+    u.value = v;
+    u.dispatchEvent(new Event('change', { bubbles: true }));
+  },
+};
+const wListy = (e) => e.target.closest?.('.wybor');
+const poleListy = (e) => e.target.getAttribute?.('role') === 'combobox' && wListy(e);
+document.addEventListener('input', (e) => {
+  const w = poleListy(e);
+  if (w) lista.otworz(w, e.target.value);
+});
+document.addEventListener('focusout', (e) => {
+  const w = poleListy(e);
+  if (!w) return;
+  // Puste pole czyści wybór, a niedokończone szukanie wraca do poprzedniego
+  if (!e.target.value.trim()) lista.wybierz(w, '', '');
+  else e.target.value = e.target.dataset.nazwa;
+  lista.zamknij(w);
+});
+document.addEventListener('mousedown', (e) => {
+  // Kliknięcie w listę nie może zabrać kursora z pola
+  if (wListy(e) && e.target.closest('[role=listbox]')) e.preventDefault();
+});
+document.addEventListener('click', (e) => {
+  const o = wListy(e) && e.target.closest('[role=option]');
+  if (o) return lista.wybierz(wListy(e), o.dataset.v, o.textContent);
+  const w = poleListy(e);
+  if (w && $('[role=listbox]', w).hidden) {
+    e.target.select();
+    lista.otworz(w);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const w = poleListy(e);
+  if (!w) return;
+  const otwarta = !$('[role=listbox]', w).hidden;
+  const akt = w.querySelector('[aria-selected=true]');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!otwarta) return lista.otworz(w);
+    const l = lista.widoczne(w);
+    const i = l.indexOf(akt);
+    lista.zaznacz(w, l[e.key === 'ArrowDown' ? Math.min(i + 1, l.length - 1) : Math.max(i - 1, 0)]);
+  } else if (e.key === 'Enter' && otwarta) {
+    e.preventDefault();
+    if (akt) lista.wybierz(w, akt.dataset.v, akt.textContent);
+  } else if (e.key === 'Escape' && otwarta) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.value = e.target.dataset.nazwa;
+    lista.zamknij(w);
+  }
+});
+
 function pole([klucz, etykieta, o = {}], w, listy) {
   const v = w[klucz] ?? o.dom ?? '';
   const wym = o.wym ? 'required' : '';
   if (o.typ === 'zazn') return h`<label class="zazn"><input class="input" type="checkbox" name="${klucz}" ${v ? 'checked' : ''}>${etykieta}</label>`;
+  if (o.ref) {
+    const wybor = wyborZListy(klucz, listy[o.ref].map((x) => [x.id, osoba(x)]), v, { wym: o.wym });
+    return h`<div class="field ${o.pol ? 'pol' : ''}"><label class="label" for="lista-${nrListy}">${etykieta}</label>${wybor}</div>`;
+  }
   let el;
   if (o.typ === 'dlugi') el = h`<textarea class="textarea" name="${klucz}">${v}</textarea>`;
-  else if (o.opcje || o.ref) {
-    const lista = o.ref ? [['', 'Wybierz'], ...listy[o.ref].map((x) => [x.id, osoba(x)])] : [...o.opcje];
-    if (v !== '' && !lista.some(([k]) => k === String(v))) lista.push([String(v), String(v)]);
-    el = h`<select class="select" name="${klucz}" ${wym}>${lista.map(([k, n]) => h`<option value="${k}" ${k === String(v) ? 'selected' : ''}>${n}</option>`)}</select>`;
+  else if (o.opcje) {
+    const opcje = [...o.opcje];
+    if (v !== '' && !opcje.some(([k]) => k === String(v))) opcje.push([String(v), String(v)]);
+    el = h`<select class="select" name="${klucz}" ${wym}>${opcje.map(([k, n]) => h`<option value="${k}" ${k === String(v) ? 'selected' : ''}>${n}</option>`)}</select>`;
   } else if (o.typ === 'kwota') el = h`<input class="input" name="${klucz}" inputmode="decimal" autocomplete="off" value="${v ? String(v / 100).replace('.', ',') : ''}">`;
   else el = h`<input class="input" name="${klucz}" type="${o.typ || 'text'}" autocomplete="off" value="${v}" ${wym}>`;
   return h`<label class="field ${o.pol ? 'pol' : ''}"><span class="label">${etykieta}</span>${el}</label>`;
@@ -677,7 +772,7 @@ const WIDOKI = {
     const bez = o.kontakt === DO_PRZYPISANIA;
     const k = bez ? null : (await api('kontakty/' + o.kontakt_id)).kontakt;
     const kontakty = await api('kontakty');
-    const wybor = h`<select class="select" data-przypisz="${o.id}" aria-label="Wybierz klienta"><option value="">Wybierz klienta…</option>${kontakty.filter((x) => x.id !== o.kontakt_id).map((x) => h`<option value="${x.id}">${x.nazwa === DO_PRZYPISANIA ? 'Bez klienta' : osoba(x)}</option>`)}</select>`;
+    const wybor = wyborZListy('klient', kontakty.filter((x) => x.id !== o.kontakt_id).map((x) => [x.id, x.nazwa === DO_PRZYPISANIA ? 'Bez klienta' : osoba(x)]), '', { przypisz: o.id, opis: 'Wybierz klienta' });
     const reszta = bez ? [] : l.filter((x) => x.kontakt_id === o.kontakt_id && x.id !== o.id);
     return h`<div class="stos"><section class="card"><div class="kto"><div><h1>${o.nazwa}</h1>${k ? linkKontakt(k.id, osoba(k)) : h`<span class="szary">Bez klienta</span>`}</div>${tag(RODZAJE[o.rodzaj][0])}
         <div class="akcje"><a class="btn" data-variant="outline" href="${adres(o.nazwa)}" target="_blank" rel="noopener">Otwórz stronę</a><button class="btn" data-variant="outline" data-edytuj="odnowienia" data-id="${o.id}">${ik('edytuj')}Edytuj</button></div></div>

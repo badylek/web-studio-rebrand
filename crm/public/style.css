@@ -133,6 +133,11 @@ details .poz { padding-block: .75rem; }
 .pola { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: start; overflow-y: auto; margin-inline: -.25rem; padding: .25rem; }
 .pola > *, #mapa { grid-column: 1 / -1; min-width: 0; }
 .pola .pol { grid-column: auto; }
+/* lista z wyszukiwaniem rozsuwa okno, więc nie obcina jej przewijanie */
+.wybor > [role=listbox] { max-height: 13rem; overflow-y: auto; margin-top: .25rem; padding: .25rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+.wybor [role=option] { padding: .375rem .5rem; border-radius: var(--radius-sm); cursor: pointer; overflow-wrap: anywhere; }
+.wybor [role=option]:is(:hover, [aria-selected=true]) { background: var(--accent); }
+.wybor [role=listbox] > p { padding: .375rem .5rem; }
 #mapa { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 #mapa:empty { display: none; }
 #mapa b { grid-column: 1 / -1; }
