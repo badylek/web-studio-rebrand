@@ -373,26 +373,28 @@ const odezwalem = (id, nazwa) =>
 const mailOdnowienia = async (id) => {
   const pobierz = (p = '') => api(`odnowienia/${id}/mail${p}`);
   const m = await pobierz();
+  const telefon = matchMedia('(pointer: coarse)').matches;
   const form = pokazOkno(
     'Mail o odnowieniu',
     h`${m.uslugi.length > 1 && h`<div class="field"><span class="label">Usługi w tej wiadomości</span>${m.uslugi.map((u) => h`<label class="zazn"><input class="input" type="checkbox" name="usluga" value="${u.id}" checked ${u.id === id ? 'disabled' : ''}><span>${u.nazwa} <span class="szary">do ${data(u.termin)} · ${u.cena ? zl(u.cena) : 'brak ceny'}</span></span></label>`)}</div>`}
       ${pole(['wariant', 'Prośba do klienta', { opcje: [['pytanie', 'Pytanie, czy przedłużamy'], ['faktura', 'Faktura w załączniku i dane do przelewu'], ['przelew', 'Dane do przelewu, bez faktury']] }], {}, {})}
       ${pole(['do', 'Do', { typ: 'email' }], m, {})}${pole(['temat', 'Temat'], m, {})}
-      <label class="field"><span class="label">Treść</span><textarea class="textarea" name="tresc" rows="14">${m.tresc}</textarea></label>`,
-    h`<button class="btn" data-variant="outline" type="button" data-kopiuj>Kopiuj treść</button><a class="btn" target="_blank" rel="noopener" data-wyslij>${ik('mail')}Otwórz w poczcie</a>`,
+      <label class="field"><span class="label">Treść</span><textarea class="textarea" name="tresc" rows="14">${m.tresc}</textarea></label>
+      <p class="szary">Treść skopiuje się sama. W nowej wiadomości wklej ją${telefon ? '' : ' (Ctrl+V)'} nad swoją stopką.</p>`,
+    h`<button class="btn" data-variant="outline" type="button" data-kopiuj>Kopiuj treść</button><a class="btn" target="_blank" rel="noopener" data-wyslij>${ik('mail')}Skopiuj i otwórz pocztę</a>`,
     async () => {}
   );
   const el = form.elements;
   const uwaga = $('.blad', form);
   const link = $('[data-wyslij]', form);
   const odswiez = () => {
-    const [d, t, c] = [el.do.value.trim(), el.temat.value, el.tresc.value].map(encodeURIComponent);
-    // Na telefonie mailto otwiera aplikację poczty, na komputerze otwiera się nowa wiadomość w Gmailu
-    const telefon = matchMedia('(pointer: coarse)').matches;
+    const [d, t] = [el.do.value.trim(), el.temat.value].map(encodeURIComponent);
+    // Na telefonie mailto otwiera aplikację poczty, na komputerze otwiera się nowa wiadomość w Gmailu.
+    // Bez treści w adresie, bo z nią Gmail nie dodaje stopki
     link.target = telefon ? '_self' : '_blank';
     link.href = telefon
-      ? `mailto:${d}?subject=${t}&body=${c.replace(/%0A/g, '%0D%0A')}`
-      : `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.konto)}&view=cm&fs=1&to=${d}&su=${t}&body=${c}`;
+      ? `mailto:${d}?subject=${t}`
+      : `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.konto)}&view=cm&fs=1&to=${d}&su=${t}`;
     uwaga.textContent = [!d && 'Klient nie ma adresu e-mail w CRM.', el.tresc.value.includes('[WPISZ KWOTĘ]') && 'Uzupełnij kwotę w treści, bo usługa nie ma ceny.'].filter(Boolean).join(' ');
   };
   const wybrane = () => m.uslugi.filter((u) => u.id === id || form.querySelector(`[name=usluga][value="${u.id}"]`)?.checked).map((u) => u.id);
@@ -412,7 +414,14 @@ const mailOdnowienia = async (id) => {
   });
   form.addEventListener('input', odswiez);
   const zapisz = () => akcja(() => api(`odnowienia/${id}/mail`, 'POST', { uslugi: wybrane() }));
-  link.onclick = () => {
+  link.onclick = (e) => {
+    // Kopiowanie od razu, bo za chwilę kartę przejmie poczta
+    el.tresc.select();
+    if (!document.execCommand('copy')) {
+      e.preventDefault();
+      uwaga.textContent = 'Nie udało się skopiować. Kliknij „Kopiuj treść”, a potem otwórz pocztę sam.';
+      return;
+    }
     zapisz();
     setTimeout(() => okno.close());
   };
