@@ -85,3 +85,5 @@ Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
 `npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`
 
 Zmiana z 26.12.2026: `ALTER TABLE odnowienia ADD COLUMN mail_dnia TEXT`, przed wdrożeniem nowego kodu.
+
+Zmiana z 27.12.2026: `ALTER TABLE faktury ADD COLUMN korekta TEXT`, przed wdrożeniem nowego kodu. Potem w CRM kliknij „Pobierz z iFirmy”.

@@ -501,8 +501,10 @@ const sumaFaktur = (lista, ile) => {
   for (const f of lista) s[f.waluta] = (s[f.waluta] || 0) + ile(f);
   return Object.entries(s).map(([w, gr]) => kwota(gr, w)).join(' + ') || zl(0);
 };
-const zostalo = (f) => Math.max(0, f.brutto - f.zaplacono);
+// Skorygowana faktura nie czeka na zapłatę
+const zostalo = (f) => (f.korekta ? 0 : Math.max(0, f.brutto - f.zaplacono));
 const stanFaktury = (f) => {
+  if (f.korekta && f.zaplacono < f.brutto) return chip([f.korekta === 'tak' ? 'Skorygowana' : `Korekta ${f.korekta}`, '']);
   if (!zostalo(f)) return chip(['Opłacona', 'ziel']);
   const n = f.termin ? dni(f.termin) : 0;
   return chip([n < 0 ? `${-n} dni po terminie` : f.zaplacono > 0 ? 'Zapłacona częściowo' : 'Czeka na zapłatę', n < 0 ? 'czer' : 'zolt']);
