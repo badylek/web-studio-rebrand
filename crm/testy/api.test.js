@@ -259,6 +259,22 @@ test('faktury: kwoty, klient po NIP-ie, usunięte w iFirmie znikają', async () 
   assert.equal((await api('pulpit')).d.zalegle.length, 0);
 });
 
+test('faktury z korektą nie są zaległe, oznaczenie ręczne przeżywa pobranie', async () => {
+  const f = (id, plus) => ({ FakturaId: id, PelnyNumer: `${id}/2026`, NazwaKontrahenta: 'Korekta', DataWystawienia: '2026-01-10', TerminPlatnosci: '2026-01-17', Brutto: 374, Zaplacono: 0, Waluta: 'PLN', ...plus });
+  fakturyIfirma = [f(11, { RodzajPowiazanegoPrzychodu: 'prz_kor_faktura_kraj', NumerPowiazanegoPrzychodu: '3/2026' }), f(12), f(13, { RodzajPowiazanegoPrzychodu: 'prz_faktura_zal', NumerPowiazanegoPrzychodu: '9/2026' })];
+  const pobierz = (start) => api('ifirma/faktury', 'POST', { rok: 2026, strona: 1, start });
+  const zalegle = async () => (await api('pulpit')).d.zalegle.map((x) => x.id).sort();
+  await pobierz(3000);
+  assert.deepEqual(await zalegle(), ['12', '13']);
+  assert.equal((await api('faktury/12/korekta', 'POST', { skorygowana: true })).status, 200);
+  await pobierz(4000);
+  assert.deepEqual(await zalegle(), ['13']);
+  assert.equal((await api('faktury')).d.find((x) => x.id === '11').korekta, '3/2026');
+  assert.equal((await api('faktury/11/korekta', 'POST', { skorygowana: false })).status, 404);
+  await api('faktury/12/korekta', 'POST', { skorygowana: false });
+  assert.deepEqual(await zalegle(), ['12', '13']);
+});
+
 test('HRD: aktualizuje znane domeny, cudzych nie dodaje, tylko odczyt', async () => {
   const k = (await api('kontakty', 'POST', { nazwa: 'Klient domeny' })).d.id;
   const o = (await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'Stara.pl', termin: '2026-05-01', cena: 10000, oplacone: 1 })).d.id;

@@ -79,6 +79,8 @@ export async function fakturyZKwotami(env, rok, strona) {
         brutto: setne(f.Brutto),
         zaplacono: setne(f.Zaplacono),
         waluta: f.Waluta || 'PLN',
+        // Kwota na liście nie uwzględnia korekty, jest tylko powiązany dokument, np. prz_kor_faktura_kraj
+        korekta: /^prz_kor/.test(f.RodzajPowiazanegoPrzychodu || '') ? f.NumerPowiazanegoPrzychodu || 'iFirma' : '',
       })),
     dalej: lista.length >= naStronie,
   };

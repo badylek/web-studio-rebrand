@@ -277,7 +277,7 @@ async function pulpit(env) {
     odnowienia: odnowienia.results,
     szanse: szanse.results,
     aktywnosci: aktywnosci.results,
-    zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto).reverse(),
+    zalegle: (await listaFaktur(env)).filter((f) => !f.korekta && f.termin && f.termin < d && f.zaplacono < f.brutto).reverse(),
   };
 }
 
@@ -419,12 +419,17 @@ async function importuj(env, wiersze) {
   return { dodane: nowi.size, nowi: [...nowi].map((k) => k.nazwa), uzupelnione: zmiany.size, pominiete };
 }
 
+// Oznaczenie z panelu, którego ponowne pobranie z iFirmy nie kasuje
+const RECZNIE = 'ręcznie';
 // Faktury są kopią z iFirmy. Po ostatniej stronie roku znikają te, których w iFirmie już nie ma.
 async function pobierzFaktury(env, rok, strona, start) {
   const { faktury: lista, dalej } = await fakturyZKwotami(env, rok, strona);
   const kroki = lista.map((f) =>
-    env.DB.prepare(`INSERT OR REPLACE INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?)`)
-      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, start)
+    env.DB.prepare(`INSERT INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, korekta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET numer = excluded.numer, nazwa = excluded.nazwa, nip = excluded.nip, data = excluded.data, termin = excluded.termin,
+        brutto = excluded.brutto, zaplacono = excluded.zaplacono, waluta = excluded.waluta, pobrano = excluded.pobrano,
+        korekta = CASE WHEN excluded.korekta <> '' OR faktury.korekta <> '${RECZNIE}' THEN excluded.korekta ELSE faktury.korekta END`)
+      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, f.korekta, start)
   );
   if (!dalej) kroki.push(env.DB.prepare('DELETE FROM faktury WHERE data BETWEEN ? AND ? AND pobrano < ?').bind(`${rok}-01-01`, `${rok}-12-31`, start));
   if (kroki.length) await env.DB.batch(kroki);
@@ -523,6 +528,12 @@ async function api(request, env, sciezka) {
     return json(await faktury(env, LICZBA(2005, 2100)(p.get('rok')), LICZBA(1, 500)(p.get('strona'))));
   }
   if (m === 'GET' && zasob === 'faktury') return json(await listaFaktur(env));
+  if (m === 'POST' && zasob === 'faktury' && id && akcja === 'korekta') {
+    // Tylko oznaczenie z panelu: korekty odczytanej z iFirmy nie zmieniamy
+    const r = await env.DB.prepare('UPDATE faktury SET korekta = ? WHERE id = ? AND korekta IN (?, ?)').bind((await dane()).skorygowana ? RECZNIE : '', id, '', RECZNIE).run();
+    if (!r.meta.changes) throw new Blad('Nie ma takiej faktury albo jej korekta jest z iFirmy', 404);
+    return json({ ok: true });
+  }
   if (zasob === 'ifirma' && id === 'faktury' && m === 'POST') {
     const d = await dane();
     return json(await pobierzFaktury(env, LICZBA(2005, 2100)(d.rok), LICZBA(1, 500)(d.strona), LICZBA(1, 9e15)(d.start)));
