@@ -15,13 +15,18 @@ npm start                         # http://localhost:8788
 
 `npm test` sprawdza główne ścieżki na osobnej, tymczasowej bazie. Uruchom przed każdym wdrożeniem.
 
-## Wdrożenie na Cloudflare
+## Wdrażanie zmian
+
+Worker jest połączony z GitHubem (Cloudflare Workers Builds). Zmiana scalona do gałęzi `claude/project-thread-etr9hx` wdraża się sama: `npm run wdroz` najpierw wgrywa nowe migracje bazy, potem kod. Gdy migracja się nie uda, kod zostaje stary. `npm test` uruchom przed scaleniem.
+
+Ustawienia w Cloudflare (`web-studio-crm`, Settings, Builds): katalog `crm`, polecenie wdrożenia `npm run wdroz`, bez budowania innych gałęzi, token z prawem D1 Edit.
+
+## Pierwsze wdrożenie na Cloudflare
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create crm` i wklej otrzymane `database_id` do `wrangler.jsonc`.
-3. `npm run baza:prod`
-4. `npx wrangler secret put HASLO` (długie, unikalne) oraz `npx wrangler secret put WEBHOOK_KLUCZ` (losowy ciąg, min. 32 znaki).
-5. `npm run wdroz`
+3. `npx wrangler secret put HASLO` (długie, unikalne) oraz `npx wrangler secret put WEBHOOK_KLUCZ` (losowy ciąg, min. 32 znaki).
+4. `npm run wdroz`
 
 Nie uruchamiaj `dane/przyklad.sql` na produkcji.
 
@@ -55,7 +60,15 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 - OVH: `OVH_APP_KEY`, `OVH_APP_SECRET`, `OVH_CONSUMER_KEY`. Nowy klucz: https://api.eu.ovhcloud.com/createToken/, tylko prawa GET dla `/domain` i `/domain/*`.
 - HRD: `HRD_API_LOGIN`, `HRD_API_PASS`, `HRD_API_HASH` (hash). Ten klucz może też zamawiać usługi, więc trzymaj go tylko w sekretach.
 
-## Bezpieczeństwo i kopie
+## Poranny mail i mail o odnowieniu
+
+Codziennie o 7:00 Worker wysyła jeden mail na adres `MAIL_DO`: usługi po terminie, opłacone i czekające na odnowienie, kończące się w 30 dni, zadania na dziś, nowe zapytania i wyceny bez odpowiedzi od tygodnia. Gdy nic nie ma, mail nie wychodzi. „Wyślij mi przegląd dnia” w menu wysyła go od razu.
+
+Wymaga sekretu `RESEND_API_KEY` w Workerze (klucz z resend.com, wystarczy „Sending access”). Adresy, adres panelu i numer konta są w `vars` w `wrangler.jsonc`.
+
+Przycisk „Mail” przy usłudze układa treść do klienta i otwiera ją w Gmailu. Worker nigdy nie wysyła niczego do klientów.
+
+
 
 - Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
 - Przycisk „Kopia danych” pobiera całą bazę jako JSON. Cloudflare D1 ma też własne przywracanie do punktu w czasie (Time Travel).
@@ -63,15 +76,12 @@ Sekrety dodaj w tym samym miejscu co iFirmę:
 
 ## Pliki
 
-- `schema.sql`: tabele. Kwoty w groszach.
-- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
+- `migrations/`: tabele i ich zmiany. Kwoty w groszach. Nowa kolumna = nowy plik z kolejnym numerem, wgranych plików nie zmieniaj.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/mail.js`: treść maili. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.
 
 ## Na później
 
-Poranny mail z przypomnieniami, import odnowień z pliku, logowanie przez Cloudflare Access.
-
-Zmiana w istniejącej bazie (22.12.2026): kolumna z serwerem, uruchom raz:
-`npx wrangler d1 execute crm --remote --command "ALTER TABLE odnowienia ADD COLUMN serwer TEXT NOT NULL DEFAULT ''"`
+Import odnowień z pliku, logowanie przez Cloudflare Access.

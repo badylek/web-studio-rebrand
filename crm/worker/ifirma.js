@@ -79,6 +79,9 @@ export async function fakturyZKwotami(env, rok, strona) {
         brutto: setne(f.Brutto),
         zaplacono: setne(f.Zaplacono),
         waluta: f.Waluta || 'PLN',
+        // Lista faktur nie zawiera korekt, a jedynie numer korekty przy fakturze, której dotyczy.
+        // Rodzaj „prz_kor…” iFirma wpisuje przy każdej fakturze, więc o korekcie świadczy dopiero numer
+        korekta: /^prz_kor/.test(f.RodzajPowiazanegoPrzychodu || '') ? f.NumerPowiazanegoPrzychodu || null : null,
       })),
     dalej: lista.length >= naStronie,
   };
