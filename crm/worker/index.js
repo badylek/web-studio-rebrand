@@ -277,7 +277,7 @@ async function pulpit(env) {
     odnowienia: odnowienia.results,
     szanse: szanse.results,
     aktywnosci: aktywnosci.results,
-    zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto).reverse(),
+    zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto && !f.korekta).reverse(),
   };
 }
 
@@ -423,8 +423,8 @@ async function importuj(env, wiersze) {
 async function pobierzFaktury(env, rok, strona, start) {
   const { faktury: lista, dalej } = await fakturyZKwotami(env, rok, strona);
   const kroki = lista.map((f) =>
-    env.DB.prepare(`INSERT OR REPLACE INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?)`)
-      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, start)
+    env.DB.prepare(`INSERT OR REPLACE INTO faktury (id, numer, nazwa, nip, data, termin, brutto, zaplacono, waluta, korekta, pobrano) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(f.id, f.numer, f.nazwa, f.nip, f.data, f.termin, f.brutto, f.zaplacono, f.waluta, f.korekta, start)
   );
   if (!dalej) kroki.push(env.DB.prepare('DELETE FROM faktury WHERE data BETWEEN ? AND ? AND pobrano < ?').bind(`${rok}-01-01`, `${rok}-12-31`, start));
   if (kroki.length) await env.DB.batch(kroki);

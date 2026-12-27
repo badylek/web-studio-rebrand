@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS faktury (
   brutto INTEGER NOT NULL DEFAULT 0,
   zaplacono INTEGER NOT NULL DEFAULT 0,
   waluta TEXT NOT NULL DEFAULT 'PLN',
-  pobrano INTEGER NOT NULL
+  pobrano INTEGER NOT NULL,
+  korekta TEXT                               -- numer korekty z iFirmy; taka faktura nie jest zaległością
 );
 CREATE INDEX IF NOT EXISTS idx_faktury_data ON faktury (data);

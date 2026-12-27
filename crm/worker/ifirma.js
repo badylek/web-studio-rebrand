@@ -79,6 +79,8 @@ export async function fakturyZKwotami(env, rok, strona) {
         brutto: setne(f.Brutto),
         zaplacono: setne(f.Zaplacono),
         waluta: f.Waluta || 'PLN',
+        // Lista faktur nie zawiera korekt, a jedynie numer korekty przy fakturze, której dotyczy
+        korekta: /^prz_kor/.test(f.RodzajPowiazanegoPrzychodu || '') ? f.NumerPowiazanegoPrzychodu || 'tak' : null,
       })),
     dalej: lista.length >= naStronie,
   };
