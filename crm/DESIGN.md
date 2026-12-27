@@ -23,6 +23,7 @@ Marcin nie chce czarno-białego panelu. Menu jest granatowe, tło strony lekko g
 - **Karta** `.card`: nagłówek w `<header>`, wiersze jako `.poz`.
 - **Status** `chip()`: plakietka z kolorową kropką. **Etykieta** `tag()`: szara plakietka.
 - **Pole** `.field` z `.label` nad polem. **Okno** `pokazOkno()`. **Powiadomienie** `toast(tekst, 'error')`.
+- **Wybór klienta lub projektu**: `wyborZListy()`, lista z wyszukiwaniem. Zwykły `.select` tylko dla krótkich, stałych list.
 - **Szukanie wszędzie**: Ctrl+K, funkcja `szukajWszedzie()`.
 - Domena, serwer i klient mają własne strony. Okna służą tylko do dodawania i edycji.
 - Poniżej 768 px menu się wysuwa, a tabele zmieniają się w karty. Komórki od drugiej mają `data-n`.
