@@ -501,11 +501,8 @@ const sumaFaktur = (lista, ile) => {
   for (const f of lista) s[f.waluta] = (s[f.waluta] || 0) + ile(f);
   return Object.entries(s).map(([w, gr]) => kwota(gr, w)).join(' + ') || zl(0);
 };
-// Skorygowana faktura nie czeka na zapłatę i nie liczy się do sum
-const zostalo = (f) => (f.korekta ? 0 : Math.max(0, f.brutto - f.zaplacono));
-const brutto = (f) => (f.korekta ? 0 : f.brutto);
+const zostalo = (f) => Math.max(0, f.brutto - f.zaplacono);
 const stanFaktury = (f) => {
-  if (f.korekta) return chip([f.korekta === 'ręcznie' ? 'Skorygowana' : `Korekta ${f.korekta}`, '']);
   if (!zostalo(f)) return chip(['Opłacona', 'ziel']);
   const n = f.termin ? dni(f.termin) : 0;
   return chip([n < 0 ? `${-n} dni po terminie` : f.zaplacono > 0 ? 'Zapłacona częściowo' : 'Czeka na zapłatę', n < 0 ? 'czer' : 'zolt']);
@@ -738,7 +735,7 @@ const WIDOKI = {
     const tab = stan.tab.faktury ?? 'nie';
     const nie = l.filter(zostalo).sort((a, b) => (a.termin || '9').localeCompare(b.termin || '9'));
     // Klienci z domeną lub inną usługą, którym od roku nie wystawiono faktury
-    const swieze = new Set(l.filter((f) => !f.korekta && dni(f.data) > -365).map((f) => f.kontakt_id));
+    const swieze = new Set(l.filter((f) => dni(f.data) > -365).map((f) => f.kontakt_id));
     const bez = new Map();
     for (const o of uslugi) if (o.kontakt !== DO_PRZYPISANIA && !o.kontakt.startsWith('Web-Studio.pl') && !swieze.has(o.kontakt_id)) bez.set(o.kontakt_id, [...(bez.get(o.kontakt_id) || []), o]);
     const lata = [...new Set(l.map((f) => f.data.slice(0, 4)))];
@@ -752,9 +749,9 @@ const WIDOKI = {
         ${tabela(['Klient', 'Usługi', 'Ostatnia faktura'], w.map(([id, u]) => [linkKontakt(id, osoba({ nazwa: u[0].kontakt, firma: u[0].firma })), u.map((o) => o.nazwa).join(', '), ost(id) ? h`<span>${data(ost(id).data)} · ${kwota(ost(id).brutto, ost(id).waluta)}</span>` : `brak od ${new Date().getFullYear() - 3} r.`]), 'Każdy klient z usługą dostał fakturę w ostatnim roku.')}</section>`;
     }
     const w = (tab === 'nie' ? nie : l.filter((f) => f.data.startsWith(tab))).filter((f) => pasuje(f.nazwa, f.kontakt, f.numer, f.nip));
-    return h`${gora}<section><div class="narz">${szukajka('Szukaj klienta lub numeru')}<span class="suma">${tab === 'nie' ? h`Do zapłaty: <b>${sumaFaktur(w, zostalo)}</b>` : h`Razem brutto: <b>${sumaFaktur(w, brutto)}</b>`} · stan z ${stanZ}</span></div>
+    return h`${gora}<section><div class="narz">${szukajka('Szukaj klienta lub numeru')}<span class="suma">${tab === 'nie' ? h`Do zapłaty: <b>${sumaFaktur(w, zostalo)}</b>` : h`Razem brutto: <b>${sumaFaktur(w, (f) => f.brutto)}</b>`} · stan z ${stanZ}</span></div>
       ${tabela(['Numer', 'Klient', 'Wystawiona', 'Termin', 'Kwota brutto', 'Zapłata'],
-        w.map((f) => [f.numer, linkKontakt(f.kontakt_id, f.kontakt) || f.nazwa, data(f.data), data(f.termin), h`<div><b>${kwota(f.brutto, f.waluta)}</b>${f.zaplacono > 0 && zostalo(f) > 0 && h`<small>zostało ${kwota(zostalo(f), f.waluta)}</small>`}</div>`, h`<div class="akcje w-prawo">${stanFaktury(f)}${zostalo(f) > 0 && h`<button class="btn" data-variant="ghost" data-size="sm" data-korekta="${f.id}" title="Faktura ma korektę do zera, nie czekaj na zapłatę">Skorygowana</button>`}${f.korekta === 'ręcznie' && h`<button class="btn" data-variant="ghost" data-size="sm" data-bez-korekty="${f.id}">Cofnij</button>`}</div>`]),
+        w.map((f) => [f.numer, linkKontakt(f.kontakt_id, f.kontakt) || f.nazwa, data(f.data), data(f.termin), h`<div><b>${kwota(f.brutto, f.waluta)}</b>${f.zaplacono > 0 && zostalo(f) > 0 && h`<small>zostało ${kwota(zostalo(f), f.waluta)}</small>`}</div>`, stanFaktury(f)]),
         tab === 'nie' ? 'Wszystko opłacone.' : 'Nic nie pasuje do wyszukiwania.')}</section>`;
   },
 
@@ -786,7 +783,7 @@ const WIDOKI = {
         <form class="notuj" data-notatka="${k.id}"><textarea class="textarea" name="tresc" placeholder="Dodaj notatkę" aria-label="Notatka" required></textarea><button class="btn">Zapisz notatkę</button></form>${wpisy(r.aktywnosci)}</section>
       <div class="stos">
         ${r.faktury.length > 0 && h`<section class="card"><header><h2>Faktury <span class="szary">${r.faktury.length}</span></h2></header>
-          <p class="szary">${[...new Set(r.faktury.map((f) => f.data.slice(0, 4)))].map((y) => `${y}: ${sumaFaktur(r.faktury.filter((f) => f.data.startsWith(y)), brutto)}`).join(' · ')}</p>
+          <p class="szary">${[...new Set(r.faktury.map((f) => f.data.slice(0, 4)))].map((y) => `${y}: ${sumaFaktur(r.faktury.filter((f) => f.data.startsWith(y)), (f) => f.brutto)}`).join(' · ')}</p>
           ${r.faktury.slice(0, 5).map((f) => faktura(f))}${r.faktury.length > 5 && h`<details><summary>Pokaż starsze</summary>${r.faktury.slice(5).map((f) => faktura(f))}</details>`}</section>`}
         ${sekcja('Odnowienia', 'odnowienia', r.odnowienia.map(odnowienie))}
         ${sekcja('Oferty', 'szanse', r.szanse.map((s) => h`<div class="poz"><div class="tresc">${edytuj('szanse', s.id, s.tytul)}<small>${zl(s.wartosc)}</small></div>${chip(ETAPY[s.etap])}</div>`))}
@@ -913,8 +910,6 @@ app.addEventListener('click', (e) => {
   else if ('terminy' in d) odswiezTerminy();
   else if (d.mail) mailOdnowienia(d.mail).catch((x) => toast(x.message, 'error'));
   else if ('przeglad' in d) akcja(() => api('przeglad', 'POST'), (r) => (r.wyslano ? 'Wysłano przegląd na Twój e-mail' : 'Nic pilnego, mail nie był potrzebny'));
-  else if (d.korekta) akcja(() => api(`faktury/${d.korekta}/korekta`, 'POST', { skorygowana: true }), 'Oznaczono jako skorygowaną');
-  else if (d.bezKorekty) akcja(() => api(`faktury/${d.bezKorekty}/korekta`, 'POST', { skorygowana: false }), 'Cofnięto');
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');
