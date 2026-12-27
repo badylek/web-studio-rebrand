@@ -257,10 +257,10 @@ test('faktury: kwoty, klient po NIP-ie, usunięte w iFirmie znikają', async () 
   await api('ifirma/faktury', 'POST', { rok: 2026, strona: 1, start: 2000 });
   assert.equal((await api('faktury')).d.length, 1);
   assert.equal((await api('pulpit')).d.zalegle.length, 0);
-  // Skorygowana faktura nie jest zaległością, a powiązanie z zaliczką niczego nie zmienia
-  fakturyIfirma = [f(1, { RodzajPowiazanegoPrzychodu: 'prz_kor_faktura_kraj', NumerPowiazanegoPrzychodu: '3/2026' }), f(2, { RodzajPowiazanegoPrzychodu: 'prz_faktura_zal', NumerPowiazanegoPrzychodu: '9/2026' })];
+  // Skorygowana faktura nie jest zaległością, a powiązanie z zaliczką lub bez numeru niczego nie zmienia
+  fakturyIfirma = [f(1, { RodzajPowiazanegoPrzychodu: 'prz_kor_faktura_kraj', NumerPowiazanegoPrzychodu: '3/2026' }), f(2, { RodzajPowiazanegoPrzychodu: 'prz_faktura_zal', NumerPowiazanegoPrzychodu: '9/2026' }), f(4, { RodzajPowiazanegoPrzychodu: 'prz_kor_faktura_kraj', NumerPowiazanegoPrzychodu: '' })];
   await api('ifirma/faktury', 'POST', { rok: 2026, strona: 1, start: 3000 });
-  assert.deepEqual((await api('pulpit')).d.zalegle.map((x) => x.id), ['2']);
+  assert.deepEqual((await api('pulpit')).d.zalegle.map((x) => x.id).sort(), ['2', '4']);
   assert.equal((await api('faktury')).d.find((x) => x.id === '1').korekta, '3/2026');
 });
 
