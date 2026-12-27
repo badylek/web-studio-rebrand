@@ -66,7 +66,7 @@ Codziennie o 7:00 Worker wysyła jeden mail na adres `MAIL_DO`: usługi po termi
 
 Wymaga sekretu `RESEND_API_KEY` w Workerze (klucz z resend.com, wystarczy „Sending access”). Adresy, adres panelu i numer konta są w `vars` w `wrangler.jsonc`.
 
-Przycisk „Mail” przy usłudze układa treść do klienta i otwiera ją w Gmailu. Worker nigdy nie wysyła niczego do klientów.
+Przycisk „Mail” przy usłudze układa treść do klienta, kopiuje ją i otwiera nową wiadomość w Gmailu. Treść wkleja się ręcznie, bo gdy jest w adresie, Gmail nie dodaje stopki. Worker nigdy nie wysyła niczego do klientów.
 
 
 

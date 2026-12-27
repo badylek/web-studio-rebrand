@@ -40,8 +40,8 @@ export function mailOdnowienia(uslugi, wariant, konto, dzis) {
     '',
     'W razie pytań jestem do dyspozycji.',
     '',
+    // Imię i dane są w stopce Gmaila
     'Pozdrawiam serdecznie',
-    'Marcin Badyński',
   ].join('\n');
   return { temat, tresc };
 }
