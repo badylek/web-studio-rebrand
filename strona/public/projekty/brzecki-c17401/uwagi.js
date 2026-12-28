@@ -26,8 +26,9 @@ ol{list-style:none;margin:18px 0 0;padding:0}li{display:flex;gap:10px;padding:12
 li i{flex:none;font-style:normal}li i,.pin{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;display:grid;place-items:center;background:${akcent};color:${naAkcencie};font-weight:700;font-size:15px}
 .pin{position:absolute;margin:-16px 0 0 -16px;border:2px solid #fff;box-shadow:0 3px 10px rgba(13,23,34,.4)}
 .t{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:#0d1722;color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;line-height:1.4}
+.kr{display:none}@media(max-width:520px){.d{width:64px;height:64px;padding:0;flex-direction:column;justify-content:center;gap:2px}.dl{display:none}.kr{display:block;font-size:13px}.d svg{width:22px;height:22px}}
 </style><div class="ps"></div>
-<button class="d" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg>Dodaj uwagę</button>
+<button class="d" type="button" aria-label="Dodaj uwagę"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg><span class="dl">Dodaj uwagę</span><span class="kr">Uwaga</span></button>
 <div class="o" role="dialog" aria-label="Uwagi do projektu" tabindex="-1" hidden><button class="x" type="button" aria-label="Zamknij">×</button>
 <div class="start"><p>Kliknij miejsce na stronie, którego dotyczy uwaga, albo napisz ogólnie.</p><div class="b"><button class="g ws" type="button">Wskaż miejsce</button><button class="og" type="button">Uwaga ogólna</button></div></div>
 <div class="form" hidden><label for="u">Co zmienić?</label><textarea id="u" maxlength="2000"></textarea><input class="w" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="b"><button class="g wy" type="button">Wyślij</button><button class="an" type="button">Anuluj</button></div></div>
