@@ -1,7 +1,7 @@
 // Uwagi klienta z dymku na projektach podglądowych (/projekty/brzecki-c17401/uwagi.js), wysyłane mailem do Marcina.
 // Te same zmienne co formularz: RESEND_API_KEY, KONTAKT_TO, KONTAKT_FROM. Niczego nie zapisuje na serwerze.
 
-const PROJEKTY = { 'brzecki-1': 'projekt 1', 'brzecki-2': 'projekt 2' };
+const PROJEKTY = { 'brzecki-1': 'projekt 1' };
 
 const json = (ok, status = 200) => new Response(JSON.stringify({ ok }), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 const tekst = (v, max) => (typeof v === 'string' ? v : '').replace(/\r/g, '').trim().slice(0, max);
@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   const projekt = d && Object.hasOwn(PROJEKTY, d.p) ? PROJEKTY[d.p] : '';
   const uwaga = tekst(d?.uwaga, 2000);
   const sciezka = linia(d?.sciezka, 200);
-  const m = /^\/projekty\/brzecki-c17401\/projekt-([12])\/([a-z0-9-]*)(?:\.html)?$/.exec(sciezka);
+  const m = /^\/projekty\/brzecki-c17401\/projekt-(1)\/([a-z0-9-]*)(?:\.html)?$/.exec(sciezka);
   if (!projekt || !uwaga || !m || d.p !== `brzecki-${m[1]}`) return json(false, 400);
   if (tekst(d.www, 100)) return json(true); // pułapka na boty
 
