@@ -3,3 +3,6 @@
 /uslugi.html  /strony-internetowe  301
 /o-nas.html   /                    301
 /o-mnie       /                    301
+# Usunięty podgląd projektu 2 (klient wybrał projekt 1). Stare linki prowadzą do projektu 1.
+/projekty/brzecki-c17401/projekt-2    /projekty/brzecki-c17401/projekt-1/  302
+/projekty/brzecki-c17401/projekt-2/*  /projekty/brzecki-c17401/projekt-1/  302
