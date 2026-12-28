@@ -696,22 +696,16 @@ const WIDOKI = {
     const kafel = (adr, n, w, op, ikona, kolor) => h`<a class="card kafel" href="#/${adr}"><span class="szary">${n}<i class="ikona ${kolor}">${ik(ikona)}</i></span><strong>${w}</strong><small class="szary">${op}</small></a>`;
     return h`<div class="stos"><div class="tytul"><h1>${dzien[0].toUpperCase() + dzien.slice(1)}</h1>
         <button class="btn" data-variant="outline" data-dodaj="zadania">${ik('plus')}Zadanie</button></div>
+        <section class="card"><header><h2>Zadania na dziś</h2></header>
+          ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section>
         <div class="kafle">${kafel('szanse', 'Otwarte oferty', zl(suma), `wycen wysłanych: ${ile('wycena')}`, 'tablica', 'roz')}
           ${kafel('szanse', 'Nowe zapytania', ile('nowe'), 'czekają na odpowiedź', 'mail', 'nieb')}
           ${kafel('odnowienia', 'Odnowienia', zl(p.odnowienia.reduce((s, o) => s + o.cena, 0)), `usług w 30 dni: ${p.odnowienia.length}`, 'odnow', 'ziel')}
           ${kafel('kontakty', 'Dawno bez kontaktu', p.starzy_ile, 'klientów do kontaktu', 'tel', 'zolt')}</div>
-        <section class="card"><header><h2>Odezwij się do klientów</h2></header>
-          ${p.starzy.length ? p.starzy.map((k) => h`<div class="poz z-akcjami">${awatar(k.nazwa)}<div class="tresc">${linkKontakt(k.id, k.nazwa)}<small>${k.firma && k.firma !== k.nazwa && k.firma + ' · '}${temu(k.ostatni_kontakt)}</small></div>
-            <div class="akcje">${k.telefon && h`<a class="btn" data-variant="ghost" data-size="icon-sm" href="tel:${k.telefon.replace(/[^\d+]/g, '')}" aria-label="Zadzwoń: ${k.nazwa}" title="Zadzwoń">${ik('tel')}</a>`}
-            ${k.email && h`<a class="btn" data-variant="ghost" data-size="icon-sm" href="mailto:${k.email}" aria-label="Napisz: ${k.nazwa}" title="Napisz">${ik('mail')}</a>`}
-            <button class="btn" data-variant="outline" data-size="sm" data-odezwalem="${k.id}" data-nazwa="${k.nazwa}" title="Zapisz, że dziś rozmawialiście">Zapisz rozmowę</button>
-            <button class="btn" data-variant="outline" data-size="sm" data-odloz="${k.id}" title="Przypomnij za 30 dni">Później</button></div></div>`) : pusto('Ze wszystkimi klientami jesteś na bieżąco.')}</section>
         ${p.zalegle.length > 0 && h`<section class="card"><header><h2>Faktury po terminie <span class="szary">${p.zalegle.length}</span></h2><a class="btn" data-variant="outline" data-size="sm" href="#/faktury">Zobacz wszystkie</a></header>${p.zalegle.slice(0, 5).map((f) => faktura(f, true))}</section>`}
         <section class="card"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
           ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
-      <aside class="stos"><section class="card"><header><h2>Ostatnie rozmowy</h2></header>${p.rozmowy.length ? wpisy(p.rozmowy, true) : pusto('Tu pojawią się zapisane rozmowy i notatki.')}</section>
-        <section class="card"><header><h2>Zadania na dziś</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
-          ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section></aside>`;
+      <aside class="stos"><section class="card"><header><h2>Ostatnie rozmowy</h2></header>${p.rozmowy.length ? wpisy(p.rozmowy, true) : pusto('Tu pojawią się zapisane rozmowy i notatki.')}</section></aside>`;
   },
 
   async kontakty() {
@@ -1017,7 +1011,6 @@ app.addEventListener('click', (e) => {
   else if (d.mail) mailOdnowienia(d.mail).catch((x) => toast(x.message, 'error'));
   else if ('przeglad' in d) akcja(() => api('przeglad', 'POST'), (r) => (r.wyslano ? 'Wysłano przegląd na Twój e-mail' : 'Nic pilnego, mail nie był potrzebny'));
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
-  else if (d.odloz) akcja(() => api(`kontakty/${d.odloz}/odloz`, 'POST'), 'Przypomnę za 30 dni');
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');
   else if (d.odnow) {
     el.disabled = true;
