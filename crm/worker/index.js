@@ -258,7 +258,7 @@ const DO_ODEZWANIA = `FROM kontakty WHERE typ IN ('klient','byly') AND kontakt_c
 async function pulpit(env) {
   const d = dzis();
   const q = (sql, ...p) => env.DB.prepare(sql).bind(...p);
-  const [starzy, ile, zadania, odnowienia, szanse, aktywnosci] = await env.DB.batch([
+  const [starzy, ile, zadania, odnowienia, szanse, rozmowy] = await env.DB.batch([
     // Najpierw ci, o których wiemy, że milczymy najdłużej, potem bez daty
     q(`SELECT id, nazwa, firma, email, telefon, ostatni_kontakt ${DO_ODEZWANIA} ORDER BY ostatni_kontakt IS NULL, ostatni_kontakt, nazwa LIMIT 5`, d),
     q(`SELECT COUNT(*) AS n ${DO_ODEZWANIA}`, d),
@@ -267,7 +267,8 @@ async function pulpit(env) {
     q(`SELECT o.*, k.nazwa AS kontakt, k.firma FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id
        WHERE o.termin <= ? ORDER BY o.termin`, dzis(30)),
     q(`SELECT etap, COUNT(*) AS ile, SUM(wartosc) AS suma FROM szanse WHERE etap IN ('nowe','rozmowa','wycena') GROUP BY etap`),
-    q(`SELECT a.*, k.nazwa AS kontakt FROM aktywnosci a LEFT JOIN kontakty k ON k.id = a.kontakt_id ORDER BY a.id DESC LIMIT 5`),
+    // Tylko to, co Marcin sam zapisał. Zmiany etapów i odnowienia są na karcie klienta
+    q(`SELECT a.*, k.nazwa AS kontakt FROM aktywnosci a JOIN kontakty k ON k.id = a.kontakt_id WHERE a.typ IN ('kontakt','notatka') AND a.tresc <> 'Dodano kontakt' ORDER BY a.id DESC LIMIT 5`),
   ]);
   return {
     dzis: d,
@@ -276,7 +277,7 @@ async function pulpit(env) {
     zadania: zadania.results,
     odnowienia: odnowienia.results,
     szanse: szanse.results,
-    aktywnosci: aktywnosci.results,
+    rozmowy: rozmowy.results,
     zalegle: (await listaFaktur(env)).filter((f) => f.termin && f.termin < d && f.zaplacono < f.brutto && !f.korekta).reverse(),
   };
 }
