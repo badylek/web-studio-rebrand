@@ -709,9 +709,9 @@ const WIDOKI = {
         ${p.zalegle.length > 0 && h`<section class="card"><header><h2>Faktury po terminie <span class="szary">${p.zalegle.length}</span></h2><a class="btn" data-variant="outline" data-size="sm" href="#/faktury">Zobacz wszystkie</a></header>${p.zalegle.slice(0, 5).map((f) => faktura(f, true))}</section>`}
         <section class="card"><header><h2>Odnowienia w ciągu 30 dni</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="odnowienia" aria-label="Dodaj odnowienie">${ik('plus')}</button></header>
           ${p.odnowienia.length ? p.odnowienia.map(odnowienie) : pusto('Brak odnowień w najbliższych 30 dniach.')}</section></div>
-      <aside class="stos"><section class="card"><header><h2>Zadania na dziś</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
-          ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section>
-        <section class="card"><header><h2>Ostatnie aktywności</h2></header>${wpisy(p.aktywnosci, true)}</section></aside>`;
+      <aside class="stos"><section class="card"><header><h2>Ostatnie rozmowy</h2></header>${p.rozmowy.length ? wpisy(p.rozmowy, true) : pusto('Tu pojawią się zapisane rozmowy i notatki.')}</section>
+        <section class="card"><header><h2>Zadania na dziś</h2><button class="btn" data-variant="ghost" data-size="icon-sm" data-dodaj="zadania" aria-label="Dodaj zadanie">${ik('plus')}</button></header>
+          ${p.zadania.length ? p.zadania.map(zadanie) : pusto('Nic na dziś.')}</section></aside>`;
   },
 
   async kontakty() {

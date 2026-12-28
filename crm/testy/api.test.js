@@ -205,6 +205,10 @@ test('pulpit przypomina o dawnych klientach', async () => {
   await api(`kontakty/${k}/odezwalem`, 'POST', { notatka: 'Rozmowa o nowej stronie' });
   assert.ok(!(await nazwy()).includes('Dawny Klient'));
   assert.equal((await api('kontakty/' + k)).d.aktywnosci[0].tresc, 'Rozmowa o nowej stronie');
+  const { rozmowy } = (await api('pulpit')).d;
+  assert.equal(rozmowy[0].tresc, 'Rozmowa o nowej stronie');
+  assert.equal(rozmowy[0].kontakt, 'Dawny Klient');
+  assert.ok(rozmowy.every((a) => ['kontakt', 'notatka'].includes(a.typ) && a.tresc !== 'Dodano kontakt'));
 });
 
 test('zadania: zaległe widać na pulpicie, zrobione znikają', async () => {
