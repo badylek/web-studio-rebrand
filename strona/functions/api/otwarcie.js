@@ -6,6 +6,7 @@ const PROJEKTY = {
   'brzecki': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki)',
   'brzecki-1': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki), projekt 1',
   'brzecki-2': 'gabinet-brzecki.pl (lek. Krzysztof Brzęcki), projekt 2',
+  'bakalarz': 'specjalistaneurolog.pl (dr n. med. Marcin Bakalarz)',
 };
 
 export async function onRequestPost({ request, env }) {
