@@ -19,21 +19,15 @@
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !on) { on = true; step(); } else if (!e.isIntersecting) on = false; }).observe(svg);
   });
 
-  // Droga lekarza: tętnica wznosi się przez trzy lata, krwinki płyną wzdłuż linii
+  // Droga lekarza: cienka linia, którą powoli płyną krwinki
   {
-    const svg = document.getElementById('droga'), d = 'M-60 380C40 330 60 318 124 318S420 262 564 240S880 180 1005 132S1290 60 1440 -20';
-    svg.innerHTML = `<g fill="none"><path d="${d}" stroke="#8fc4ea" stroke-width="66"/><path d="${d}" stroke="#7d2f3c" stroke-width="46"/></g>`
-      + '<ellipse rx="10" ry="6.5" fill="#ff8d7c" stroke="#ffc0b3" stroke-width="2"/>'.repeat(54);
-    const line = svg.querySelector('path'), len = line.getTotalLength();
-    const pts = [...Array(301).keys()].map(i => line.getPointAtLength(len * i / 300));
-    const cells = [...svg.querySelectorAll('ellipse')].map((el, i) => ({ el, t: i / 54, lane: [-12, 3, 12, -5, 8][i % 5], v: .9 + i % 3 * .12 }));
-    const draw = c => {
-      const k = Math.min(c.t * 300, 299.99), i = k | 0, a = pts[i], b = pts[i + 1], f = k - i, g = Math.atan2(b.y - a.y, b.x - a.x);
-      c.el.setAttribute('transform', `translate(${(a.x + (b.x - a.x) * f - Math.sin(g) * c.lane).toFixed(1)} ${(a.y + (b.y - a.y) * f + Math.cos(g) * c.lane).toFixed(1)}) rotate(${(g * 57.3 + c.lane).toFixed(1)})`);
-    };
+    const svg = document.getElementById('droga'), n = 28;
+    svg.innerHTML = '<rect x="-10" y="5" width="1420" height="14" fill="#b5daf4"/>' + '<ellipse rx="5" ry="3.2" fill="#ff8d7c"/>'.repeat(n);
+    const cells = [...svg.querySelectorAll('ellipse')].map((el, i) => ({ el, x: i * 1420 / n, y: [10.5, 13.5, 12][i % 3], v: .35 + i % 3 * .06 }));
+    const draw = c => c.el.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y})`);
     cells.forEach(draw);
     let on = false;
-    const step = () => { if (!on) return; cells.forEach(c => { c.t = (c.t + c.v * .0007) % 1; draw(c); }); requestAnimationFrame(step); };
+    const step = () => { if (!on) return; cells.forEach(c => { c.x += c.v; if (c.x > 1410) c.x = -10; draw(c); }); requestAnimationFrame(step); };
     if (!calm) new IntersectionObserver(([e]) => { if (e.isIntersecting && !on) { on = true; step(); } else if (!e.isIntersecting) on = false; }).observe(svg);
   }
 
