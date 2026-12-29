@@ -59,7 +59,7 @@ Większość stron to HTML z makiet z inline style: zmieniasz tekst bezpośredni
 ## Realizacje (generator)
 
 - Strony `realizacje/wybuchy, all-pak, powrocisz-tu, andmore-travel, rzepecka-andrzejak` są **generowane**: treść w `narzedzia/realizacje_dane.py`, generator `narzedzia/realizacje.py` (`python narzedzia/realizacje.py`). Zmieniaj dane, nie wygenerowane pliki, bo generator je nadpisze.
-- `tur-trans-gapsa.astro` to wzór dla generatora, a `protex-poland.astro` jest zrobiony ręcznie: te dwa edytuje się bezpośrednio.
+- `tur-trans-gapsa.astro` to wzór dla generatora, a `protex-poland.astro` i `gabinet-brzecki.astro` (własny układ: suwak przed/po, droga pacjenta, kółka) są zrobione ręcznie: te trzy edytuje się bezpośrednio.
 - Nowe realizacje: **`narzedzia/INSTRUKCJA-REALIZACJE.md`**.
 
 ## Analityka i cookies
