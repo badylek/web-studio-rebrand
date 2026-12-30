@@ -1,0 +1,39 @@
+@keyframes rk-cyc{0%,4%{opacity:0;transform:translateY(18px) scale(.97)}8%,30%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-14px) scale(.97)}}
+.rk-ad{position:absolute;inset:0;opacity:0;animation:rk-cyc 12s ease infinite}
+.rk-ad.a2{animation-delay:4s}
+.rk-ad.a3{animation-delay:8s}
+.rk-ad.a1{opacity:1}
+@keyframes rk-up{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.rk-log{animation:rk-up 16s linear infinite}
+@keyframes rk-grow{from{transform:scaleX(.2)}}
+.rk-fn{transform-origin:center;animation:rk-grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+.rk-fn.f2{animation-delay:.15s}
+.rk-fn.f3{animation-delay:.3s}
+@keyframes rk-drop{0%{transform:translateY(-8px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(150px);opacity:0}}
+.rk-dot{animation:rk-drop 3s ease-in infinite}
+.rk-dot.d2{animation-delay:1s}
+.rk-dot.d3{animation-delay:2s}
+.rk-st{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.rk-st:hover{transform:translateX(8px);box-shadow:0 20px 40px rgba(21,26,82,.1)}
+.rk-pl{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.rk-pl:hover{transform:translateY(-6px);box-shadow:0 26px 50px rgba(21,26,82,.14)}
+@keyframes rk-fill{from{width:0}}
+.rk-bar{animation:rk-fill 2s cubic-bezier(.2,.8,.2,1) .3s both}
+@media (max-width:1000px) {
+  .rk-fun{grid-template-columns:1fr !important}
+  .rk-fun .rk-vis{display:none !important}
+  .rk-meas{grid-template-columns:1fr !important;padding:44px 24px !important}
+  .rk-case{grid-template-columns:1fr !important}
+  .rk-pls{grid-template-columns:1fr !important}
+  .rk-proc{grid-template-columns:1fr !important}
+  .rk-ads{height:430px !important}
+}
+@media (max-width:600px) {
+  .rk-st{grid-template-columns:auto 1fr !important;padding:18px !important}
+  .rk-st span:is(.s-kolko-33,.s-rzad-98,.s-tekst-151){display:none}
+  .rk-st .rk-tag{grid-column:1 / -1}
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-ad,.rk-log,.rk-fn,.rk-dot,.rk-bar{animation:none !important}
+  .rk-ad.a2,.rk-ad.a3{display:none}
+}

@@ -1,0 +1,20 @@
+:where(.p-realizacje-protex-poland) a:focus-visible,:where(.p-realizacje-protex-poland) summary:focus-visible,:where(.p-realizacje-protex-poland) button:focus-visible{outline:2px solid #d02424;outline-offset:3px}
+:where(.p-realizacje-protex-poland) .w-case .w-cs-frame,:where(.p-realizacje-protex-poland) .w-cs-frame{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+:where(.p-realizacje-protex-poland) .w-cs-frame:hover{transform:translateY(-6px)}
+@media (max-width:600px) {
+  :where(.p-realizacje-protex-poland) header .w-cta{flex:0 0 auto !important;font-size:0 !important;gap:0 !important;padding:6px !important}
+}
+.pr-paths{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pr-grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pr-proc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:1000px) {
+  :where(.p-realizacje-protex-poland) .re-zz,:where(.p-realizacje-protex-poland) .re-ch,:where(.p-realizacje-protex-poland) .re-two{grid-template-columns:1fr !important}
+  .pr-grid6{grid-template-columns:1fr 1fr !important}
+  .pr-proc{grid-template-columns:1fr 1fr !important}
+}
+@media (max-width:600px) {
+  :where(.p-realizacje-protex-poland) .re-grid,:where(.p-realizacje-protex-poland) .re-ben,:where(.p-realizacje-protex-poland) .re-facts,:where(.p-realizacje-protex-poland) .pr-paths,:where(.p-realizacje-protex-poland) .pr-grid6,:where(.p-realizacje-protex-poland) .pr-proc{grid-template-columns:1fr !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.p-realizacje-protex-poland) .re-bob,:where(.p-realizacje-protex-poland) .re-line{animation:none !important}
+}

@@ -22,8 +22,11 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | Baner cookies | `src/components/Cookies.astro` |
 | Pływający przycisk kontaktu (prawy dolny róg: telefon, Messenger, WhatsApp, formularz) | `src/components/KontaktSzybki.astro`; numery i linki w `firma.ts` (`whatsapp`, `messenger`); zdarzenia `kontakt_otwarty` i `kontakt_klik` (parametr `kanal`) |
 | `<head>`, tytuły, opisy, OG, schema, GTM i zgody | `src/layouts/Layout.astro` (tytuł i opis ustawia strona: `const title`, `const description`) |
+| Style: spis wszystkich plików CSS (jeden wspólny arkusz po buildzie) | `src/styles/main.css` |
 | Wspólne style, animacje, formularz | `src/styles/global.css` |
-| Wspólny wygląd podstron Aplikacje i Automatyzacje (hero, kafle, zakładki, kroki) | `src/styles/uslugi.css`, zakładki: `src/scripts/zakladki.ts` |
+| Style nagłówka, FAQ, cookies i przycisku kontaktu | `src/styles/komponenty.css` |
+| Style jednej podstrony (np. hero na głównej: `index.css`) | `src/styles/strony/<strona>.css`; wspólne dla wielu podstron: `podstrony.css`, `miasta.css`; Aplikacje i Automatyzacje: `uslugi.css`, zakładki: `src/scripts/zakladki.ts` |
+| Styl pojedynczego elementu (klasy `s-*`) | `src/styles/elementy.css` |
 | Działanie formularza w przeglądarce (komunikaty, panel „Dziękuję”) | `src/scripts/formularz.ts` |
 | Wysyłka maila z formularza | `functions/api/kontakt.js` (Resend; zmienne w Cloudflare: `RESEND_API_KEY`, `KONTAKT_TO`, `KONTAKT_FROM`) |
 | Przekierowania starych adresów (301) | `public/_redirects` |
@@ -54,7 +57,9 @@ Czytaj razem z `../CLAUDE.md` (zasady treści i wyglądu).
 | `polityka-prywatnosci.astro` | `/polityka-prywatnosci` (z sekcją `#cookies`) |
 | `404.astro` | strona błędu |
 
-Większość stron to HTML z makiet z inline style: zmieniasz tekst bezpośrednio w pliku. Szukaj po treści (Ctrl+F), nie przebudowuj układu.
+Większość stron to HTML z makiet: zmieniasz tekst bezpośrednio w pliku. Szukaj po treści (Ctrl+F), nie przebudowuj układu.
+
+**Bez stylów inline.** Nie dodawaj `style="..."` ani `<style>` w plikach stron. Nowe style pisz w `src/styles/`. Jeśli wklejasz kod z makiety ze stylami inline, uruchom `node narzedzia/style-do-klas.mjs`: zamieni je na klasy. Wyjątek: zmienne `style={`--i:${i}`}` w pętlach. Klasa `s-*` bywa użyta w wielu miejscach, więc przed zmianą sprawdź gdzie albo nadaj elementowi własną klasę.
 
 ## Realizacje (generator)
 

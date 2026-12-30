@@ -150,11 +150,11 @@ footer .w-nl:hover,footer .w-nl:focus-visible{color:#ffffff !important;opacity:1
 .w-dd:hover .w-dd-p .w-dd-i:nth-child(2){transition-delay:.05s,.05s,0s}.w-dd:hover .w-dd-p .w-dd-i:nth-child(3){transition-delay:.1s,.1s,0s}
 .w-dd-i>span:first-child{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.w-dd-i:hover>span:first-child{transform:rotate(-8deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.w-roll>span,.w-roll::after,.w-dd-p .w-dd-i{transition:none}}
-@media (max-width:600px){.w-btn[style*="font-size: 46px"]{font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important;white-space:nowrap}}
+@media (max-width:600px){.w-btn:is(.s-przycisk-1,.s-tekst-141,.s-tytul-14){font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important;white-space:nowrap}}
 #formularz{scroll-margin-top:24px}
 /* Nagłówek na telefonie: logo, przycisk i menu muszą się zmieścić także na 360 px */
 @media (max-width:600px){header#top{gap:10px !important;padding:18px 16px !important}header#top .w-cta{margin-left:auto}header#top>a:first-child{flex:0 1 auto;min-width:0}}
 @media (max-width:400px){header#top>a:first-child svg{height:26px !important}}
 /* Granatowe boksy z paddingiem 72/64 px (np. „Jeden kontakt”): na telefonie mniejszy padding, kolumny nie wychodzą poza boks */
 .w-split>*,.mi-split>*{min-width:0}
-@media (max-width:600px){[style*="padding: 72px 64px"]{padding:40px 22px !important}}
+@media (max-width:600px){:is(.s-karta-127,.s-karta-202,.s-karta-61){padding:40px 22px !important}}

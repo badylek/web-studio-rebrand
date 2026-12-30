@@ -9,19 +9,19 @@ const aktualizacja = '13 grudnia 2026';
 ---
 <Layout title={title} description={description}>
 <Header />
-<section style="max-width: 1240px; margin: 0 auto; padding: 0 24px">
-<div style="position: relative; overflow: hidden; border-radius: 32px; background: #f1f2f7; padding: 28px 64px 64px" class="pp-hero">
-<span aria-hidden="true" style="position: absolute; right: -160px; top: -140px; width: 520px; height: 520px; border-radius: 50%; background: #dcdfec"></span>
-<nav aria-label="Okruszki" style="position: relative; z-index: 1; font-size: 13px; font-weight: 600; color: #4a4f6e; margin-bottom: 36px"><a class="w-nl" href="/" style="text-decoration: none">Strona główna</a> <span aria-hidden="true" style="margin: 0 6px; color: #9aa0bd">/</span> <span aria-current="page" style="color: #151a52">Polityka prywatności</span></nav>
-<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; max-width: 760px">
-<span style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4a4f6e"><span aria-hidden="true" style="width: 26px; height: 2px; background: #d02424"></span>Dane osobowe i cookies</span>
-<h1 class="w-h1" style="margin: 0; font-size: 50px; line-height: 1.07; font-weight: 800; letter-spacing: -0.035em">Polityka prywatności <span style="color: #d02424">i plików cookies</span></h1>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4f6e">Tu znajdziesz, kto odpowiada za Twoje dane, po co je wykorzystuję, komu je powierzam, jak długo je przechowuję i jakie masz prawa. Ostatnia aktualizacja: {aktualizacja}.</p>
+<section class="s-sekcja-5">
+<div class="pp-hero s-karta-68">
+<span aria-hidden="true" class="s-kolko-48"></span>
+<nav aria-label="Okruszki" class="s-tekst-101"><a class="w-nl s-link-10" href="/">Strona główna</a> <span aria-hidden="true" class="s-tekst-19">/</span> <span aria-current="page" class="s-tekst-20">Polityka prywatności</span></nav>
+<div class="s-kolumna-40">
+<span class="s-rzad-2"><span aria-hidden="true" class="s-blok-1"></span>Dane osobowe i cookies</span>
+<h1 class="w-h1 s-tytul-13">Polityka prywatności <span class="s-tekst-21">i plików cookies</span></h1>
+<p class="s-tekst-58">Tu znajdziesz, kto odpowiada za Twoje dane, po co je wykorzystuję, komu je powierzam, jak długo je przechowuję i jakie masz prawa. Ostatnia aktualizacja: {aktualizacja}.</p>
 </div>
 </div>
 </section>
 
-<section class="pp" style="max-width: 860px; margin: 0 auto; padding: 72px 24px 24px">
+<section class="pp s-sekcja-21">
 
 <h2>1. Administrator danych</h2>
 <p>Administratorem Twoich danych osobowych jest <strong>{firma.nazwaPrawna}</strong>, NIP {firma.nip}, z siedzibą w Turku (dalej: „ja”). We wszystkich sprawach dotyczących danych osobowych napisz na <a href={`mailto:${firma.email}`}>{firma.email}</a> albo zadzwoń: <a href="tel:+48603579545">603 579 545</a>.</p>
@@ -80,25 +80,6 @@ const aktualizacja = '13 grudnia 2026';
 <h2>8. Zmiany polityki</h2>
 <p>Gdy zmienią się narzędzia na stronie albo przepisy, zaktualizuję ten dokument. Data ostatniej zmiany jest podana na górze strony.</p>
 </section>
-<div style="height: 48px"></div>
+<div class="s-blok-57"></div>
 <Footer />
 </Layout>
-
-<style is:global>
-.pp{display:flex;flex-direction:column;gap:18px;color:#151a52}
-.pp h2{margin:28px 0 0;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;scroll-margin-top:120px}
-.pp h2:first-child{margin-top:0}
-.pp p,.pp li{margin:0;font-size:16px;line-height:1.7;color:#4a4f6e}
-.pp ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-.pp b,.pp strong{color:#151a52}
-.pp a{color:#d02424;font-weight:700;text-underline-offset:3px}
-.pp code{font-size:13px;padding:2px 6px;border-radius:6px;background:#f1f2f7;color:#151a52}
-.pp-tab{display:flex;flex-direction:column;border:1px solid #e3e5ee;border-radius:20px;overflow:hidden}
-.pp-tab>div{display:grid;grid-template-columns:1fr 1.3fr 2fr;gap:16px;padding:16px 20px;border-top:1px solid #e3e5ee;font-size:14px;line-height:1.6;color:#4a4f6e}
-.pp-tab3>div{grid-template-columns:1fr 2.4fr 1fr}
-.pp-tab>div:first-child{border-top:0}
-.pp-th{background:#f1f2f7;font-size:11px !important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#151a52 !important}
-.pp-btn{display:inline-flex;font-family:inherit;align-items:center;min-height:40px;margin-left:6px;padding:0 18px;border-radius:40px;border:2px solid #151a52;background:#151a52;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.pp-btn:hover{background:#d02424;border-color:#d02424}
-@media (max-width:760px){.pp-hero{padding:24px !important}.pp-tab>div,.pp-tab3>div{grid-template-columns:1fr;gap:4px}.pp-th{display:none !important}}
-</style>

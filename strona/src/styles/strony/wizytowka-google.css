@@ -1,0 +1,39 @@
+@keyframes gb-drop{0%{transform:translateY(-40px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none;opacity:1}}
+.gb-pin{animation:gb-drop .9s cubic-bezier(.2,.8,.2,1) both}
+.gb-pin.p2{animation-delay:.25s}
+.gb-pin.p3{animation-delay:.5s}
+.gb-pin.p4{animation-delay:.75s}
+@keyframes gb-ring{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2.4);opacity:0}}
+.gb-ring{animation:gb-ring 2.2s ease-out infinite}
+@keyframes gb-tap{0%,70%,100%{transform:none;box-shadow:none}78%{transform:scale(.94);box-shadow:0 0 0 6px rgba(208,36,36,.18)}}
+.gb-tap{animation:gb-tap 4s ease infinite}
+.gb-tap.t2{animation-delay:1.3s}
+.gb-tap.t3{animation-delay:2.6s}
+@keyframes gb-count{from{opacity:0;transform:translateY(16px)}}
+.gb-num{animation:gb-count 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gb-fill{from{width:0}}
+.gb-bar{animation:gb-fill 2s cubic-bezier(.2,.8,.2,1) .3s both}
+@keyframes gb-tick{0%,10%{transform:scale(0)}20%,100%{transform:none}}
+.gb-ok{animation:gb-tick 6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gb-pr{from{width:30%}}
+.gb-prog{animation:gb-pr 3.4s cubic-bezier(.3,.7,.3,1) .3s both}
+.gb-post{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.gb-post:hover{transform:translateY(-8px) rotate(0deg) !important;box-shadow:0 30px 56px rgba(21,26,82,.16)}
+.gb-ex{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.gb-ex:hover{transform:translateY(-6px);box-shadow:0 24px 46px rgba(21,26,82,.12)}
+@media (max-width:1000px) {
+  .gb-kpi{grid-template-columns:1fr 1fr !important}
+  .gb-split{grid-template-columns:1fr !important}
+  .gb-exs{grid-template-columns:1fr 1fr !important}
+  .gb-posts{grid-template-columns:1fr !important}
+  .gb-posts>*{transform:none !important}
+  .gb-stats{padding:44px 24px !important}
+}
+@media (max-width:600px) {
+  .gb-exs{grid-template-columns:1fr !important}
+  .gb-kpi .gb-big{font-size:28px !important;white-space:nowrap}
+  .gb-kpi>div{padding:18px !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-pin,.gb-ring,.gb-tap,.gb-num,.gb-bar,.gb-ok,.gb-prog{animation:none !important}
+}

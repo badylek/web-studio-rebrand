@@ -41,7 +41,7 @@ Zrób **po jednej realizacji naraz**: dane, generator, build, sprawdzenie. Dopie
 3. **Dopisz firmę do `MINI`** w `realizacje.py` (ten sam format co inne wpisy), żeby mogła się pojawiać w „Zobacz też”.
 4. **Uruchom** z folderu `strona`:
    ```
-   python narzedzia/realizacje.py
+   python narzedzia/realizacje.py   # na końcu sam zamienia style inline na klasy (potrzebny node i npm install)
    npm run build
    ```
    Build musi skończyć się bez błędów.
