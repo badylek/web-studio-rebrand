@@ -1,0 +1,4 @@
+.pr-eb{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4a4f6e}
+.pr-eb>span{width:26px;height:2px;background:#d02424}
+:where(.p-poradnik) .pr-kat{padding:5px 12px;border-radius:20px;background:#f1f2f7;color:#151a52;font-weight:800;font-size:12px}
+.pr-more{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#d02424}

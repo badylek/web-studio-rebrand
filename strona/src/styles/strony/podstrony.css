@@ -1,0 +1,160 @@
+@media (max-width:600px) {
+  :where(body:not(.p-aplikacje-dla-firm):not(.p-automatyzacje-ai):not(.p-kontakt):not(.p-opieka-nad-strona):not(.p-polityka-prywatnosci):not(.p-poradnik):not(.p-reklamy):not(.p-sklepy-internetowe):not(.p-strony-internetowe):not(.p-strony-wcag):not(.p-umow-rozmowe):not(.p-wizytowka-google):not(.p-poradnik-wpis)) .w-h1{font-size:36px !important}
+}
+@media (max-width:1000px) {
+  .w-bento{grid-template-columns:1fr !important}
+  .w-bento > *{grid-column:auto !important;grid-row:auto !important}
+  .w-bento-big{min-height:440px !important}
+  .w-bento-h{font-size:30px !important}
+}
+.w-chip{transition:background .2s,color .2s,border-color .2s;cursor:pointer}
+.w-chip:hover{border-color:#151a52 !important}
+.w-chip[aria-pressed="true"]{background:#151a52 !important;color:#ffffff !important;border-color:#151a52 !important}
+@media (max-width:1000px) {
+  :where(body:not(.p-umow-rozmowe)) .w-kh{grid-template-columns:1fr !important;padding:36px 24px !important}
+  .w-kh-form{padding:24px !important}
+  :where(body:not(.p-strony-wcag):not(.p-umow-rozmowe)) .w-kh-deco,:where(body:not(.p-strony-wcag):not(.p-umow-rozmowe)) .w-kh .w-f1{display:none !important}
+  .w-pad{padding:36px 24px !important}
+  :where(body:not(.p-index):not(.p-kontakt)) .w-steps{grid-template-columns:1fr !important}
+}
+@keyframes w-toast{0%{opacity:0;transform:translateY(18px) scale(.96)}5%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-14px) scale(.98)}}
+.w-t1,.w-t2,.w-t3{opacity:0;animation:w-toast 9s cubic-bezier(.2,.8,.2,1) infinite}
+.w-t2{animation-delay:3s}
+.w-t3{animation-delay:6s}
+@keyframes w-type{0%,8%{width:0}30%,100%{width:var(--w)}}
+.w-ty{display:block;height:9px;border-radius:5px;background:#cfd3e2;width:0;animation:w-type 6s steps(14) infinite}
+.w-ty2{animation-delay:.6s}
+.w-ty3{animation-delay:1.2s}
+@keyframes w-press{0%,40%{transform:none;background:#151a52}46%{transform:scale(.94);background:#d02424}52%,100%{transform:none;background:#d02424}}
+.w-send{animation:w-press 6s ease-in-out infinite}
+@keyframes w-arrive{0%,52%{opacity:0;transform:translateY(14px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
+.w-arr{animation:w-arrive 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes w-slot{0%,35%{background:#ffffff;color:#151a52;border-color:#e3e5ee}45%,100%{background:#d02424;color:#ffffff;border-color:#d02424}}
+.w-slot{animation:w-slot 5s ease-in-out infinite alternate}
+@keyframes w-rank{0%,30%{transform:translateY(58px)}55%,100%{transform:translateY(0)}}
+.w-rank{animation:w-rank 6s cubic-bezier(.6,0,.2,1) infinite alternate}
+@keyframes w-paid{0%,45%{opacity:0;transform:scale(.6)}55%,100%{opacity:1;transform:none}}
+.w-paid{animation:w-paid 5s cubic-bezier(.2,.8,.2,1) infinite alternate}
+@keyframes w-grow{from{width:0}}
+.w-gb{animation:w-grow 1.6s cubic-bezier(.2,.8,.2,1) both}
+.w-xp{display:flex;gap:14px;height:540px}
+.w-xp > a{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:26px;text-decoration:none;color:#151a52;background:#ffffff;border:1px solid #e3e5ee;transition:flex .7s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.w-xp > a:first-child{flex:2.8}
+.w-xp:hover > a{flex:1}
+.w-xp:hover > a:hover{flex:2.8;box-shadow:0 28px 50px rgba(21,26,82,.12)}
+.w-xp .w-xi{position:absolute;left:10px;right:10px;top:10px;height:52%;border-radius:18px;overflow:hidden;background:#f1f2f7;border:1px solid #e3e5ee}
+.w-xp img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),object-position 3s ease-in-out}
+.w-xp > a:hover img{transform:scale(1.03)}
+.w-xp .w-xd{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .5s;max-width:440px}
+.w-xp > a:first-child .w-xd{opacity:1;transform:none}
+.w-xp .w-go{display:none !important}
+.w-xp > a:first-child .w-go{display:inline-flex !important}
+.w-xp:hover > a .w-go{display:none !important}
+.w-xp:hover > a:hover .w-go{display:inline-flex !important}
+.w-xp:hover > a .w-xd{opacity:0;transform:translateY(12px)}
+.w-xp:hover > a:hover .w-xd{opacity:1;transform:none;transition-delay:.2s}
+.w-xt{white-space:normal}
+@keyframes w-cspin{to{transform:rotate(-360deg)}}
+.w-orb{animation:w-spin 60s linear infinite}
+.w-orb-l{animation:w-cspin 60s linear infinite}
+.w-orb:hover,.w-orb:hover .w-orb-l{animation-play-state:paused}
+.w-vs-row{transition:transform .3s}
+.w-vs-row:hover{transform:translateX(6px)}
+@media (max-width:1000px) {
+  .w-xp{flex-direction:column;height:auto}
+  .w-xp > a,.w-xp > a:first-child,.w-xp:hover > a,.w-xp:hover > a:hover{flex:none;height:auto}
+  .w-xp .w-xi{position:relative;left:auto;right:auto;top:auto;display:block;margin:10px;height:240px}
+  .w-xp .w-xb{position:relative !important;top:auto !important}
+  .w-xp .w-xd,.w-xp:hover > a .w-xd{opacity:1;transform:none}
+  .w-xp .w-go,.w-xp:hover > a .w-go{display:inline-flex !important}
+  .w-xt{white-space:normal}
+  .w-bnt{grid-template-columns:1fr !important}
+  .w-bnt > *{grid-column:auto !important;grid-row:auto !important}
+  .w-bph{min-height:380px !important}
+  .w-orbw{display:none !important}
+  .w-hubl{display:grid !important}
+  .w-vs{grid-template-columns:1fr !important}
+  .w-in{grid-template-columns:1fr !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-t1{opacity:1 !important}
+  .w-ty{width:var(--w) !important}
+}
+@media (max-width:600px) {
+  :where(body:not(.p-aplikacje-dla-firm):not(.p-automatyzacje-ai):not(.p-branze):not(.p-index):not(.p-strony-internetowe):not(.p-szkolenia)) .w-btn:is(.s-przycisk-1,.s-tytul-14,.s-tekst-141){font-size:30px !important;padding:0 30px !important;min-height:76px !important;gap:12px !important}
+  :where(.p-opieka-nad-strona, .p-sklepy-internetowe) footer span:is(.s-tekst-10,.s-tekst-52,.s-tekst-54){font-size:36px !important}
+}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.pr-card{display:flex;flex-direction:column;gap:14px;padding:30px;border-radius:28px;border:1px solid #e3e5ee;background:#fff;color:#151a52;text-decoration:none;transition:transform .25s,box-shadow .25s,border-color .25s}
+.pr-card:hover{transform:translateY(-4px);border-color:#151a52;box-shadow:0 24px 50px rgba(21,26,82,.12)}
+.pr-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;font-weight:600;color:#4a4f6e}
+.pr-t{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.015em}
+.pr-o{font-size:15px;line-height:1.6;color:#4a4f6e}
+@media (max-width:760px) {
+  .pr-hero{padding:24px !important}
+  .pr-grid{grid-template-columns:1fr}
+}
+@keyframes re-fl{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(var(--r))}}
+.re-fan{animation:re-fl 7s ease-in-out infinite}
+.re-fan.f2{animation-delay:-2.3s}
+.re-fan.f3{animation-delay:-4.6s}
+@keyframes re-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.re-bob{animation:re-bob 5s ease-in-out infinite}
+.re-bob.b2{animation-delay:-2.5s}
+.re-c{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s}
+.re-c:hover{transform:translateY(-6px);box-shadow:0 30px 56px rgba(21,26,82,.13);border-color:#cfd3e2}
+.re-c .w-img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.re-c:hover .w-img{transform:scale(1.045)}
+.re-c:hover .re-go{background:#d02424;color:#ffffff}
+.re-go{transition:background .3s,color .3s}
+.re-f input{position:absolute;opacity:0;pointer-events:none}
+.re-f label{cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.re-f label:hover{border-color:#151a52}
+.re-f:has(#rf-all:checked) label[for=rf-all],.re-f:has(#rf-st:checked) label[for=rf-st],.re-f:has(#rf-sk:checked) label[for=rf-sk],.re-f:has(#rf-med:checked) label[for=rf-med],.re-f:has(#rf-b2b:checked) label[for=rf-b2b],.re-f:has(#rf-in:checked) label[for=rf-in]{background:#151a52 !important;color:#ffffff !important;border-color:#151a52 !important}
+.re-f:has(#rf-st:checked) .re-c:not(.k-st),.re-f:has(#rf-sk:checked) .re-c:not(.k-sk),.re-f:has(#rf-med:checked) .re-c:not(.k-med),.re-f:has(#rf-b2b:checked) .re-c:not(.k-b2b),.re-f:has(#rf-in:checked) .re-c:not(.k-in){display:none !important}
+.re-out{transition:background .35s}
+.re-out:hover{background:#1f2566}
+@keyframes re-ar{0%,100%{translate:0 0}50%{translate:5px 0}}
+.re-arr{animation:re-ar 1.6s ease-in-out infinite}
+@keyframes re-grow{from{transform:scaleX(0)}}
+.re-line{transform-origin:left;animation:re-grow 1.6s cubic-bezier(.2,.8,.2,1) both}
+.re-step{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.re-step:hover{transform:translateY(-5px);box-shadow:0 24px 46px rgba(21,26,82,.1)}
+@media (max-width:1000px) {
+  .re-hero{grid-template-columns:1fr !important;padding:36px 24px 44px !important}
+  .re-fanbox{height:360px !important}
+  .re-grid{grid-template-columns:1fr 1fr !important}
+  .re-grid>.re-w{grid-column:span 2 !important}
+  :where(body:not(.p-realizacje-protex-poland)) .re-feat,:where(body:not(.p-realizacje-protex-poland)) .re-zz,:where(body:not(.p-realizacje-protex-poland)) .re-ch,:where(body:not(.p-realizacje-protex-poland)) .re-two{grid-template-columns:1fr !important}
+  .re-feat{padding:28px !important}
+  .re-zz>.re-zt{order:0 !important}
+  .re-zz>.re-zi{order:1 !important}
+  .re-facts{grid-template-columns:1fr 1fr !important}
+  .re-outs>a,.re-outs>div{grid-template-columns:1fr !important}
+  .re-ben{grid-template-columns:1fr 1fr !important}
+  .re-svc{grid-template-columns:1fr 1fr !important}
+  .re-svc>.re-svA{grid-row:auto !important;grid-column:span 2 !important}
+  .re-stick{position:static !important}
+  .re-zi div:is(.s-blok-15,.s-karta-32,.s-karta-91,.s-karta-93,.s-karta-94,.s-tekst-155,.s-kolko-66,.s-karta-192,.s-karta-226){margin-left:0 !important}
+  .re-fan.f1,.re-fan.f3{display:none !important}
+  .re-fan.f2{left:4% !important;right:4% !important;width:auto !important}
+}
+@media (max-width:600px) {
+  :where(body:not(.p-realizacje-protex-poland)) .re-grid{grid-template-columns:1fr !important}
+  .re-grid>.re-w{grid-column:auto !important}
+  .re-w .re-wi{grid-template-columns:1fr !important}
+  :where(body:not(.p-realizacje-protex-poland)) .re-ben,:where(body:not(.p-realizacje-protex-poland)) .re-facts,:where(body:not(.p-realizacje-protex-poland)) .re-stats,:where(body:not(.p-realizacje-protex-poland)) .re-svc{grid-template-columns:1fr !important}
+  .re-svc>*,.re-svc>.re-svA{grid-column:auto !important}
+  .re-fanbox{height:250px !important}
+  .re-chips{display:none !important}
+  .re-fan.f2{top:20px !important}
+  .re-wr{grid-template-columns:1fr !important;gap:6px !important}
+  :where(body:not(.p-aplikacje-dla-firm):not(.p-automatyzacje-ai):not(.p-branze):not(.p-index):not(.p-kontakt):not(.p-opieka-nad-strona):not(.p-reklamy):not(.p-sklepy-internetowe):not(.p-strony-internetowe):not(.p-strony-wcag):not(.p-szkolenia):not(.p-wizytowka-google):not(.p-poradnik-wpis)) h2:is(.s-tytul-2,.s-tytul-5,.s-tytul-7,.s-tytul-12,.s-tytul-18,.s-tytul-19,.s-tytul-20,.s-tytul-21,.s-tytul-22,.s-tytul-25,.s-tytul-27){font-size:32px !important}
+  .w-split span:is(.s-tekst-10,.s-tekst-52,.s-tekst-54){font-size:36px !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body:not(.p-realizacje-protex-poland)) .re-fan,:where(body:not(.p-realizacje-protex-poland)) .re-bob,:where(body:not(.p-realizacje-protex-poland)) .re-line{animation:none !important}
+}
+@media (max-width:600px) {
+  :where(.p-realizacje-protex-poland, .p-strony-wcag) header{gap:12px !important}
+}

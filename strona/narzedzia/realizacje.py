@@ -2,8 +2,9 @@
 import re, json, sys, html
 import os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'pages') + '/'
-T = open(ROOT + 'realizacje/tur-trans-gapsa.astro').read()
-R = open(ROOT + 'realizacje.astro').read()
+WZOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wzor') + '/'  # wzory ze stylami inline
+T = open(WZOR + 'tur-trans-gapsa.astro').read()
+R = open(WZOR + 'realizacje.astro').read()
 
 def esc(s):
     return s.replace('{', '&#123;').replace('}', '&#125;')
@@ -144,3 +145,6 @@ if __name__ == '__main__':
     from realizacje_dane import CASES
     for slug, c in CASES.items():
         page(slug, c)
+    # style inline ze wzoru -> klasy w src/styles/elementy.css
+    import subprocess
+    subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'style-do-klas.mjs')], check=True)

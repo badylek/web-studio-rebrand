@@ -1,0 +1,39 @@
+@keyframes op-draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+.op-line{stroke-dasharray:900;animation:op-draw 3.2s cubic-bezier(.3,.7,.3,1) .4s both}
+@keyframes op-tick{0%,15%{opacity:0;transform:scale(.4)}25%,100%{opacity:1;transform:none}}
+.op-ok{animation:op-tick 5s cubic-bezier(.2,.8,.2,1) both}
+.op-ok.k2{animation-delay:.35s}
+.op-ok.k3{animation-delay:.7s}
+.op-ok.k4{animation-delay:1.05s}
+.op-ok.k5{animation-delay:1.4s}
+@keyframes op-mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.op-mq{display:flex;gap:14px;width:max-content;animation:op-mq 46s linear infinite}
+.op-mq.rev{animation-direction:reverse;animation-duration:54s}
+.op-mqw:hover .op-mq{animation-play-state:paused}
+.op-stack{position:relative;height:540px;perspective:1400px}
+.op-ly{position:absolute;left:50%;width:360px;height:220px;margin-left:-180px;border-radius:28px;transform:rotateX(58deg) rotateZ(-38deg);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .5s;box-shadow:0 30px 50px rgba(21,26,82,.18)}
+.op-ly:hover,.op-ly:focus-visible{transform:rotateX(58deg) rotateZ(-38deg) translateZ(46px);box-shadow:0 60px 80px rgba(21,26,82,.25)}
+.op-row{transition:background .25s}
+.op-wrapL:has(.l1:hover) .r1,.op-wrapL:has(.l2:hover) .r2,.op-wrapL:has(.l3:hover) .r3,.op-wrapL:has(.l4:hover) .r4{background:#f1f2f7}
+@keyframes op-bar{0%{width:0}100%{width:100%}}
+.op-pb{animation:op-bar 2.4s cubic-bezier(.3,.7,.3,1) both}
+.op-pb.b2{animation-delay:1.4s}
+.op-pb.b3{animation-delay:2.8s}
+@keyframes op-chk{0%,40%{background:#2a3176}60%,100%{background:#d02424}}
+.op-ck{animation:op-chk 4.2s ease both}
+.op-ck.c2{animation-delay:1.4s}
+.op-ck.c3{animation-delay:2.8s}
+.op-card{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.op-card:hover{transform:translateY(-8px);box-shadow:0 26px 50px rgba(21,26,82,.12)}
+@media (max-width:1000px) {
+  .op-hero-vis{margin-top:12px}
+  .op-stackw{display:none !important}
+  .op-wp{grid-template-columns:1fr !important;padding:44px 24px !important}
+  .op-g3{grid-template-columns:1fr !important}
+  .op-g2{grid-template-columns:1fr !important}
+  .op-tk{grid-template-columns:1fr !important}
+  .op-photo{min-height:420px !important}
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-mq,.op-line,.op-ok,.op-pb,.op-ck{animation:none !important}
+}

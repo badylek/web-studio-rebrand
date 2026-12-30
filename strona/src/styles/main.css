@@ -1,0 +1,28 @@
+/* Jedyny arkusz strony: Layout.astro importuje ten plik, a build łączy i kompresuje całość do jednego pliku CSS.
+   Warstwy: "elementy" (klasy pojedynczych elementów) wygrywa z "baza"; reguły !important w "baza" działają jak dotąd. */
+@layer baza, elementy;
+@import './global.css' layer(baza);
+@import './komponenty.css' layer(baza);
+@import './strony/podstrony.css' layer(baza);
+@import './strony/404.css' layer(baza);
+@import './strony/uslugi.css' layer(baza);
+@import './strony/aplikacje-dla-firm.css' layer(baza);
+@import './strony/automatyzacje-ai.css' layer(baza);
+@import './strony/branze.css' layer(baza);
+@import './strony/index.css' layer(baza);
+@import './strony/opieka-nad-strona.css' layer(baza);
+@import './strony/polityka-prywatnosci.css' layer(baza);
+@import './strony/poradnik-wpis.css' layer(baza);
+@import './strony/poradnik.css' layer(baza);
+@import './strony/realizacje-gabinet-brzecki.css' layer(baza);
+@import './strony/realizacje-protex-poland.css' layer(baza);
+@import './strony/realizacje.css' layer(baza);
+@import './strony/reklamy.css' layer(baza);
+@import './strony/sklepy-internetowe.css' layer(baza);
+@import './strony/miasta.css' layer(baza);
+@import './strony/strony-internetowe.css' layer(baza);
+@import './strony/strony-wcag.css' layer(baza);
+@import './strony/szkolenia.css' layer(baza);
+@import './strony/umow-rozmowe.css' layer(baza);
+@import './strony/wizytowka-google.css' layer(baza);
+@import './elementy.css' layer(elementy);

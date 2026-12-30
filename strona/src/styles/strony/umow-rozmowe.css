@@ -1,0 +1,6 @@
+@media (max-width: 960px) {
+  .p-umow-rozmowe .ur-hero { grid-template-columns: 1fr !important; padding: 24px 20px 32px !important; }
+  .p-umow-rozmowe .ur-txt { position: relative !important; top: auto !important; }
+  .p-umow-rozmowe .ur-hero .w-h1 { font-size: 40px !important; }
+  .p-umow-rozmowe .ur-cal { height: 900px !important; }
+}
