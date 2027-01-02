@@ -6,6 +6,7 @@ svg.i { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor;
 .szary, .poz small, td small { color: var(--muted-foreground); }
 .pusto { color: var(--muted-foreground); padding-block: .5rem; }
 .po, .blad { color: var(--destructive); }
+.wgore { color: var(--ziel); }
 .blad:empty { display: none; }
 
 /* rama */
@@ -71,7 +72,7 @@ small .nazwa { font-weight: 400; }
 main.z-panelem { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; }
 .kafle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .kafel { gap: .375rem; padding-block: 1.25rem; --bok: 1.25rem; transition: background .15s; }
-.kafel:hover { background: var(--accent); }
+a.kafel:hover { background: var(--accent); }
 .kafel > span { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .ikona { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-lg); background: var(--t); color: var(--k); flex: none; }
 .ikona svg.i { width: 1.125rem; height: 1.125rem; }
@@ -79,6 +80,7 @@ main.z-panelem { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap
 
 /* listy */
 .zakl { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; min-height: 2.25rem; }
+.zakl.bez-dolu { margin-bottom: 0; }
 .zakl .tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .zakl [role=tab] { gap: .375rem; }
 .narz { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
@@ -187,7 +189,7 @@ details .poz { padding-block: .75rem; }
   .kol { scroll-snap-align: start; min-height: 40vh; }
   .poz.z-akcjami { flex-wrap: wrap; }
   .poz.z-akcjami .tresc { flex-basis: 70%; }
-  .kto > .akcje { margin: 0; width: 100%; }
+  .kto > .akcje { margin: 0; width: 100%; flex-wrap: wrap; }
   .licz { grid-template-columns: 1fr 1fr; }
   :is(.input:not([type=checkbox]), .select, .textarea, .szukaj input) { font-size: 16px; }
   /* tabela zmienia się w karty */
