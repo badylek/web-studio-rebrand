@@ -10,13 +10,18 @@
   <link rel="apple-touch-icon" href="/ikony/ikona-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/fonts/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/basecoat/basecoat.css">
   <link rel="stylesheet" href="/tokeny.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div id="app"></div>
-  <dialog id="okno"></dialog>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="okno" class="dialog"></dialog>
+  <dialog id="paleta" class="command-dialog" aria-label="Szybkie szukanie"><div class="command">
+    <header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-5-5"/></svg><input type="text" id="paleta-pole" role="combobox" placeholder="Klient, domena, serwer albo ekran" aria-label="Szukaj" aria-autocomplete="list" aria-expanded="true" aria-controls="paleta-lista" autocomplete="off" spellcheck="false"></header>
+    <div role="listbox" id="paleta-lista" aria-label="Wyniki" data-empty="Nic nie znaleziono."></div></div></dialog>
+  <div id="toaster" class="toaster" data-align="end" role="status"></div>
+  <script src="/basecoat/basecoat.js" defer></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>
