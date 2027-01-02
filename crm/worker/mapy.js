@@ -3,7 +3,7 @@
 export class BladMap extends Error {}
 
 export const GLEBOKOSC = 20;
-const POLSKA = 2616;
+const KRAJE = { PL: 2616, DE: 2276, AT: 2040, CZ: 2203 };
 
 async function szukaj(env, fraza, gdzie, ile) {
   const [login, haslo] = ['DATAFORSEO_LOGIN', 'DATAFORSEO_HASLO'].map((n) => (env[n] || '').trim());
@@ -40,12 +40,49 @@ const wizytowka = (x) => ({
   zamknieta: /closed/.test(x.work_hours?.current_status || ''),
 });
 
-export const znajdzFirme = async (env, nazwa) => (await szukaj(env, nazwa, { location_code: POLSKA }, 10)).slice(0, 5).map(wizytowka);
+export const znajdzFirme = async (env, nazwa) => (await szukaj(env, nazwa, { location_code: KRAJE.PL }, 10)).slice(0, 5).map(wizytowka);
+
+const cyfry = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '').slice(-9);
+const nazwaKlucz = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
+export const domenaZ = (adres) => {
+  try {
+    return new URL(adres).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+// Wizytówka z pliku Google nie ma miejsca w Mapach. Szukamy jej po nazwie i adresie, a potwierdza ją nazwa, telefon albo strona.
+async function znajdzMiejsce(env, w) {
+  const gdzie = { location_code: KRAJE[w.kraj] || KRAJE.PL };
+  // Google podaje czasem dzielnicę zamiast miasta (Weilimdorf, nie Stuttgart), wtedy zgadza się kod pocztowy
+  const kodPocztowy = w.adres.match(/\d{2}-?\d{3}/)?.[0];
+  const miasto = w.adres.split(',').pop().replace(/\d{2}-?\d{3}/, '').trim();
+  const zgodne = [
+    (x) => nazwaKlucz(x.nazwa) === nazwaKlucz(w.nazwa),
+    (x) => cyfry(w.telefon) && cyfry(x.telefon) === cyfry(w.telefon),
+    (x) => domenaZ(w.strona) && domenaZ(x.strona) === domenaZ(w.strona),
+  ];
+  for (const zapytanie of new Set([`${w.nazwa} ${w.adres}`.trim(), `${w.nazwa} ${miasto}`.trim()])) {
+    const l = (await szukaj(env, zapytanie, gdzie, 10)).map(wizytowka).filter((x) => !x.adres || !miasto || x.adres.toLowerCase().includes(miasto.toLowerCase()) || (kodPocztowy && x.adres.includes(kodPocztowy)));
+    for (const czy of zgodne) {
+      const x = l.find(czy);
+      if (x) return x;
+    }
+  }
+  return null;
+}
 
 // Pozycje szukamy z miejsca, w którym stoi firma, na obszarze mniej więcej miasta
 export async function zmierz(env, w, frazy) {
+  let miejsce = null;
+  if (!w.place_id) {
+    miejsce = await znajdzMiejsce(env, w);
+    if (!miejsce) return { pozycje: [], firma: null };
+    w = { ...w, place_id: miejsce.place_id, lat: miejsce.lat, lng: miejsce.lng };
+  }
   const gdzie = { location_coordinate: `${w.lat.toFixed(5)},${w.lng.toFixed(5)},13z` };
-  let firma = null;
+  let firma = miejsce;
   const pozycje = await Promise.all(
     frazy.map(async (fraza) => {
       const l = await szukaj(env, fraza, gdzie, GLEBOKOSC);

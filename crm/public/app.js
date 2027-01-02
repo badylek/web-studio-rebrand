@@ -669,12 +669,16 @@ function wynikWizytowki(w, pozycje, opinie) {
     zmiana: porownane.length ? srednia(porownane.map((f) => (f.przed.pozycja || POZA) - (f.teraz.pozycja || POZA))) : null,
     noweOpinie: o.przed ? o.teraz.ile - o.przed.ile : null,
     uwagi: [
+      w.stan === 'Zawieszony' && 'Google zawiesił wizytówkę, trzeba złożyć odwołanie',
+      w.stan === 'Nie opublikowano' && 'Wizytówka nie jest opublikowana, wymaga weryfikacji',
+      w.stan === 'Duplikat' && 'Google uznaje ją za duplikat innej wizytówki',
+      !w.stan && w.zmierzono && !w.place_id && 'Nie udało się znaleźć jej w Mapach Google, sprawdź nazwę',
       w.zamknieta && 'Google pokazuje firmę jako zamkniętą',
       !w.potwierdzona && 'Google nie pokazuje właściciela wizytówki, sprawdź weryfikację',
       !w.strona && 'Brak adresu strony',
       !w.telefon && 'Brak telefonu',
       !w.godziny && !w.zamknieta && 'Brak godzin otwarcia',
-      w.opinie < 10 && `Mało opinii (${w.opinie}), poproś klientów o kolejne`,
+      w.place_id && w.opinie < 10 && `Mało opinii (${w.opinie}), poproś klientów o kolejne`,
       w.ocena && w.ocena < 4.2 && `Niska ocena (${liczba(w.ocena)}), odpowiedz na słabsze opinie`,
       !frazy.length && 'Nie ma fraz do sprawdzania',
     ].filter(Boolean),
@@ -691,17 +695,67 @@ const ocena = (w) => (w.opinie ? h`<b>${liczba(w.ocena)}</b> <span class="szary"
 async function zmierzWizytowki(przycisk, ids) {
   przycisk.disabled = true;
   let gotowe = 0;
-  try {
-    for (const id of ids) {
-      przycisk.textContent = ids.length > 1 ? `Sprawdzam ${gotowe + 1} z ${ids.length}…` : 'Sprawdzam…';
-      await api(`wizytowki/${id}/pomiar`, 'POST');
+  const kolejka = [...ids];
+  const postep = () => (przycisk.textContent = ids.length > 1 ? `Sprawdzam ${gotowe} z ${ids.length}…` : 'Sprawdzam…');
+  const pracownik = async () => {
+    while (kolejka.length) {
+      await api(`wizytowki/${kolejka.shift()}/pomiar`, 'POST');
       gotowe++;
+      postep();
     }
+  };
+  postep();
+  try {
+    await Promise.all([1, 2, 3].map(pracownik));
     toast(ids.length > 1 ? `Sprawdzono wizytówek: ${gotowe}` : 'Sprawdzono pozycje i opinie');
   } catch (e) {
+    kolejka.length = 0;
     toast(e.message, 'error');
   }
   rysuj();
+}
+
+// Plik „Eksportuj” z business.google.com. Kolumnę „Frazy” można dopisać samemu.
+const ZLY_STAN = ['Zawieszony', 'Nie opublikowano', 'Duplikat'];
+function wizytowkiZPliku(tekst) {
+  const [nagl = [], ...w] = czytajCsv(tekst);
+  const k = (n) => nagl.indexOf(n);
+  if (k('Nazwa firmy') < 0) throw new Error('To nie jest plik z listą wizytówek. Potrzebny jest „Eksportuj” z business.google.com po polsku.');
+  const godziny = nagl.flatMap((n, i) => (/^Godziny otwarcia/.test(n) ? [i] : []));
+  return w.map((x) => {
+    const p = (n) => x[k(n)] || '';
+    const miasto = p('Miejscowość');
+    const kategoria = p('Kategoria podstawowa');
+    const stan = ZLY_STAN.find((s) => p('Stan') === s) || '';
+    return { nazwa: p('Nazwa firmy'), kod: p('Kod sklepu'), stan, miasto, adres: [p('Wiersz adresu 1'), `${p('Kod pocztowy')} ${miasto}`.trim()].filter(Boolean).join(', '), kraj: p('Kraj/region'), telefon: p('Podstawowy telefon'), strona: p('Witryna'), kategoria, godziny: godziny.some((i) => x[i]), frazy: k('Frazy') >= 0 ? p('Frazy') : stan ? '' : [kategoria, miasto && `${kategoria} ${miasto}`].filter(Boolean).join(', ') };
+  }).filter((x) => x.nazwa);
+}
+function wczytajWizytowki() {
+  let lista = [];
+  const form = pokazOkno(
+    'Wczytaj wizytówki z pliku Google',
+    h`<label class="field"><span class="label">Plik CSV z business.google.com</span><input class="input" type="file" name="plik" accept=".csv,text/csv" required></label>
+      <p class="szary">CRM sam dopasuje klientów po stronie, telefonie i nazwie. Wizytówki, które już są, tylko się odświeżą. W Google nic się nie zmieni.</p><div id="lista-wizytowek"></div>`,
+    h`<button class="btn" data-variant="outline" type="button" data-zamknij>Anuluj</button><button class="btn" type="submit">Wczytaj</button>`,
+    async (f) => {
+      const wybrane = lista.filter((_, i) => f.elements['w' + i].checked);
+      if (!wybrane.length) throw new Error('Zaznacz przynajmniej jedną wizytówkę');
+      const r = await api('wizytowki/plik', 'POST', { wiersze: wybrane });
+      return h`<p>Dodane: <b>${r.dodane}</b>, odświeżone: <b>${r.odswiezone}</b>, z klientem: <b>${wybrane.length - r.bez_klienta.length}</b>.</p>
+        ${r.bez_klienta.length > 0 && h`<p>Bez klienta zostały, wybierzesz go w zakładce „Bez klienta”:</p><ul class="lista">${r.bez_klienta.map((n) => h`<li>${n}</li>`)}</ul>`}`;
+    }
+  );
+  form.elements.plik.onchange = async (e) => {
+    $('.blad', form).textContent = '';
+    try {
+      lista = wizytowkiZPliku(await e.target.files[0].text());
+      $('#lista-wizytowek', form).innerHTML = h`<p class="szary">Znaleziono ${lista.length}. Odznacz te, których nie chcesz w CRM.</p>${lista.map((x, i) => h`<label class="zazn"><input class="input" type="checkbox" name="w${i}" ${x.stan === 'Duplikat' ? '' : 'checked'}><span>${x.nazwa} <span class="szary">${x.miasto}${x.stan && `, ${x.stan.toLowerCase()}`}</span></span></label>`)}`;
+    } catch (x) {
+      lista = [];
+      $('#lista-wizytowek', form).innerHTML = '';
+      $('.blad', form).textContent = x.message;
+    }
+  };
 }
 
 // Dwa kroki: lista nazw, potem wybór właściwych firm z Google
@@ -985,10 +1039,10 @@ const WIDOKI = {
     const grupuj = (l) => Map.groupBy(l, (x) => x.wizytowka_id);
     const [poz, op] = [grupuj(r.pozycje), grupuj(r.opinie)];
     const wszystkie = zapamietaj('wizytowki', r.lista).map((w) => ({ ...w, ...wynikWizytowki(w, poz.get(w.id) || [], op.get(w.id) || []) }));
-    const przyciski = h`${wszystkie.length > 0 && h`<button class="btn" data-variant="outline" data-zmierz="wszystkie">Sprawdź teraz</button>`}<button class="btn" data-nowe-wizytowki>${ik('plus')}Dodaj wizytówki</button>`;
+    const przyciski = h`${wszystkie.length > 0 && h`<button class="btn" data-variant="outline" data-zmierz="wszystkie">Sprawdź teraz</button>`}<button class="btn" data-variant="outline" data-plik-wizytowki>Z pliku Google</button><button class="btn" data-nowe-wizytowki>${ik('plus')}Dodaj</button>`;
     if (!wszystkie.length) return h`<div class="zakl"><h1>Wizytówki Google</h1><div class="akcje">${przyciski}</div></div>${pusto('Dodaj wizytówki, którymi zarządzasz. CRM raz w tygodniu sprawdzi ich pozycje w Mapach Google i opinie.')}`;
     const tab = stan.tab.wizytowki ?? '';
-    const filtry = { '': () => true, spadek: (w) => w.zmiana < 0, uwagi: (w) => w.uwagi.length > 0 };
+    const filtry = { '': () => true, spadek: (w) => w.zmiana < 0, uwagi: (w) => w.uwagi.length > 0, bez: (w) => !w.kontakt_id };
     const w = wszystkie.filter((x) => filtry[tab](x) && pasuje(x.nazwa, x.adres, x.kontakt, x.frazy.map((f) => f.fraza).join(' ')));
     const suma = (f) => wszystkie.reduce((s, x) => s + (f(x) || 0), 0);
     const ile = suma((x) => x.ile);
@@ -1000,10 +1054,10 @@ const WIDOKI = {
         ${kafel('W pierwszej trójce', ile ? `${suma((x) => x.top3)} z ${ile}` : 'brak danych', 'fraz w Mapach Google', 'ok', 'ziel')}
         ${kafel('Średnia pozycja', ile ? sredniaPoz(wazona('srednia')) : 'brak danych', zmianaMiejsc(wazona('zmiana')) || 'zmiana po kolejnym pomiarze', 'tablica', 'roz')}
         ${kafel('Opinie razem', suma((x) => x.opinie), wszystkie.some((x) => x.noweOpinie != null) ? `nowe w ostatnim miesiącu: ${suma((x) => x.noweOpinie)}` : 'przyrost po kolejnym pomiarze', 'ludzie', 'zolt')}</div>
-      <section>${zakladki('wizytowki', [['', 'Wszystkie', wszystkie.length], ['spadek', 'Spadły', wszystkie.filter(filtry.spadek).length], ['uwagi', 'Do poprawy', wszystkie.filter(filtry.uwagi).length]], '')}
+      <section>${zakladki('wizytowki', [['', 'Wszystkie', wszystkie.length], ['spadek', 'Spadły', wszystkie.filter(filtry.spadek).length], ['uwagi', 'Do poprawy', wszystkie.filter(filtry.uwagi).length], ['bez', 'Bez klienta', wszystkie.filter(filtry.bez).length]], '')}
         <div class="narz">${szukajka('Wizytówka, klient lub fraza')}</div>
       ${tabela(['Wizytówka', 'Klient', 'Opinie', 'W top 3', 'Średnia pozycja', 'Do poprawy'],
-        w.map((x) => [h`<a class="nazwa" href="#/wizytowka/${x.id}">${x.nazwa}</a><small>${x.adres}</small>`, linkKontakt(x.kontakt_id, x.kontakt),
+        w.map((x) => [h`<a class="nazwa" href="#/wizytowka/${x.id}">${x.nazwa}</a><small>${x.adres}</small>`, linkKontakt(x.kontakt_id, x.kontakt) || h`<button class="btn" data-variant="outline" data-size="sm" data-edytuj="wizytowki" data-id="${x.id}">Wybierz klienta</button>`,
           h`<span>${ocena(x)}${x.noweOpinie > 0 && h` <span class="wgore">+${x.noweOpinie}</span>`}</span>`,
           x.ile ? `${x.top3} z ${x.ile}` : '', x.ile ? h`<span><b>${sredniaPoz(x.srednia)}</b> ${zmianaMiejsc(x.zmiana)}</span>` : h`<span class="szary">bez pomiaru</span>`,
           x.uwagi.length ? h`<span title="${x.uwagi.join(', ')}">${x.uwagi.length}</span>` : '']),
@@ -1016,7 +1070,7 @@ const WIDOKI = {
     zapamietaj('wizytowki', [w]);
     const s = wynikWizytowki(w, r.pozycje, r.opinie);
     const wyzej = (p) => (p ? JSON.parse(p.wyzej).join(', ') : '');
-    const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.nazwa)}&query_place_id=${encodeURIComponent(w.place_id)}`;
+    const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${w.nazwa} ${w.adres}`)}${w.place_id ? `&query_place_id=${encodeURIComponent(w.place_id)}` : ''}`;
     const historia = [...new Set(r.pozycje.map((p) => p.dzien))].slice(-6);
     return h`<div class="stos"><section class="card"><div class="kto"><div><h1>${w.nazwa}</h1>${w.kontakt ? linkKontakt(w.kontakt_id, w.kontakt) : h`<span class="szary">Bez klienta</span>`}</div>
         <div class="akcje"><a class="btn" data-variant="outline" href="${mapa}" target="_blank" rel="noopener">Otwórz w Mapach</a><button class="btn" data-variant="outline" data-edytuj="wizytowki" data-id="${w.id}">${ik('edytuj')}Edytuj</button><button class="btn" data-zmierz="${w.id}">Sprawdź teraz</button></div></div>
@@ -1028,8 +1082,8 @@ const WIDOKI = {
           ...historia.slice(0, -1).reverse().map((d) => miejsce(r.pozycje.find((p) => p.dzien === d && p.fraza === f.fraza)))]),
         'Dodaj frazy przyciskiem „Edytuj”.')}<p class="szary uwaga">Pozycje w Mapach Google na telefonie, szukane z okolicy firmy. Klient szukający z innego miejsca może widzieć inną kolejność.</p></section>
       <div class="rekord"><section class="card"><header><h2>Do poprawy</h2></header>${s.uwagi.length ? s.uwagi.map((u) => h`<div class="poz"><div class="tresc">${u}</div><button class="btn" data-variant="outline" data-size="sm" data-zadanie-z="${u}" data-nazwa="${w.nazwa}" data-kontakt="${w.kontakt_id || ''}">Dodaj zadanie</button></div>`) : pusto('Podstawowe dane są uzupełnione.')}</section>
-        <section class="card"><header><h2>Link do wystawienia opinii</h2></header><p class="szary">Wyślij go zadowolonym klientom, otwiera od razu okno z gwiazdkami.</p>
-          <div class="akcje dane"><button class="btn" data-variant="outline" data-kopiuj="https://search.google.com/local/writereview?placeid=${w.place_id}">Skopiuj link</button></div></section></div></div>`;
+        ${w.place_id && h`<section class="card"><header><h2>Link do wystawienia opinii</h2></header><p class="szary">Wyślij go zadowolonym klientom, otwiera od razu okno z gwiazdkami.</p>
+          <div class="akcje dane"><button class="btn" data-variant="outline" data-kopiuj="https://search.google.com/local/writereview?placeid=${w.place_id}">Skopiuj link</button></div></section>`}</div></div>`;
   },
 
   async zadania() {
@@ -1188,7 +1242,8 @@ app.addEventListener('click', (e) => {
   else if (d.mail) mailOdnowienia(d.mail).catch((x) => toast(x.message, 'error'));
   else if ('przeglad' in d) akcja(() => api('przeglad', 'POST'), (r) => (r.wyslano ? 'Wysłano przegląd na Twój e-mail' : 'Nic pilnego, mail nie był potrzebny'));
   else if ('noweWizytowki' in d) dodajWizytowki();
-  else if (d.zmierz) zmierzWizytowki(el, d.zmierz === 'wszystkie' ? [...dane.wizytowki.keys()] : [d.zmierz]);
+  else if ('plikWizytowki' in d) wczytajWizytowki();
+  else if (d.zmierz) zmierzWizytowki(el, d.zmierz === 'wszystkie' ? [...dane.wizytowki.values()].filter((w) => !w.stan).map((w) => w.id) : [d.zmierz]);
   else if (d.zadanieZ) otworz('zadania', { tresc: `${d.nazwa}: ${d.zadanieZ}`, kontakt_id: d.kontakt, termin: dzis() });
   else if (d.kopiuj) navigator.clipboard.writeText(d.kopiuj).then(() => toast('Skopiowano link'), () => toast('Nie udało się skopiować', 'error'));
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);

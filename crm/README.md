@@ -72,6 +72,8 @@ Przycisk „Mail” przy usłudze układa treść do klienta, kopiuje ją i otwi
 
 Zakładka „Wizytówki” pokazuje wszystkie wizytówki razem: pozycje na wybrane frazy w Mapach Google, zmianę względem poprzedniego miesiąca, opinie i braki w danych. Cron sprawdza każdą raz w tygodniu, w nocy. „Sprawdź teraz” robi to od razu. Jedno zapytanie (fraza) kosztuje ok. 0,002 USD z konta DataForSEO.
 
+„Z pliku Google” wczytuje plik „Eksportuj” z business.google.com i dopasowuje klientów. Można w nim dopisać kolumnę „Frazy” (po przecinku). Zawieszonych, nieopublikowanych i duplikatów pomiar nie sprawdza.
+
 Sekrety: `DATAFORSEO_LOGIN` i `DATAFORSEO_HASLO` ze strony https://app.dataforseo.com/api-access (hasło do API jest inne niż do panelu).
 
 Wyświetleń, połączeń i tras tu nie ma. Daje je tylko Google Business Profile API, po zatwierdzeniu wniosku o dostęp.
