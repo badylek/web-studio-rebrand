@@ -425,6 +425,36 @@ test('wizytówki: dodanie, pomiar, opinie i cotygodniowy cron', async () => {
   assert.equal((await api('wizytowki')).d.pozycje.length, 1);
 });
 
+test('wizytówki z pliku Google: klienci, miejsce w Mapach, ponowne wczytanie', async () => {
+  const kontakt = async (d) => (await api('kontakty', 'POST', { typ: 'klient', ...d })).d.id;
+  const poTel = await kontakt({ nazwa: 'Ewa Telefon', telefon: '+48 601 602 603' });
+  const poNazwie = await kontakt({ nazwa: 'Adam Ślusarczyk' });
+  const poDomenie = await kontakt({ nazwa: 'Firma Domenowa' });
+  await api('odnowienia', 'POST', { kontakt_id: poDomenie, nazwa: 'domenowa.pl', rodzaj: 'domena', termin: dzis(200) });
+  const w = (nazwa, d = {}) => ({ nazwa, miasto: 'Turek', adres: 'Rynek 5, 62-700 Turek', frazy: 'ślusarz', ...d });
+  const plik = [w('Serwis', { telefon: '601 602 603', kod: '77' }), w('Warsztat Slusarczyk Adam'), w('Sklep', { strona: 'https://sklep.domenowa.pl/x' }), w('Nieznana', { stan: 'Zawieszony' })];
+  const r = (await api('wizytowki/plik', 'POST', { wiersze: plik })).d;
+  assert.deepEqual(r, { dodane: 4, odswiezone: 0, bez_klienta: ['Nieznana'] });
+  const lista = async () => Object.fromEntries((await api('wizytowki')).d.lista.map((x) => [x.nazwa, x]));
+  const l = await lista();
+  assert.deepEqual([l.Serwis.kontakt_id, l['Warsztat Slusarczyk Adam'].kontakt_id, l.Sklep.kontakt_id], [poTel, poNazwie, poDomenie]);
+
+  const m = (place_id, title, d = {}) => ({ type: 'maps_search', place_id, title, address: 'Rynek 5, 62-700 Turek', latitude: 52, longitude: 18.5, ...d });
+  const serwis = m('serwis', 'Serwis Inna Nazwa', { phone: '+48601602603', rating: { value: 5, votes_count: 3 } });
+  miejsca = { 'Serwis Rynek 5, 62-700 Turek': [m('obcy', 'Obcy'), serwis], ślusarz: [serwis] };
+  assert.deepEqual((await api(`wizytowki/${l.Serwis.id}/pomiar`, 'POST')).d, { ok: true, znaleziona: true });
+  const s = (await lista()).Serwis;
+  assert.deepEqual([s.place_id, s.opinie, s.lat], ['serwis', 3, 52]);
+  assert.equal((await api('wizytowki/' + s.id)).d.pozycje[0].pozycja, 1);
+  assert.deepEqual((await api(`wizytowki/${l.Sklep.id}/pomiar`, 'POST')).d, { ok: true, znaleziona: false });
+
+  await api('wizytowki/' + s.id, 'PUT', { frazy: 'moja fraza', kontakt_id: poNazwie });
+  plik[0] = { ...plik[0], nazwa: 'Serwis po zmianie' };
+  assert.deepEqual((await api('wizytowki/plik', 'POST', { wiersze: plik })).d, { dodane: 0, odswiezone: 4, bez_klienta: ['Nieznana'] });
+  const po = (await lista()).Serwis;
+  assert.deepEqual([po.frazy, po.kontakt_id, po.place_id], ['moja fraza', poNazwie, 'serwis']);
+});
+
 test('po 5 błędnych hasłach logowanie jest zablokowane', async () => {
   for (let i = 0; i < 5; i++) await api('zaloguj', 'POST', { haslo: 'zle' });
   assert.equal((await api('zaloguj', 'POST', { haslo: 'tajne-haslo' })).status, 429);

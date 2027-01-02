@@ -3,7 +3,7 @@
 import { BladHrd, domenyHrd } from './hrd.js';
 import { BladIfirma, faktury, fakturyZKwotami, kontrahenci } from './ifirma.js';
 import { BladMail, WARIANTY, mailOdnowienia, przegladDnia, wyslijDoMnie } from './mail.js';
-import { BladMap, zmierz, znajdzFirme } from './mapy.js';
+import { BladMap, domenaZ, zmierz, znajdzFirme } from './mapy.js';
 import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
@@ -524,13 +524,69 @@ async function kartaWizytowki(env, id) {
   return { wizytowka: { ...w, kontakt: kontakt.results[0]?.nazwa }, pozycje: pozycje.results.reverse(), opinie: opinie.results.reverse() };
 }
 
-const domenaZ = (adres) => {
-  try {
-    return new URL(adres).hostname.toLowerCase().replace(/^www\./, '');
-  } catch {
-    return '';
+// Do kogo należy wizytówka: po domenie strony, telefonie, domenie e-maila, a na końcu po nazwie. Gdy pasuje kilku klientów, wybiera Marcin.
+const WSPOLNE_SKRZYNKI = /^(gmail|googlemail|wp|o2|onet|op|interia|poczta|tlen|vp|autograf|buziaczek|outlook|hotmail|yahoo|icloud|me|t-online|gmx)\./;
+const slowa = (t) => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((s) => s.length > 2);
+const OGOLNE = new Set(slowa('firma usługi handel sklep gabinet biuro zakład przedsiębiorstwo spółka sp zoo phu fhu pphu turek koło konin uniejów polska lekarski lekarz centrum dr med lek oraz pokoje transport komornik sądowy przy sądzie rejonowym'));
+async function rozpoznajKlienta(env) {
+  const [k, d] = await env.DB.batch([
+    env.DB.prepare('SELECT id, nazwa, firma, email, telefon FROM kontakty WHERE nazwa <> ?').bind(DO_PRZYPISANIA),
+    env.DB.prepare("SELECT o.nazwa, o.kontakt_id FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id WHERE k.nazwa <> ? AND o.nazwa LIKE '%.%'").bind(DO_PRZYPISANIA),
+  ]);
+  const kontakty = k.results.map((x) => ({
+    id: x.id,
+    telefony: x.telefon.split(/[,;/]/).map(cyfry).filter((t) => t.length >= 9),
+    skrzynka: x.email.split('@')[1] || '',
+    nazwy: [x.nazwa, x.firma].map((t) => slowa(t).filter((s) => !OGOLNE.has(s))).filter((s) => s.length),
+  }));
+  const jeden = (ids) => (new Set(ids).size === 1 ? ids[0] : null);
+  return (w) => {
+    const domena = domenaZ(w.strona);
+    const nr = cyfry(w.telefon);
+    const s = new Set(slowa(w.nazwa));
+    const zDomeny = domena ? d.results.filter((o) => o.nazwa.trim().toLowerCase() === domena) : [];
+    const zPoddomeny = domena ? d.results.filter((o) => domena.endsWith('.' + o.nazwa.trim().toLowerCase())) : [];
+    return (
+      jeden(zDomeny.map((o) => o.kontakt_id)) ||
+      jeden(zPoddomeny.map((o) => o.kontakt_id)) ||
+      (nr.length >= 9 && jeden(kontakty.filter((x) => x.telefony.includes(nr)).map((x) => x.id))) ||
+      (domena && jeden(kontakty.filter((x) => x.skrzynka && !WSPOLNE_SKRZYNKI.test(x.skrzynka) && x.skrzynka === domena).map((x) => x.id))) ||
+      // Wszystkie znaczące słowa z nazwiska lub firmy, pojedyncze słowo tylko gdy jest długie
+      jeden(kontakty.filter((x) => x.nazwy.some((n) => (n.length > 1 || n[0].length > 5) && n.every((y) => s.has(y)))).map((x) => x.id)) ||
+      null
+    );
+  };
+}
+
+// Plik „Eksportuj” z business.google.com. Ponowne wczytanie odświeża dane, ale nie rusza klienta ani fraz.
+async function wczytajWizytowki(env, wiersze) {
+  if (!Array.isArray(wiersze) || !wiersze.length || wiersze.length > 300) throw new Blad('Wczytaj od 1 do 300 wizytówek naraz');
+  const { results: znane } = await env.DB.prepare('SELECT id, kod, nazwa, adres, kontakt_id FROM wizytowki').all();
+  const klient = await rozpoznajKlienta(env);
+  const klucz = (t) => slowa(t).join(' ');
+  const kroki = [];
+  const bez = [];
+  let dodane = 0;
+  for (const x of wiersze) {
+    const miasto = tekst(x?.miasto);
+    const dane = { ...przygotuj('wizytowki', { nazwa: x?.nazwa }, true), kod: tekst(x.kod, 60), adres: tekst(x.adres), kraj: tekst(x.kraj, 2).toUpperCase() || 'PL', strona: tekst(x.strona, 500), telefon: tekst(x.telefon, 60), kategoria: tekst(x.kategoria), godziny: FLAGA(x.godziny), stan: tekst(x.stan, 60) };
+    const stara =
+      znane.find((z) => dane.kod && z.kod === dane.kod) ||
+      znane.find((z) => !(z.kod && dane.kod) && klucz(z.nazwa) === klucz(dane.nazwa) && klucz(z.adres).includes(klucz(miasto)));
+    const kontakt_id = stara?.kontakt_id || klient(dane);
+    if (!kontakt_id) bez.push(dane.nazwa);
+    if (stara) {
+      znane.splice(znane.indexOf(stara), 1); // dwa wiersze z pliku nie mogą trafić w tę samą wizytówkę
+      const { nazwa, ...w } = dane;
+      kroki.push(zapisz(env, 'wizytowki', stara.id, { ...w, kontakt_id }));
+    } else {
+      dodane++;
+      kroki.push(wstaw(env, 'wizytowki', { id: crypto.randomUUID(), ...dane, kontakt_id, potwierdzona: 1, frazy: FRAZY(x.frazy) }));
+    }
   }
-};
+  await env.DB.batch(kroki);
+  return { dodane, odswiezone: wiersze.length - dodane, bez_klienta: bez };
+}
 
 async function dodajWizytowke(env, d) {
   const [lat, lng] = [Number(d.lat), Number(d.lng)];
@@ -552,10 +608,7 @@ async function dodajWizytowke(env, d) {
     potwierdzona: FLAGA(d.potwierdzona),
     zamknieta: FLAGA(d.zamknieta),
   };
-  // Klienta rozpoznajemy po domenie strony, którą ma w odnowieniach
-  const domena = domenaZ(w.strona);
-  const k = domena && (await env.DB.prepare("SELECT o.kontakt_id FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id WHERE o.rodzaj = 'domena' AND lower(trim(o.nazwa)) = ? AND k.nazwa <> ? LIMIT 1").bind(domena, DO_PRZYPISANIA).first());
-  if (k) w.kontakt_id = k.kontakt_id;
+  w.kontakt_id = (await rozpoznajKlienta(env))(w);
   await wstaw(env, 'wizytowki', w).run();
   return { id: w.id };
 }
@@ -564,12 +617,16 @@ async function pomiar(env, id) {
   const w = await wiersz(env, 'wizytowki', id);
   const d = dzis();
   await zapisz(env, 'wizytowki', id, { proba: d }).run();
-  const { pozycje, firma } = await zmierz(env, w, w.frazy.split('\n').filter(Boolean));
-  const kroki = pozycje.map((p) =>
+  const { pozycje, firma: znaleziona } = await zmierz(env, w, w.frazy.split('\n').filter(Boolean));
+  // To samo miejsce nie może mieć dwóch wpisów, np. gdy Google ma duplikat wizytówki
+  const zajete = znaleziona && !w.place_id && (await env.DB.prepare('SELECT 1 FROM wizytowki WHERE place_id = ?').bind(znaleziona.place_id).first());
+  const firma = zajete ? null : znaleziona;
+  const kroki = (zajete ? [] : pozycje).map((p) =>
     env.DB.prepare('INSERT OR REPLACE INTO pozycje (wizytowka_id, dzien, fraza, pozycja, wyzej) VALUES (?,?,?,?,?)').bind(id, d, p.fraza, p.pozycja, JSON.stringify(p.wyzej))
   );
   const nowe = { zmierzono: d };
   if (firma) {
+    if (!w.place_id) Object.assign(nowe, { place_id: firma.place_id, lat: firma.lat, lng: firma.lng });
     // Nazwę Marcin mógł skrócić, więc jej nie nadpisujemy
     for (const p of ['adres', 'strona', 'telefon', 'kategoria', 'ocena', 'opinie']) nowe[p] = firma[p];
     for (const p of ['godziny', 'potwierdzona', 'zamknieta']) nowe[p] = FLAGA(firma[p]);
@@ -583,7 +640,7 @@ async function pomiar(env, id) {
 async function pomiarTygodniowy(env) {
   if (!env.DATAFORSEO_LOGIN) return;
   const { results } = await env.DB.prepare(
-    `SELECT id FROM wizytowki WHERE (zmierzono IS NULL OR zmierzono <= ?) AND (proba IS NULL OR proba < ?) ORDER BY zmierzono IS NOT NULL, zmierzono LIMIT 2`
+    `SELECT id FROM wizytowki WHERE stan = '' AND (zmierzono IS NULL OR zmierzono <= ?) AND (proba IS NULL OR proba < ?) ORDER BY zmierzono IS NOT NULL, zmierzono LIMIT 2`
   )
     .bind(dzis(-POMIAR_CO_DNI), dzis())
     .all();
@@ -660,6 +717,7 @@ async function api(request, env, sciezka) {
       if (!nazwa) throw new Blad('Podaj nazwę firmy');
       return json(await znajdzFirme(env, nazwa));
     }
+    if (m === 'POST' && id === 'plik') return json(await wczytajWizytowki(env, (await dane()).wiersze));
     if (m === 'POST' && akcja === 'pomiar') return json(await pomiar(env, id));
   }
 
