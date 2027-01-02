@@ -18,6 +18,7 @@ const IKONY = {
   tablica: 'M3 3h18v18H3zM9 3v18M15 3v18M3 8h18',
   projekt: 'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   serwer: 'M3 4h18v7H3zM3 13h18v7H3zM7 7.5h.01M7 16.5h.01',
+  pinezka: 'M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
   glob: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
   odnow: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
   zadanie: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10',
@@ -155,6 +156,14 @@ const F = {
       ['termin', 'Termin', { typ: 'date' }],
       ['kontakt_id', 'Kontakt', { ref: 'kontakty' }],
       ['projekt_id', 'Projekt', { ref: 'projekty' }],
+    ],
+  },
+  wizytowki: {
+    nazwa: 'wizytówka',
+    pola: [
+      ['nazwa', 'Nazwa', { wym: 1 }],
+      ['kontakt_id', 'Klient', { ref: 'kontakty' }],
+      ['frazy', 'Frazy do sprawdzania, każda w osobnym wierszu (najwyżej 8)', { typ: 'dlugi' }],
     ],
   },
 };
@@ -328,7 +337,7 @@ async function formularz(tabela, w = {}) {
         await api(`${tabela}/${w.id}`, 'DELETE');
         okno.close();
         toast('Usunięto');
-        if (tabela === 'kontakty') location.hash = '#/kontakty';
+        if (tabela === 'kontakty' || tabela === 'wizytowki') location.hash = '#/' + tabela;
         rysuj();
       } catch (x) {
         $('.blad', form).textContent = x.message;
@@ -634,6 +643,121 @@ async function pobierzFaktury(przycisk) {
   rysuj();
 }
 
+// ---------- wizytówki Google ----------
+
+const MIESIAC = 28; // porównujemy z pomiarem sprzed co najmniej czterech tygodni
+const POZA = 21; // brak w pierwszej dwudziestce liczymy do średniej jako 21
+const srednia = (l) => (l.length ? l.reduce((s, x) => s + x, 0) / l.length : null);
+const liczba = (x) => x.toLocaleString('pl-PL', { maximumFractionDigits: 1 });
+
+// Ostatni pomiar i ten sprzed miesiąca. Nowa wizytówka porównuje się z najstarszym, jaki ma.
+function okres(pomiary) {
+  const teraz = pomiary.at(-1);
+  const przed = pomiary.filter((p) => dni(p.dzien) <= dni(teraz?.dzien) - MIESIAC).at(-1) || pomiary[0];
+  return { teraz, przed: przed === teraz ? null : przed };
+}
+function wynikWizytowki(w, pozycje, opinie) {
+  const frazy = w.frazy.split('\n').filter(Boolean).map((fraza) => ({ fraza, ...okres(pozycje.filter((p) => p.fraza === fraza)) }));
+  const zmierzone = frazy.filter((f) => f.teraz);
+  const porownane = zmierzone.filter((f) => f.przed);
+  const o = okres(opinie);
+  return {
+    frazy,
+    ile: zmierzone.length,
+    top3: zmierzone.filter((f) => f.teraz.pozycja && f.teraz.pozycja <= 3).length,
+    srednia: srednia(zmierzone.map((f) => f.teraz.pozycja || POZA)),
+    zmiana: porownane.length ? srednia(porownane.map((f) => (f.przed.pozycja || POZA) - (f.teraz.pozycja || POZA))) : null,
+    noweOpinie: o.przed ? o.teraz.ile - o.przed.ile : null,
+    uwagi: [
+      w.zamknieta && 'Google pokazuje firmę jako zamkniętą',
+      !w.potwierdzona && 'Google nie pokazuje właściciela wizytówki, sprawdź weryfikację',
+      !w.strona && 'Brak adresu strony',
+      !w.telefon && 'Brak telefonu',
+      !w.godziny && !w.zamknieta && 'Brak godzin otwarcia',
+      w.opinie < 10 && `Mało opinii (${w.opinie}), poproś klientów o kolejne`,
+      w.ocena && w.ocena < 4.2 && `Niska ocena (${liczba(w.ocena)}), odpowiedz na słabsze opinie`,
+      !frazy.length && 'Nie ma fraz do sprawdzania',
+    ].filter(Boolean),
+  };
+}
+const zmianaMiejsc = (n) => {
+  const r = n == null ? null : Math.round(n * 10) / 10;
+  return r == null ? '' : r === 0 ? h`<span class="szary">bez zmian</span>` : h`<span class="${r > 0 ? 'wgore' : 'po'}" title="W porównaniu z poprzednim miesiącem">${r > 0 ? '▲' : '▼'} ${liczba(Math.abs(r))}</span>`;
+};
+const sredniaPoz = (x) => (x >= POZA ? 'poza 20' : liczba(x));
+const miejsce = (p) => (!p ? '' : p.pozycja ? h`<b>${p.pozycja}</b>` : 'poza 20');
+const ocena = (w) => (w.opinie ? h`<b>${liczba(w.ocena)}</b> <span class="szary">(${w.opinie})</span>` : h`<span class="szary">brak</span>`);
+
+async function zmierzWizytowki(przycisk, ids) {
+  przycisk.disabled = true;
+  let gotowe = 0;
+  try {
+    for (const id of ids) {
+      przycisk.textContent = ids.length > 1 ? `Sprawdzam ${gotowe + 1} z ${ids.length}…` : 'Sprawdzam…';
+      await api(`wizytowki/${id}/pomiar`, 'POST');
+      gotowe++;
+    }
+    toast(ids.length > 1 ? `Sprawdzono wizytówek: ${gotowe}` : 'Sprawdzono pozycje i opinie');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+  rysuj();
+}
+
+// Dwa kroki: lista nazw, potem wybór właściwych firm z Google
+function dodajWizytowki() {
+  const wiersze = [];
+  const form = pokazOkno(
+    'Dodaj wizytówki',
+    h`${pole(['nazwy', 'Każda wizytówka w osobnym wierszu: nazwa i miasto', { typ: 'dlugi', wym: 1 }], {}, {})}
+      <p class="szary">Po kresce możesz dopisać frazy, np. Gabinet Nowak Turek | dentysta, stomatolog turek. Bez nich CRM weźmie kategorię z Google.</p>
+      <p class="szary" id="postep" role="status"></p>`,
+    h`<button class="btn" data-variant="outline" type="button" data-zamknij>Anuluj</button><button class="btn" type="submit">Szukaj w Google</button>`,
+    async (f) => {
+      const bledy = [];
+      let dodane = 0;
+      for (const [i, w] of wiersze.entries()) {
+        const v = f.elements['w' + i]?.value;
+        if (!v) continue;
+        try {
+          await api('wizytowki', 'POST', { ...w.firmy[v], frazy: w.frazy });
+          dodane++;
+        } catch (e) {
+          bledy.push(e.message);
+        }
+      }
+      if (dodane) toast(`Dodano wizytówek: ${dodane}`);
+      return bledy.length ? h`<p>Dodano: ${dodane}. Pominięto:</p><ul class="lista">${bledy.map((b) => h`<li>${b}</li>`)}</ul>` : null;
+    }
+  );
+  $('textarea', form).rows = 8;
+  const zapiszWybrane = form.onsubmit;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const b = $('[type=submit]', form);
+    const wpisane = form.elements.nazwy.value.split('\n').map((x) => x.split('|').map((y) => y.trim())).filter(([n]) => n);
+    if (!wpisane.length) return;
+    b.disabled = true;
+    $('.blad', form).textContent = '';
+    wiersze.length = 0;
+    try {
+      for (const [nazwa, frazy = ''] of wpisane) {
+        $('#postep', form).textContent = `Szukam ${wiersze.length + 1} z ${wpisane.length}: ${nazwa}`;
+        wiersze.push({ nazwa, frazy, firmy: await api('wizytowki/szukaj', 'POST', { nazwa }) });
+      }
+      $('.pola', form).innerHTML = h`<p class="szary">Sprawdź, czy to właściwe firmy.</p>${wiersze.map((w, i) => w.firmy.length
+        ? h`<label class="field"><span class="label">${w.nazwa}</span><select class="select" name="w${i}">${w.firmy.map((x, j) => h`<option value="${j}">${x.nazwa}, ${x.adres}</option>`)}<option value="">Pomiń</option></select></label>`
+        : h`<p>${w.nazwa}: <span class="po">nie znaleziono, spróbuj innej nazwy</span></p>`)}<p class="blad" role="alert"></p>`;
+      b.textContent = 'Dodaj wybrane';
+      form.onsubmit = zapiszWybrane;
+    } catch (x) {
+      $('.blad', form).textContent = x.message;
+      $('#postep', form).textContent = '';
+    }
+    b.disabled = false;
+  };
+}
+
 // ---------- widoki ----------
 
 const stan = { szukaj: '', tab: {} };
@@ -855,6 +979,59 @@ const WIDOKI = {
         tab === 'nie' ? 'Wszystko opłacone.' : 'Nic nie pasuje do wyszukiwania.')}</section>`;
   },
 
+  // Wszystkie wizytówki naraz: pozycje z Map, opinie i braki do uzupełnienia
+  async wizytowki() {
+    const r = await api('wizytowki');
+    const grupuj = (l) => Map.groupBy(l, (x) => x.wizytowka_id);
+    const [poz, op] = [grupuj(r.pozycje), grupuj(r.opinie)];
+    const wszystkie = zapamietaj('wizytowki', r.lista).map((w) => ({ ...w, ...wynikWizytowki(w, poz.get(w.id) || [], op.get(w.id) || []) }));
+    const przyciski = h`${wszystkie.length > 0 && h`<button class="btn" data-variant="outline" data-zmierz="wszystkie">Sprawdź teraz</button>`}<button class="btn" data-nowe-wizytowki>${ik('plus')}Dodaj wizytówki</button>`;
+    if (!wszystkie.length) return h`<div class="zakl"><h1>Wizytówki Google</h1><div class="akcje">${przyciski}</div></div>${pusto('Dodaj wizytówki, którymi zarządzasz. CRM raz w tygodniu sprawdzi ich pozycje w Mapach Google i opinie.')}`;
+    const tab = stan.tab.wizytowki ?? '';
+    const filtry = { '': () => true, spadek: (w) => w.zmiana < 0, uwagi: (w) => w.uwagi.length > 0 };
+    const w = wszystkie.filter((x) => filtry[tab](x) && pasuje(x.nazwa, x.adres, x.kontakt, x.frazy.map((f) => f.fraza).join(' ')));
+    const suma = (f) => wszystkie.reduce((s, x) => s + (f(x) || 0), 0);
+    const ile = suma((x) => x.ile);
+    const wazona = (pole) => { const l = wszystkie.filter((x) => x[pole] != null); const n = l.reduce((s, x) => s + x.ile, 0); return n ? l.reduce((s, x) => s + x[pole] * x.ile, 0) / n : null; };
+    const kafel = (n, v, op2, ikona, kolor) => h`<div class="card kafel"><span class="szary">${n}<i class="ikona ${kolor}">${ik(ikona)}</i></span><strong>${v}</strong><small class="szary">${op2}</small></div>`;
+    const ostatni = wszystkie.map((x) => x.zmierzono || '').sort().at(-1);
+    return h`<div class="stos"><div class="zakl bez-dolu"><h1>Wizytówki Google</h1><div class="akcje">${przyciski}</div></div>
+      <div class="kafle">${kafel('Wizytówki', wszystkie.length, ostatni ? `ostatni pomiar ${data(ostatni)}` : 'jeszcze bez pomiaru', 'pinezka', 'nieb')}
+        ${kafel('W pierwszej trójce', ile ? `${suma((x) => x.top3)} z ${ile}` : 'brak danych', 'fraz w Mapach Google', 'ok', 'ziel')}
+        ${kafel('Średnia pozycja', ile ? sredniaPoz(wazona('srednia')) : 'brak danych', zmianaMiejsc(wazona('zmiana')) || 'zmiana po kolejnym pomiarze', 'tablica', 'roz')}
+        ${kafel('Opinie razem', suma((x) => x.opinie), wszystkie.some((x) => x.noweOpinie != null) ? `nowe w ostatnim miesiącu: ${suma((x) => x.noweOpinie)}` : 'przyrost po kolejnym pomiarze', 'ludzie', 'zolt')}</div>
+      <section>${zakladki('wizytowki', [['', 'Wszystkie', wszystkie.length], ['spadek', 'Spadły', wszystkie.filter(filtry.spadek).length], ['uwagi', 'Do poprawy', wszystkie.filter(filtry.uwagi).length]], '')}
+        <div class="narz">${szukajka('Wizytówka, klient lub fraza')}</div>
+      ${tabela(['Wizytówka', 'Klient', 'Opinie', 'W top 3', 'Średnia pozycja', 'Do poprawy'],
+        w.map((x) => [h`<a class="nazwa" href="#/wizytowka/${x.id}">${x.nazwa}</a><small>${x.adres}</small>`, linkKontakt(x.kontakt_id, x.kontakt),
+          h`<span>${ocena(x)}${x.noweOpinie > 0 && h` <span class="wgore">+${x.noweOpinie}</span>`}</span>`,
+          x.ile ? `${x.top3} z ${x.ile}` : '', x.ile ? h`<span><b>${sredniaPoz(x.srednia)}</b> ${zmianaMiejsc(x.zmiana)}</span>` : h`<span class="szary">bez pomiaru</span>`,
+          x.uwagi.length ? h`<span title="${x.uwagi.join(', ')}">${x.uwagi.length}</span>` : '']),
+        'Nic tu nie ma.')}</section></div>`;
+  },
+
+  async wizytowka(id) {
+    const r = await api('wizytowki/' + id);
+    const w = r.wizytowka;
+    zapamietaj('wizytowki', [w]);
+    const s = wynikWizytowki(w, r.pozycje, r.opinie);
+    const wyzej = (p) => (p ? JSON.parse(p.wyzej).join(', ') : '');
+    const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.nazwa)}&query_place_id=${encodeURIComponent(w.place_id)}`;
+    const historia = [...new Set(r.pozycje.map((p) => p.dzien))].slice(-6);
+    return h`<div class="stos"><section class="card"><div class="kto"><div><h1>${w.nazwa}</h1>${w.kontakt ? linkKontakt(w.kontakt_id, w.kontakt) : h`<span class="szary">Bez klienta</span>`}</div>
+        <div class="akcje"><a class="btn" data-variant="outline" href="${mapa}" target="_blank" rel="noopener">Otwórz w Mapach</a><button class="btn" data-variant="outline" data-edytuj="wizytowki" data-id="${w.id}">${ik('edytuj')}Edytuj</button><button class="btn" data-zmierz="${w.id}">Sprawdź teraz</button></div></div>
+        <div class="meta"><span>${w.adres}</span>${w.telefon && h`<span>${ik('tel')}${w.telefon}</span>`}${w.strona && h`<a href="${adres(w.strona)}" target="_blank" rel="noopener noreferrer">${ik('glob')}${w.strona.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0]}</a>`}<span>${w.kategoria}</span></div>
+        <div class="licz"><div>Opinie<strong>${ocena(w)}</strong></div><div>Nowe opinie w miesiąc<strong>${s.noweOpinie ?? 'za wcześnie'}</strong></div><div>W pierwszej trójce<strong>${s.ile ? `${s.top3} z ${s.ile} fraz` : 'bez pomiaru'}</strong></div>
+          <div>Średnia pozycja<strong>${s.ile ? h`${sredniaPoz(s.srednia)} ${zmianaMiejsc(s.zmiana)}` : 'bez pomiaru'}</strong></div><div>Ostatni pomiar<strong>${data(w.zmierzono) || 'jeszcze nie'}</strong></div></div></section>
+      <section>${tabela(['Fraza', 'Pozycja', 'Zmiana', 'Kto jest wyżej', ...historia.slice(0, -1).reverse().map((d) => data(d).slice(0, 5))],
+        s.frazy.map((f) => [f.fraza, miejsce(f.teraz) || h`<span class="szary">bez pomiaru</span>`, f.przed && f.teraz ? zmianaMiejsc((f.przed.pozycja || POZA) - (f.teraz.pozycja || POZA)) : '', wyzej(f.teraz),
+          ...historia.slice(0, -1).reverse().map((d) => miejsce(r.pozycje.find((p) => p.dzien === d && p.fraza === f.fraza)))]),
+        'Dodaj frazy przyciskiem „Edytuj”.')}<p class="szary uwaga">Pozycje w Mapach Google na telefonie, szukane z okolicy firmy. Klient szukający z innego miejsca może widzieć inną kolejność.</p></section>
+      <div class="rekord"><section class="card"><header><h2>Do poprawy</h2></header>${s.uwagi.length ? s.uwagi.map((u) => h`<div class="poz"><div class="tresc">${u}</div><button class="btn" data-variant="outline" data-size="sm" data-zadanie-z="${u}" data-nazwa="${w.nazwa}" data-kontakt="${w.kontakt_id || ''}">Dodaj zadanie</button></div>`) : pusto('Podstawowe dane są uzupełnione.')}</section>
+        <section class="card"><header><h2>Link do wystawienia opinii</h2></header><p class="szary">Wyślij go zadowolonym klientom, otwiera od razu okno z gwiazdkami.</p>
+          <div class="akcje dane"><button class="btn" data-variant="outline" data-kopiuj="https://search.google.com/local/writereview?placeid=${w.place_id}">Skopiuj link</button></div></section></div></div>`;
+  },
+
   async zadania() {
     const l = zapamietaj('zadania', await api('zadania'));
     const tab = stan.tab.zadania ?? 'otwarte';
@@ -892,7 +1069,7 @@ const WIDOKI = {
   },
 };
 
-const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['serwery', 'Serwery', 'serwer'], ['odnowienia', 'Odnowienia', 'odnow'], ['faktury', 'Faktury', 'faktura'], ['zadania', 'Zadania', 'zadanie']];
+const MENU = [['pulpit', 'Pulpit', 'dom'], ['kontakty', 'Kontakty', 'ludzie'], ['szanse', 'Oferty', 'tablica'], ['projekty', 'Projekty', 'projekt'], ['domeny', 'Domeny', 'glob'], ['serwery', 'Serwery', 'serwer'], ['odnowienia', 'Odnowienia', 'odnow'], ['wizytowki', 'Wizytówki', 'pinezka'], ['faktury', 'Faktury', 'faktura'], ['zadania', 'Zadania', 'zadanie']];
 
 function rama() {
   const poz = ([k, n, i]) => h`<li><a href="#/${k}" data-m="${k}">${ik(i)}<span>${n}</span></a></li>`;
@@ -947,7 +1124,7 @@ async function rysuj() {
     const tab = $('.tablica')?.scrollLeft;
     $('main').innerHTML = html;
     $('main').className = w === 'pulpit' ? 'z-panelem' : '';
-    const m = { kontakt: 'kontakty', domena: 'domeny' }[w] || w;
+    const m = { kontakt: 'kontakty', domena: 'domeny', wizytowka: 'wizytowki' }[w] || w;
     $('#gdzie').textContent = MENU.find(([k]) => k === m)[1];
     if (tab && $('.tablica')) $('.tablica').scrollLeft = tab;
     document.querySelectorAll('nav [data-m]').forEach((a) => (a.dataset.m === m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -1010,6 +1187,10 @@ app.addEventListener('click', (e) => {
   else if ('terminy' in d) odswiezTerminy();
   else if (d.mail) mailOdnowienia(d.mail).catch((x) => toast(x.message, 'error'));
   else if ('przeglad' in d) akcja(() => api('przeglad', 'POST'), (r) => (r.wyslano ? 'Wysłano przegląd na Twój e-mail' : 'Nic pilnego, mail nie był potrzebny'));
+  else if ('noweWizytowki' in d) dodajWizytowki();
+  else if (d.zmierz) zmierzWizytowki(el, d.zmierz === 'wszystkie' ? [...dane.wizytowki.keys()] : [d.zmierz]);
+  else if (d.zadanieZ) otworz('zadania', { tresc: `${d.nazwa}: ${d.zadanieZ}`, kontakt_id: d.kontakt, termin: dzis() });
+  else if (d.kopiuj) navigator.clipboard.writeText(d.kopiuj).then(() => toast('Skopiowano link'), () => toast('Nie udało się skopiować', 'error'));
   else if (d.odezwalem) odezwalem(d.odezwalem, d.nazwa);
   else if (d.oplacone) akcja(() => api('odnowienia/' + d.oplacone, 'PUT', { oplacone: 1 }), 'Oznaczono jako opłacone');
   else if (d.odnow) {

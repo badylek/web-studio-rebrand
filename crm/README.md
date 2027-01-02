@@ -1,6 +1,6 @@
 # CRM web-studio.pl
 
-Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, domeny (te same wpisy co odnowienia, tylko prosta lista), serwery (hostingi z domenami, łączone po polu `serwer`), odnowienia usług, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
+Prosty CRM dla jednej osoby: pulpit, kontakty, oferty (tablica; w kodzie i bazie `szanse`), projekty, domeny (te same wpisy co odnowienia, tylko prosta lista), serwery (hostingi z domenami, łączone po polu `serwer`), odnowienia usług, wizytówki Google, zadania. Jeden Cloudflare Worker (API i panel) oraz baza D1, bez frameworka.
 
 ## Uruchomienie lokalnie
 
@@ -68,7 +68,15 @@ Wymaga sekretu `RESEND_API_KEY` w Workerze (klucz z resend.com, wystarczy „Sen
 
 Przycisk „Mail” przy usłudze układa treść do klienta, kopiuje ją i otwiera nową wiadomość w Gmailu. Treść wkleja się ręcznie, bo gdy jest w adresie, Gmail nie dodaje stopki. Worker nigdy nie wysyła niczego do klientów.
 
+## Wizytówki Google
 
+Zakładka „Wizytówki” pokazuje wszystkie wizytówki razem: pozycje na wybrane frazy w Mapach Google, zmianę względem poprzedniego miesiąca, opinie i braki w danych. Cron sprawdza każdą raz w tygodniu, w nocy. „Sprawdź teraz” robi to od razu. Jedno zapytanie (fraza) kosztuje ok. 0,002 USD z konta DataForSEO.
+
+Sekrety: `DATAFORSEO_LOGIN` i `DATAFORSEO_HASLO` ze strony https://app.dataforseo.com/api-access (hasło do API jest inne niż do panelu).
+
+Wyświetleń, połączeń i tras tu nie ma. Daje je tylko Google Business Profile API, po zatwierdzeniu wniosku o dostęp.
+
+## Bezpieczeństwo i kopie
 
 - Hasło jest w sekrecie Workera, po 5 błędnych próbach logowanie blokuje się na 15 minut, sesja trwa 60 dni.
 - Przycisk „Kopia danych” pobiera całą bazę jako JSON. Cloudflare D1 ma też własne przywracanie do punktu w czasie (Time Travel).
@@ -77,7 +85,7 @@ Przycisk „Mail” przy usłudze układa treść do klienta, kopiuje ją i otwi
 ## Pliki
 
 - `migrations/`: tabele i ich zmiany. Kwoty w groszach. Nowa kolumna = nowy plik z kolejnym numerem, wgranych plików nie zmieniaj.
-- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/mail.js`: treść maili. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców.
+- `worker/index.js`: API, logowanie, webhook. `worker/ifirma.js`: odczyt z iFirmy. `worker/mail.js`: treść maili. `worker/hrd.js` i `worker/ovh.js`: odczyt terminów od dostawców. `worker/mapy.js`: wizytówki z DataForSEO.
 - `public/app.js`, `public/style.css`: panel.
 - `DESIGN.md`, `public/tokeny.css`: zasady wyglądu (Basecoat, czyli shadcn/ui bez Reacta). Przeczytaj przed dodaniem ekranu.
 - `testy/api.test.js`: testy.

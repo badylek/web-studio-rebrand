@@ -24,6 +24,9 @@ let hrdDaty = { 'stara.pl': '2027-05-01 10:00:00', 'nowa.pl': '2027-06-01 10:00:
 let hrd;
 let ovh;
 let resend;
+let mapy;
+let miejsca = {};
+const mapyZapytania = [];
 const maile = [];
 let fakturyIfirma = [];
 let bezPrawa = false;
@@ -106,7 +109,18 @@ before(async () => {
     });
   });
   await new Promise((r) => resend.listen(0, '127.0.0.1', r));
-  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--var', 'RESEND_API_KEY:re_test', '--var', `RESEND_URL:http://127.0.0.1:${resend.address().port}/emails`, '--persist-to', katalog, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_API_LOGIN:jan', '--var', 'HRD_API_PASS:a&b', '--var', `HRD_API_HASH:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
+  mapy = createServer((req, res) => {
+    let b = '';
+    req.on('data', (d) => (b += d));
+    req.on('end', () => {
+      const [z] = JSON.parse(b);
+      mapyZapytania.push({ auth: req.headers.authorization, ...z });
+      const items = miejsca[z.keyword];
+      res.end(JSON.stringify({ status_code: 20000, tasks: [items ? { status_code: 20000, result: [{ items }] } : { status_code: 40102 }] }));
+    });
+  });
+  await new Promise((r) => mapy.listen(0, '127.0.0.1', r));
+  serwer = spawn(process.execPath, [wrangler, 'dev', '--port', PORT, '--var', 'RESEND_API_KEY:re_test', '--var', `RESEND_URL:http://127.0.0.1:${resend.address().port}/emails`, '--persist-to', katalog, '--var', 'DATAFORSEO_LOGIN:jan', '--var', 'DATAFORSEO_HASLO:tajne', '--var', `DATAFORSEO_URL:http://127.0.0.1:${mapy.address().port}`, '--var', 'HASLO:tajne-haslo', '--var', 'WEBHOOK_KLUCZ:test-klucz', '--var', 'IFIRMA_LOGIN:jan', '--var', `IFIRMA_KLUCZ:${IFIRMA_KLUCZ}`, '--var', `IFIRMA_URL:http://127.0.0.1:${ifirma.address().port}/iapi`, '--var', 'HRD_API_LOGIN:jan', '--var', 'HRD_API_PASS:a&b', '--var', `HRD_API_HASH:${HRD_KLUCZ}`, '--var', `HRD_ADRES:127.0.0.1:${hrd.address().port}`, '--var', 'OVH_APP_KEY:ak', '--var', 'OVH_APP_SECRET:as', '--var', 'OVH_CONSUMER_KEY:ck', '--var', `OVH_URL:http://127.0.0.1:${ovh.address().port}/1.0`], { cwd, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {
     if (await fetch(URL_ + '/api/pulpit').catch(() => null)) return;
     await new Promise((r) => setTimeout(r, 500));
@@ -119,6 +133,7 @@ after(async () => {
   hrd.close();
   ovh.close();
   resend.close();
+  mapy.close();
   serwer.kill();
   await koniec;
   rmSync(katalog, { recursive: true, force: true, maxRetries: 5 });
@@ -367,6 +382,47 @@ test('poranny mail: tylko o 7:00 i tylko do Marcina', async () => {
   assert.doesNotMatch(m.text, /odlegla\.pl/);
   assert.ok(!m.html.includes('<b>Poranny'));
   assert.deepEqual((await api('przeglad', 'POST')).d, { wyslano: true });
+});
+
+test('wizytówki: dodanie, pomiar, opinie i cotygodniowy cron', async () => {
+  const firma = (place_id, title, d = {}) => ({ type: 'maps_search', place_id, title, address: 'Rynek 1, Turek', latitude: 52.01, longitude: 18.5, category: 'Dentysta', ...d });
+  const moja = firma('moja', 'Gabinet Nowak', { url: 'https://www.gabinet-nowak.pl/?utm_source=google', is_claimed: true, work_hours: { current_status: 'temporarily_closed' }, rating: { value: 4.8, votes_count: 12 } });
+  miejsca = { 'nowak turek': [moja], dentysta: [firma('a', 'Konkurent A'), moja], stomatolog: [firma('a', 'Konkurent A')] };
+  const k = (await api('kontakty', 'POST', { nazwa: 'Jan Nowak', typ: 'klient' })).d.id;
+  await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'gabinet-nowak.pl', rodzaj: 'domena', termin: dzis(300) });
+
+  const [znaleziona] = (await api('wizytowki/szukaj', 'POST', { nazwa: 'nowak turek' })).d;
+  assert.equal(mapyZapytania.at(-1).auth, 'Basic ' + Buffer.from('jan:tajne').toString('base64'));
+  const { status, d } = await api('wizytowki', 'POST', { ...znaleziona, frazy: 'Dentysta, stomatolog, dentysta' });
+  assert.equal(status, 201);
+  assert.equal((await api('wizytowki', 'POST', znaleziona)).status, 409);
+  const karta = async () => (await api('wizytowki/' + d.id)).d;
+  assert.equal((await karta()).wizytowka.kontakt, 'Jan Nowak');
+  assert.equal((await karta()).wizytowka.zamknieta, 1);
+  assert.equal((await karta()).wizytowka.frazy, 'dentysta\nstomatolog');
+
+  assert.equal((await api(`wizytowki/${d.id}/pomiar`, 'POST')).status, 200);
+  assert.equal(mapyZapytania.at(-1).location_coordinate, '52.01000,18.50000,13z');
+  const r = await karta();
+  assert.deepEqual(r.pozycje.map((p) => [p.fraza, p.pozycja, JSON.parse(p.wyzej)]).sort(), [['dentysta', 2, ['Konkurent A']], ['stomatolog', null, ['Konkurent A']]]);
+  assert.deepEqual(r.opinie.map((o) => [o.ocena, o.ile]), [[4.8, 12]]);
+  const lista = (await api('wizytowki')).d;
+  assert.equal(lista.lista.length, 1);
+  assert.equal(lista.pozycje.length, 2);
+
+  // Cron mierzy tylko nowe i te sprzed tygodnia, a poranny mail wtedy nie wychodzi
+  const nowa = (await api('wizytowki', 'POST', { ...znaleziona, place_id: 'druga', frazy: '' })).d.id;
+  const ile = maile.length;
+  await fetch(`${URL_}/cdn-cgi/handler/scheduled?cron=${encodeURIComponent('*/5 2 * * *')}&time=${Date.parse('2026-12-28T06:00:00Z')}`);
+  const przed = mapyZapytania.length;
+  await fetch(`${URL_}/cdn-cgi/handler/scheduled?cron=${encodeURIComponent('*/5 2 * * *')}`);
+  assert.equal(mapyZapytania.length, przed);
+  assert.equal(maile.length, ile);
+  assert.equal((await api('wizytowki/' + nowa)).d.pozycje.length, 1);
+
+  assert.equal((await api('wizytowki/' + d.id, 'PUT', { frazy: '1,2,3,4,5,6,7,8,9' })).status, 400);
+  assert.equal((await api('wizytowki/' + d.id, 'DELETE')).status, 200);
+  assert.equal((await api('wizytowki')).d.pozycje.length, 1);
 });
 
 test('po 5 błędnych hasłach logowanie jest zablokowane', async () => {

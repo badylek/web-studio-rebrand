@@ -3,6 +3,7 @@
 import { BladHrd, domenyHrd } from './hrd.js';
 import { BladIfirma, faktury, fakturyZKwotami, kontrahenci } from './ifirma.js';
 import { BladMail, WARIANTY, mailOdnowienia, przegladDnia, wyslijDoMnie } from './mail.js';
+import { BladMap, zmierz, znajdzFirme } from './mapy.js';
 import { BladOvh, domenyOvh } from './ovh.js';
 
 const SESJA_DNI = 60;
@@ -95,6 +96,12 @@ const DATA = (v) => {
   return v;
 };
 const REF = (v) => v || null;
+const MAX_FRAZ = 8;
+const FRAZY = (v) => {
+  const l = [...new Set(tekst(v, 2000).toLowerCase().split(/[\n,;]/).map((f) => tekst(f.replace(/\s+/g, ' '), 80)).filter(Boolean))];
+  if (l.length > MAX_FRAZ) throw new Blad(`Najwyżej ${MAX_FRAZ} fraz na wizytówkę`);
+  return l.join('\n');
+};
 const Z = (...lista) => (v) => {
   if (!lista.includes(v)) throw new Blad('Nieprawidłowa wartość: ' + tekst(v, 40));
   return v;
@@ -121,6 +128,11 @@ const TABELE = {
     wymagane: { tresc: 'Wpisz treść zadania' },
     pola: { tresc: T(1000), termin: DATA, zrobione: FLAGA, kontakt_id: REF, projekt_id: REF },
   },
+  // Resztę danych wizytówki wpisuje pomiar z Google
+  wizytowki: {
+    wymagane: { nazwa: 'Podaj nazwę wizytówki' },
+    pola: { kontakt_id: REF, nazwa: T(), frazy: FRAZY },
+  },
 };
 
 const LISTY = {
@@ -130,6 +142,7 @@ const LISTY = {
   odnowienia: 'SELECT o.*, k.nazwa AS kontakt, k.firma FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id ORDER BY o.termin',
   zadania: `SELECT z.*, k.nazwa AS kontakt, p.nazwa AS projekt FROM zadania z LEFT JOIN kontakty k ON k.id = z.kontakt_id
             LEFT JOIN projekty p ON p.id = z.projekt_id ORDER BY z.zrobione, z.termin IS NULL, z.termin, z.utworzono DESC`,
+  wizytowki: 'SELECT w.*, k.nazwa AS kontakt FROM wizytowki w LEFT JOIN kontakty k ON k.id = w.kontakt_id ORDER BY w.nazwa COLLATE NOCASE',
 };
 
 function przygotuj(tabela, dane, nowy) {
@@ -485,8 +498,100 @@ async function odDostawcy(env, dostawca, rodzaj, { uslugi, nieudane }, dodawaj =
   return { dodane: dodawaj ? nowe.length : 0, obce: dodawaj ? 0 : nowe.length, zmienione, bez_zmian: uslugi.length - nowe.length - zmienione, nieudane: dodawaj ? nieudane : nieudane.filter((n) => znane.some((z) => z.nazwa.trim().toLowerCase() === n)) };
 }
 
+// ---------- wizytówki Google ----------
+
+const POMIAR_CO_DNI = 7;
+const CRON_WIZYTOWKI = '*/5 2 * * *'; // taki sam jak w wrangler.jsonc
+
+// Lista wszystkich wizytówek z historią ostatnich dwóch miesięcy, porównania liczy panel
+async function wizytowki(env) {
+  const [lista, pozycje, opinie] = await env.DB.batch([
+    env.DB.prepare(LISTY.wizytowki),
+    env.DB.prepare('SELECT wizytowka_id, dzien, fraza, pozycja FROM pozycje WHERE dzien >= ? ORDER BY dzien').bind(dzis(-70)),
+    env.DB.prepare('SELECT * FROM opinie WHERE dzien >= ? ORDER BY dzien').bind(dzis(-70)),
+  ]);
+  return { lista: lista.results, pozycje: pozycje.results, opinie: opinie.results };
+}
+
+async function kartaWizytowki(env, id) {
+  const w = await wiersz(env, 'wizytowki', id);
+  const q = (sql) => env.DB.prepare(sql).bind(id);
+  const [kontakt, pozycje, opinie] = await env.DB.batch([
+    q('SELECT k.id, k.nazwa FROM kontakty k JOIN wizytowki w ON w.kontakt_id = k.id WHERE w.id = ?'),
+    q('SELECT * FROM pozycje WHERE wizytowka_id = ? ORDER BY dzien DESC LIMIT 500'),
+    q('SELECT * FROM opinie WHERE wizytowka_id = ? ORDER BY dzien DESC LIMIT 60'),
+  ]);
+  return { wizytowka: { ...w, kontakt: kontakt.results[0]?.nazwa }, pozycje: pozycje.results.reverse(), opinie: opinie.results.reverse() };
+}
+
+const domenaZ = (adres) => {
+  try {
+    return new URL(adres).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+async function dodajWizytowke(env, d) {
+  const [lat, lng] = [Number(d.lat), Number(d.lng)];
+  if (!tekst(d.place_id) || !lat || !lng || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new Blad('Nieprawidłowe dane wizytówki');
+  if (await env.DB.prepare('SELECT 1 FROM wizytowki WHERE place_id = ?').bind(tekst(d.place_id)).first()) throw new Blad(`Ta wizytówka już jest w CRM: ${tekst(d.nazwa)}`, 409);
+  const w = {
+    id: crypto.randomUUID(),
+    ...przygotuj('wizytowki', { nazwa: d.nazwa, frazy: d.frazy || d.kategoria }, true),
+    place_id: tekst(d.place_id),
+    adres: tekst(d.adres),
+    strona: tekst(d.strona, 500),
+    telefon: tekst(d.telefon, 60),
+    kategoria: tekst(d.kategoria),
+    lat,
+    lng,
+    ocena: Number(d.ocena) || null,
+    opinie: Math.max(0, Math.round(Number(d.opinie) || 0)),
+    godziny: FLAGA(d.godziny),
+    potwierdzona: FLAGA(d.potwierdzona),
+    zamknieta: FLAGA(d.zamknieta),
+  };
+  // Klienta rozpoznajemy po domenie strony, którą ma w odnowieniach
+  const domena = domenaZ(w.strona);
+  const k = domena && (await env.DB.prepare("SELECT o.kontakt_id FROM odnowienia o JOIN kontakty k ON k.id = o.kontakt_id WHERE o.rodzaj = 'domena' AND lower(trim(o.nazwa)) = ? AND k.nazwa <> ? LIMIT 1").bind(domena, DO_PRZYPISANIA).first());
+  if (k) w.kontakt_id = k.kontakt_id;
+  await wstaw(env, 'wizytowki', w).run();
+  return { id: w.id };
+}
+
+async function pomiar(env, id) {
+  const w = await wiersz(env, 'wizytowki', id);
+  const d = dzis();
+  await zapisz(env, 'wizytowki', id, { proba: d }).run();
+  const { pozycje, firma } = await zmierz(env, w, w.frazy.split('\n').filter(Boolean));
+  const kroki = pozycje.map((p) =>
+    env.DB.prepare('INSERT OR REPLACE INTO pozycje (wizytowka_id, dzien, fraza, pozycja, wyzej) VALUES (?,?,?,?,?)').bind(id, d, p.fraza, p.pozycja, JSON.stringify(p.wyzej))
+  );
+  const nowe = { zmierzono: d };
+  if (firma) {
+    // Nazwę Marcin mógł skrócić, więc jej nie nadpisujemy
+    for (const p of ['adres', 'strona', 'telefon', 'kategoria', 'ocena', 'opinie']) nowe[p] = firma[p];
+    for (const p of ['godziny', 'potwierdzona', 'zamknieta']) nowe[p] = FLAGA(firma[p]);
+    kroki.push(env.DB.prepare('INSERT OR REPLACE INTO opinie (wizytowka_id, dzien, ocena, ile) VALUES (?,?,?,?)').bind(id, d, firma.ocena, firma.opinie));
+  }
+  await env.DB.batch([...kroki, zapisz(env, 'wizytowki', id, nowe)]);
+  return { ok: true, znaleziona: !!firma };
+}
+
+// Cron mierzy po dwie wizytówki naraz. Nieudana próba czeka do następnego dnia, żeby nie blokować pozostałych.
+async function pomiarTygodniowy(env) {
+  if (!env.DATAFORSEO_LOGIN) return;
+  const { results } = await env.DB.prepare(
+    `SELECT id FROM wizytowki WHERE (zmierzono IS NULL OR zmierzono <= ?) AND (proba IS NULL OR proba < ?) ORDER BY zmierzono IS NOT NULL, zmierzono LIMIT 2`
+  )
+    .bind(dzis(-POMIAR_CO_DNI), dzis())
+    .all();
+  for (const { id } of results) await pomiar(env, id).catch((e) => console.error('pomiar wizytówki', id, e.message));
+}
+
 async function eksport(env) {
-  const tabele = [...Object.keys(TABELE), 'aktywnosci'];
+  const tabele = [...Object.keys(TABELE), 'aktywnosci', 'pozycje', 'opinie'];
   const wyniki = await env.DB.batch(tabele.map((t) => env.DB.prepare(`SELECT * FROM ${t}`)));
   return json(Object.fromEntries(tabele.map((t, i) => [t, wyniki[i].results])), 200, {
     'content-disposition': `attachment; filename="crm-kopia-${dzis()}.json"`,
@@ -547,6 +652,17 @@ async function api(request, env, sciezka) {
     return json(await przyjmijZapytanie(env, d, tekst(d.zrodlo, 60) || 'telefon'), 201);
   }
 
+  if (zasob === 'wizytowki') {
+    if (m === 'GET') return json(id ? await kartaWizytowki(env, id) : await wizytowki(env));
+    if (m === 'POST' && !id) return json(await dodajWizytowke(env, await dane()), 201);
+    if (m === 'POST' && id === 'szukaj') {
+      const nazwa = tekst((await dane()).nazwa);
+      if (!nazwa) throw new Blad('Podaj nazwę firmy');
+      return json(await znajdzFirme(env, nazwa));
+    }
+    if (m === 'POST' && akcja === 'pomiar') return json(await pomiar(env, id));
+  }
+
   if (Object.hasOwn(TABELE, zasob)) {
     if (!id) {
       if (m === 'GET') return json((await env.DB.prepare(LISTY[zasob]).all()).results);
@@ -584,7 +700,8 @@ async function api(request, env, sciezka) {
 
 export default {
   // Cron działa w UTC, więc budzi się o 5 i 6, a mail wychodzi tylko o 7 rano czasu polskiego
-  async scheduled({ scheduledTime }, env) {
+  async scheduled({ cron, scheduledTime }, env) {
+    if (cron === CRON_WIZYTOWKI) return pomiarTygodniowy(env);
     const godzina = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', hourCycle: 'h23' }).format(scheduledTime);
     if (godzina === '07') await wyslijPrzeglad(env);
   },
@@ -595,7 +712,7 @@ export default {
       return await api(request, env, pathname);
     } catch (e) {
       if (e instanceof Blad) return blad(e.message, e.status);
-      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh || e instanceof BladMail) return blad(e.message, 502);
+      if (e instanceof BladIfirma || e instanceof BladHrd || e instanceof BladOvh || e instanceof BladMail || e instanceof BladMap) return blad(e.message, 502);
       if (/FOREIGN KEY/i.test(e.message)) return blad('Powiązany kontakt lub projekt nie istnieje', 409);
       console.error(e);
       return blad('Coś poszło nie tak. Spróbuj ponownie.', 500);
