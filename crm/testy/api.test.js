@@ -386,7 +386,7 @@ test('poranny mail: tylko o 7:00 i tylko do Marcina', async () => {
 
 test('wizytówki: dodanie, pomiar, opinie i cotygodniowy cron', async () => {
   const firma = (place_id, title, d = {}) => ({ type: 'maps_search', place_id, title, address: 'Rynek 1, Turek', latitude: 52.01, longitude: 18.5, category: 'Dentysta', ...d });
-  const moja = firma('moja', 'Gabinet Nowak', { url: 'https://www.gabinet-nowak.pl/?utm_source=google', is_claimed: true, rating: { value: 4.8, votes_count: 12 } });
+  const moja = firma('moja', 'Gabinet Nowak', { url: 'https://www.gabinet-nowak.pl/?utm_source=google', is_claimed: true, work_hours: { current_status: 'temporarily_closed' }, rating: { value: 4.8, votes_count: 12 } });
   miejsca = { 'nowak turek': [moja], dentysta: [firma('a', 'Konkurent A'), moja], stomatolog: [firma('a', 'Konkurent A')] };
   const k = (await api('kontakty', 'POST', { nazwa: 'Jan Nowak', typ: 'klient' })).d.id;
   await api('odnowienia', 'POST', { kontakt_id: k, nazwa: 'gabinet-nowak.pl', rodzaj: 'domena', termin: dzis(300) });
@@ -398,6 +398,7 @@ test('wizytówki: dodanie, pomiar, opinie i cotygodniowy cron', async () => {
   assert.equal((await api('wizytowki', 'POST', znaleziona)).status, 409);
   const karta = async () => (await api('wizytowki/' + d.id)).d;
   assert.equal((await karta()).wizytowka.kontakt, 'Jan Nowak');
+  assert.equal((await karta()).wizytowka.zamknieta, 1);
   assert.equal((await karta()).wizytowka.frazy, 'dentysta\nstomatolog');
 
   assert.equal((await api(`wizytowki/${d.id}/pomiar`, 'POST')).status, 200);

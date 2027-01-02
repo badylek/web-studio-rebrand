@@ -669,10 +669,11 @@ function wynikWizytowki(w, pozycje, opinie) {
     zmiana: porownane.length ? srednia(porownane.map((f) => (f.przed.pozycja || POZA) - (f.teraz.pozycja || POZA))) : null,
     noweOpinie: o.przed ? o.teraz.ile - o.przed.ile : null,
     uwagi: [
+      w.zamknieta && 'Google pokazuje firmę jako zamkniętą',
       !w.potwierdzona && 'Google nie pokazuje właściciela wizytówki, sprawdź weryfikację',
       !w.strona && 'Brak adresu strony',
       !w.telefon && 'Brak telefonu',
-      !w.godziny && 'Brak godzin otwarcia',
+      !w.godziny && !w.zamknieta && 'Brak godzin otwarcia',
       w.opinie < 10 && `Mało opinii (${w.opinie}), poproś klientów o kolejne`,
       w.ocena && w.ocena < 4.2 && `Niska ocena (${liczba(w.ocena)}), odpowiedz na słabsze opinie`,
       !frazy.length && 'Nie ma fraz do sprawdzania',

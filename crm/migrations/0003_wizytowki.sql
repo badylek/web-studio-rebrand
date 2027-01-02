@@ -14,6 +14,7 @@ CREATE TABLE wizytowki (
   opinie INTEGER NOT NULL DEFAULT 0,
   godziny INTEGER NOT NULL DEFAULT 0,        -- czy podano godziny otwarcia
   potwierdzona INTEGER NOT NULL DEFAULT 0,   -- czy ma właściciela w Google
+  zamknieta INTEGER NOT NULL DEFAULT 0,      -- Google pokazuje firmę jako zamkniętą (też tymczasowo)
   frazy TEXT NOT NULL DEFAULT '',            -- każda w osobnym wierszu
   zmierzono TEXT,                            -- dzień ostatniego udanego pomiaru
   proba TEXT,                                -- dzień ostatniej próby, także nieudanej

@@ -37,6 +37,7 @@ const wizytowka = (x) => ({
   opinie: x.rating?.votes_count || 0,
   godziny: !!x.work_hours?.timetable,
   potwierdzona: !!x.is_claimed,
+  zamknieta: /closed/.test(x.work_hours?.current_status || ''),
 });
 
 export const znajdzFirme = async (env, nazwa) => (await szukaj(env, nazwa, { location_code: POLSKA }, 10)).slice(0, 5).map(wizytowka);

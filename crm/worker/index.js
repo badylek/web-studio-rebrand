@@ -550,6 +550,7 @@ async function dodajWizytowke(env, d) {
     opinie: Math.max(0, Math.round(Number(d.opinie) || 0)),
     godziny: FLAGA(d.godziny),
     potwierdzona: FLAGA(d.potwierdzona),
+    zamknieta: FLAGA(d.zamknieta),
   };
   // Klienta rozpoznajemy po domenie strony, którą ma w odnowieniach
   const domena = domenaZ(w.strona);
@@ -571,8 +572,7 @@ async function pomiar(env, id) {
   if (firma) {
     // Nazwę Marcin mógł skrócić, więc jej nie nadpisujemy
     for (const p of ['adres', 'strona', 'telefon', 'kategoria', 'ocena', 'opinie']) nowe[p] = firma[p];
-    nowe.godziny = FLAGA(firma.godziny);
-    nowe.potwierdzona = FLAGA(firma.potwierdzona);
+    for (const p of ['godziny', 'potwierdzona', 'zamknieta']) nowe[p] = FLAGA(firma[p]);
     kroki.push(env.DB.prepare('INSERT OR REPLACE INTO opinie (wizytowka_id, dzien, ocena, ile) VALUES (?,?,?,?)').bind(id, d, firma.ocena, firma.opinie));
   }
   await env.DB.batch([...kroki, zapisz(env, 'wizytowki', id, nowe)]);
